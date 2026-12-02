@@ -1,8 +1,8 @@
 /* Sabaq — service worker : tout fonctionne hors-ligne après la première ouverture.
    - Interface, texte du Coran (114 sourates) et audio des lettres : préchargés.
    - Audio des récitants : téléchargé à la demande par l'app (cache « iqra-audio-v1 »). */
-const V = "iqra-v2.2.0";
-const APP = ["index.html","css/app.css","js/data.js","js/core.js","js/ui.js","js/phonetic.js","js/tajwid.js","js/quran.js","js/curriculum.js","js/exercises.js","js/screens.js","js/hifz.js","js/extras.js","js/player.js","js/names-data.js","js/names.js","js/duas-data.js","js/duas.js","js/duamem.js","js/tasbih.js","js/recite-check.js","js/badges.js"].map(f=>f.endsWith(".html")?f:f+"?v=2.2");
+const V = "iqra-v2.2.2";
+const APP = ["index.html","css/app.css","js/data.js","js/core.js","js/ui.js","js/phonetic.js","js/tajwid.js","js/quran.js","js/curriculum.js","js/exercises.js","js/screens.js","js/hifz.js","js/extras.js","js/player.js","js/names-data.js","js/names.js","js/duas-data.js","js/duas.js","js/duamem.js","js/tasbih.js","js/recite-check.js","js/badges.js"].map(f=>f.endsWith(".html")?f:f+"?v=2.2.2");
 const SHELL = ["./", ...APP, "manifest.json", "icons/icon.svg", "icons/favicon-64.png", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "data/meta.json",
   ...Array.from({length:114}, (_,k)=>`data/quran/${k+1}.json`), ...Array.from({length:28}, (_,k)=>`audio/letters/${k+1}.wav`)];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(async c => {

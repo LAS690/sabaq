@@ -3,7 +3,7 @@
    Le moteur suit la récitation mot à mot et signale les mots oubliés, remplacés ou ajoutés.
    Tout tourne sur le téléphone : le son ne quitte jamais l'appareil.
    · Code MIT ; modèles CC BY 4.0 — « Tilawa (tilawa.dev) », entraînés notamment sur tarteel-ai/tlog (Tarteel, CC BY 4.0).
-   · Le modèle (~25 Mo sur téléphone) est téléchargé une fois depuis tilawa.dev puis gardé dans le cache.
+   · Le modèle (version « lite », ~25 Mo) est téléchargé une fois depuis tilawa.dev puis gardé dans le cache.
    · Le micro exige une connexion sécurisée (https).
    Limites (annoncées par Tilawa) : mémorisation seulement (pas le tajwîd), pas les voix d'enfants ni la récitation très rapide.
    ============================================================ */
@@ -17,7 +17,7 @@ async function tilawaLoad(onProgress){
   if(TLW) return TLW;
   if(!TLW_LOADING) TLW_LOADING = (async()=>{
     const T = TLMOD?.T || await import(TILAWA_URL);
-    const t = await T.createTilawa({tier:"auto", onProgress:p=>TLC?.onProgress?.(p)});
+    const t = await T.createTilawa({tier:"lite", onProgress:p=>TLC?.onProgress?.(p)});
     TLW = {T, t}; return TLW;
   })().catch(e=>{ TLW_LOADING = null; throw e; });
   return TLW_LOADING;
@@ -68,7 +68,12 @@ function tlEvent(e){
     const L = e.location, k = c.idx.get(tlKey(L.surah, L.ayah, L.word)); if(k==null) return;
     const el = document.getElementById(tlKey(L.surah, L.ayah, L.word));
     if(e.state==="suspected"){ c.sus.add(e.id); el?.classList.add("sus"); }
-    if(e.state==="confirmed"){ c.ko.add(k); el?.classList.remove("ok","sus"); el?.classList.add("ko"); el?.setAttribute("title", TL_ERR[e.errorClass]||""); haptic("ko"); }
+    if(e.state==="confirmed"){
+      // passage sauté : tout le reste du verset est marqué ; sinon le seul mot concerné
+      const ks = e.errorClass==="skipped_passage" ? c.words.map((x,i)=>i).filter(i=>i>=k && c.words[i].s===L.surah && c.words[i].a===L.ayah) : [k];
+      ks.forEach(i=>{ c.ko.add(i); const x = document.getElementById(tlKey(c.words[i].s,c.words[i].a,c.words[i].j)); x?.classList.remove("ok","sus"); x?.classList.add("ko"); x?.setAttribute("title", TL_ERR[e.errorClass]||""); });
+      haptic("ko");
+    }
     if(e.state==="resolved" || e.state==="uncertain"){ el?.classList.remove("sus"); if(e.state==="resolved"){ c.ko.delete(k); el?.classList.remove("ko"); } }
   }
 }
@@ -83,6 +88,8 @@ async function tlFinish(){
   const coverage = c.words.length ? (c.far+1)/c.words.length : 0;
   document.querySelectorAll(".tlw:not(.ok):not(.ko)").forEach(el=>el.classList.add("miss"));     // non récités : affichés en gris
   TLC = null;
+  if(stat) stat.innerHTML = `${ic("check")} Vérification terminée`;
+  const bt = document.querySelector(".tlbox .row"); if(bt) bt.remove();
   c.opts.onDone && c.opts.onDone({mistakes, coverage, words:c.words.length});
 }
 function tlCancel(){ tlStop(); }

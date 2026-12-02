@@ -33,6 +33,7 @@ Puis ouvrir http://localhost:8765. Sur téléphone : héberger le dossier (GitHu
 | `js/duas.js`, `js/duas-data.js` | Invocations du quotidien |
 | `js/duamem.js` | Mémoriser les invocations |
 | `js/tasbih.js` | Compteur de tasbîḥ |
+| `js/recite-check.js` | Vérification de la récitation au micro (Tilawa) |
 | `js/tajwid.js` | Tajwîd en couleur |
 | `js/player.js` | Mini-lecteur, écran verrouillé, confusions, objectif de lecture, signets, mode enfant |
 | `js/extras.js` | Haptique, couleur d'accent, semaine, fiches, tracé, lecture du Mushaf |
@@ -117,8 +118,8 @@ qui apparaît en haut quand on fait défiler, animation d'entrée des écrans, l
 - [x] v2.1 : retour au défilement normal de la page (Safari iOS 26 : plus de bande vide sous la barre d'adresse),
   mémorisation des invocations (5 étapes + répétition espacée), compteur de tasbîḥ (doigts / toucher / écoute au micro),
   lien vers la mosquée Mawaqit de l'utilisateur
-- [ ] À venir : hébergement en https (nécessaire pour le micro), vérification de la récitation (Tilawa, MIT / modèle CC BY 4.0),
-  horaires Mawaqit (seulement avec l'accord de Mawaqit : pas d'API publique, pages non intégrables)
+- [x] v2.2 : en ligne en https sur GitHub Pages (https://las690.github.io/sabaq/) ; vérification de la récitation au micro avec
+  Tilawa (tilawa.dev, code MIT, modèle « lite » CC BY 4.0) dans « Réciter de mémoire » et les étapes « sans regarder » de la mémorisation
 - [x] v2.0 : onglet « Douas » (93 invocations du Coran et de hadiths authentiques : matin, soir, réveil, coucher, prière,
   maison, voyage, épreuves, Ramadan, invocations coraniques ; source + explication ; mode guidé avec compteur),
   tajwîd en couleur (ghunna, madd, qalqala, lettres muettes), mot à mot limité aux 9 récitants à synchro garantie,
@@ -142,3 +143,15 @@ qui apparaît en haut quand on fait défiler, animation d'entrée des écrans, l
 - [ ] Les 100 mots les plus fréquents du Coran (≈ 50 % du texte)
 - [ ] Reconnaissance vocale de la récitation
 - [ ] Comptes + synchronisation, suivi par un enseignant
+
+## Mise en ligne
+
+L'app est publiée par GitHub Pages depuis la branche `main` (dossier racine) : https://las690.github.io/sabaq/ .
+Pour publier une nouvelle version : monter le numéro `?v=` dans `index.html` et le cache de `sw.js`, puis `git push`.
+Le https est nécessaire pour le micro (vérification de la récitation, tasbîḥ à la voix).
+
+## Crédits
+
+- Texte du Coran : Tanzil (texte uthmani). Récitations : EveryAyah.com ; mot à mot et horodatage : Quran.com.
+- Nom des lettres : Wikipédia arabe (GFDL), voir `audio/CREDITS.md`.
+- Vérification de la récitation : Tilawa (tilawa.dev), code MIT, modèles CC BY 4.0 (entraînés notamment sur tarteel-ai/tlog, Tarteel, CC BY 4.0).
