@@ -170,7 +170,7 @@ async function errReview(key){
 function errDraw(){
   const r = EQ.list[EQ.i]; if(!r) return errEnd();
   const e = errOf(r) || {}, W = tokens(verseText(r));
-  $("#app").innerHTML = `<div class="session dsess"><div class="stop"><button class="x" onclick="errQuit()" aria-label="Quitter">${ic("close")}</button><div class="grow"><small>Mes erreurs · ${EQ.i+1} / ${EQ.list.length}</small><div class="bar"><i style="width:${EQ.i/EQ.list.length*100}%"></i></div></div></div>
+  toTop(); $("#app").innerHTML = `<div class="session dsess"><div class="stop"><button class="x" onclick="errQuit()" aria-label="Quitter">${ic("close")}</button><div class="grow"><small>Mes erreurs · ${EQ.i+1} / ${EQ.list.length}</small><div class="bar"><i style="width:${EQ.i/EQ.list.length*100}%"></i></div></div></div>
     <div class="dtap"><b class="dt">${SUR(r[0]).name} ${r[1]}</b>
       <div id="eqbox"><div class="verse ar eqv">${W.map((w,j)=>`<span class="tw ${e[j+1]?"errw":""}" onclick="playWord(${r[0]},${r[1]},${j+1})">${w}</span>`).join(" ")} <span class="vn">﴿${r[1]}﴾</span></div>
       <p class="center small mut">En orange : les mots où tu t'es trompé${Object.keys(e).length>1?` (${Object.keys(e).length} mots)`:""}. Touche un mot pour l'entendre. Réussis le verset au micro pour effacer l'erreur.</p></div>

@@ -82,7 +82,7 @@ function duaCard(it, k){
   return `<div class="card dua" id="dua${k}"><div class="sp"><b>${it.t}</b><span>${dmBadge(key)} ${it.n>1?`<span class="pill">× ${it.n}</span>`:""}</span></div>
     ${it.sura ? `<button class="btn ghost" style="margin-top:10px" onclick="passageView('S${it.sura}')">${ic("quran")} Lire la sourate ${SUR(it.sura).name}</button>` : `<div class="dar ar">${ar}</div>
     ${S.set.phon && !it.q ? `<div class="ph">${duaPh(it.ar)}</div>` : ""}`}
-    <p class="dfr">${it.fr}</p>
+    ${duaFrHTML(it)}
     <div class="dsrc"><span>${ic("text")} ${it.src}</span><span class="dbtns">${it.q?`<button class="btn ghost icon" onclick="duaCheckQ(${k})" aria-label="Réciter au micro">${ic("mic")}</button><button class="btn ghost icon" onclick="playRefs(${JSON.stringify(it.q)})" aria-label="Écouter">${ic("play")}</button>`:duaAudioUrl(it, duaCurCat)?`<button class="btn ghost icon" onclick="duaPlay('${duaAudioUrl(it, duaCurCat)}')" aria-label="Écouter">${ic("play")}</button>`:""}</span></div>
     ${it.ex?`<p class="dex">${it.ex}</p>`:""}
     ${it.sura?"":`<button class="btn ghost sm dmb" onclick="duaMemo('${key}')">${ic("brain")} ${dmState(key)?.b>=0?"Réviser par cœur":dmState(key)?"Continuer à mémoriser":"Mémoriser"}</button>`}</div>`;
@@ -98,10 +98,10 @@ function duaStep(){
   const c = duaCat(DS.id), it = c.items[DS.k];
   if(!it) return duaFinish();
   const p = DS.k / c.items.length * 100;
-  $("#app").innerHTML = `<div class="session dsess"><div class="stop"><button class="x" onclick="duaQuit()" aria-label="Quitter">${ic("close")}</button><div class="grow"><small>${c.t} · ${DS.k+1} / ${c.items.length}</small><div class="bar"><i style="width:${p}%"></i></div></div></div>
+  toTop(); $("#app").innerHTML = `<div class="session dsess"><div class="stop"><button class="x" onclick="duaQuit()" aria-label="Quitter">${ic("close")}</button><div class="grow"><small>${c.t} · ${DS.k+1} / ${c.items.length}</small><div class="bar"><i style="width:${p}%"></i></div></div></div>
     <div class="dtap" onclick="duaTap()">
       <b class="dt">${it.t}</b>
-      ${it.sura ? `<p class="dfr">${it.fr}</p><button class="btn" onclick="event.stopPropagation();duaQuit();passageView('S${it.sura}')">${ic("quran")} Ouvrir la sourate</button>` : `<div class="dar ar">${duaText(it)}</div>${S.set.phon && !it.q ? `<div class="ph">${duaPh(it.ar)}</div>` : ""}<p class="dfr">${it.fr}</p>`}
+      ${it.sura ? `<p class="dfr">${it.fr}</p><button class="btn" onclick="event.stopPropagation();duaQuit();passageView('S${it.sura}')">${ic("quran")} Ouvrir la sourate</button>` : `<div class="dar ar">${duaText(it)}</div>${S.set.phon && !it.q ? `<div class="ph">${duaPh(it.ar)}</div>` : ""}${duaFrHTML(it)}`}
       <p class="dsrc small"><span>${it.src}</span></p>
     </div>
     <div class="fb on neutral dctl">

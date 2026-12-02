@@ -42,7 +42,7 @@ function nameView(i){
     <div class="set col"><b>Sens</b><span>${n.d}</span></div>
     <div class="set col"><b>Quand l'invoquer</b><span>${n.w}</span></div>
   </div>
-  ${r ? `<h3 class="sec">Dans le Coran</h3><div class="card"><div class="verse ar nverse">${nameVerse(i)}</div>
+  ${r ? `<h3 class="sec">Dans le Coran</h3><div class="card"><div class="verse ar nverse">${nameVerse(i)}</div>${frOn()?frHTML([r[0],r[1]]):""}
       <div class="sp"><small class="mut">${SUR(r[0]).name} · ${r[0]}:${r[1]}</small><span class="row" style="margin:0;flex-wrap:nowrap"><button class="btn ghost icon" onclick="playRefs([[${r[0]},${r[1]}]])" aria-label="Écouter le verset">${ic("play")}</button><button class="btn ghost icon" onclick="readMode(pageOf([${r[0]},${r[1]}]))" aria-label="Ouvrir dans le Mushaf">${ic("expand")}</button></span></div></div>`
     : `<p class="foot" style="text-align:left">Ce nom ne figure pas tel quel dans le Coran : il est rapporté par la Sunna (liste d'at-Tirmidhî). Sa racine apparaît souvent dans des verbes qui décrivent l'action d'Allah.</p>`}
   <div class="row center"><button class="btn ghost" onclick="nameView(${(i+98)%99})">${ic("back")} ${NAMES[(i+98)%99].tr}</button><button class="btn ghost" onclick="nameView(${(i+1)%99})">${NAMES[(i+1)%99].tr} ${ic("chev")}</button></div></div>`;

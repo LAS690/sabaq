@@ -191,12 +191,12 @@ function renderStep(){
   if(kind==="build"){ CUR.built=[]; body = `<div class="build ar" id="built"></div><div class="tiles ar">${q.tiles.map((t,j)=>`<button class="tile" id="tl${j}" onclick="tileTap(${j})">${t}</button>`).join("")}</div><div class="center"><button class="btn ghost" onclick="tileUndo()">↶ Effacer</button></div>`; }
   if(kind==="order"){ CUR.ord=[]; CUR.sh=shuffle(q.items); body = `<div id="ordd" class="ordd"></div><div class="ordl">${CUR.sh.map((x,j)=>`<button class="ordi ar" id="or${j}" onclick="ordTap(${j})">${x.h}</button>`).join("")}</div>`; }
   if(kind==="self") body = `<div id="rev"></div><div class="center" id="revb"><button class="btn" onclick="selfReveal()">👁 Vérifier</button>${q.refs && window.isSecureContext ? ` <button class="btn mic-s" onclick="selfMic()">${ic("mic")} Réciter au micro</button>` : ""}</div>`;
-  $("#app").innerHTML = `<div class="session">${sessionTop()}<div class="qbox">${q.prompt}${body}</div><div id="fb" class="fb"></div></div>`;
+  toTop(); $("#app").innerHTML = `<div class="session">${sessionTop()}<div class="qbox">${q.prompt}${body}</div><div id="fb" class="fb"></div></div>`;
   if(q.play && !q.silent) setTimeout(()=>{ if(CUR===q) q.play(); }, 250);
 }
 function renderTeach(card){
   CUR = null;
-  $("#app").innerHTML = `<div class="session">${sessionTop()}<div class="qbox teach"><span class="pill new">Nouveau</span>${teachHTML(card)}</div>
+  toTop(); $("#app").innerHTML = `<div class="session">${sessionTop()}<div class="qbox teach"><span class="pill new">Nouveau</span>${teachHTML(card)}</div>
   <div class="fb on neutral"><button class="btn wide" onclick="SES.k++;stopAudio();renderStep()">Continuer</button></div></div>`;
   if(card.k==="letter") setTimeout(()=>playLetter(card.i),300);
   if(card.k==="word"){ const w=WORDS[card.w]; setTimeout(()=>playWord(w.s,w.a,w.w,w.ar),300); }

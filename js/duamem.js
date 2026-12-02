@@ -21,7 +21,7 @@ const DM_LVL = ["Lis en entier, à voix haute", "Quelques mots sont cachés", "L
 function dmHidden(i, lvl){ return lvl>=4 || (lvl===1 && i%4===1) || (lvl===2 && i%2===1) || (lvl===3 && i%4!==0); }
 function dmDraw(){
   const d = duaByKey(DMX.key), it = d.it, W = dmWords(it), L = DMX.lvl;
-  $("#app").innerHTML = `<div class="session dsess"><div class="stop"><button class="x" onclick="dmQuit()" aria-label="Quitter">${ic("close")}</button><div class="grow"><small>${DMX.mode==="review"?"Révision de mémoire":"Mémoriser"} · ${it.t}</small><div class="bar"><i style="width:${(L+(DMX.mode==="review"?1:0))/5*100}%"></i></div></div></div>
+  toTop(); $("#app").innerHTML = `<div class="session dsess"><div class="stop"><button class="x" onclick="dmQuit()" aria-label="Quitter">${ic("close")}</button><div class="grow"><small>${DMX.mode==="review"?"Révision de mémoire":"Mémoriser"} · ${it.t}</small><div class="bar"><i style="width:${(L+(DMX.mode==="review"?1:0))/5*100}%"></i></div></div></div>
     <div class="dtap">
       <p class="dmlvl">${DMX.mode==="review" ? "Récite de mémoire, puis vérifie" : `Étape ${L+1} / 5 · ${DM_LVL[L]}`}</p>
       <div class="dar ar dmtext">${W.map((w,i)=>dmHidden(i,L) && !DMX.shown.has(i) ? `<span class="dmw" onclick="DMX.shown.add(${i});dmDraw()">${w}</span>` : `<span>${w}</span>`).join(" ")}</div>

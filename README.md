@@ -120,6 +120,11 @@ qui apparaît en haut quand on fait défiler, animation d'entrée des écrans, l
   lien vers la mosquée Mawaqit de l'utilisateur
 - [x] v2.2 : en ligne en https sur GitHub Pages (https://las690.github.io/sabaq/) ; vérification de la récitation au micro avec
   Tilawa (tilawa.dev, code MIT, modèle « lite » CC BY 4.0) dans « Réciter de mémoire » et les étapes « sans regarder » de la mémorisation
+- [x] v2.7 : traduction française des sens du Coran (M. Hamidullah, édition du Complexe du Roi Fahd, via QuranEnc) sous
+  les versets, dans le Mushaf plein écran, le verset du jour, les invocations coraniques, les 99 Noms, la recherche, les
+  modes mains libres et « Ma voix » (notes consultables, désactivable) ; chaque nouvelle question s'affiche en haut de
+  l'écran ; tasbîḥ : pouce à droite, plus caché, phonétique complète ; contrôle automatique des textes qui dépassent ou se
+  chevauchent sur tous les écrans à la largeur d'un iPhone (99 Noms, quiz de tajwîd et des 100 mots, exemples corrigés)
 - [x] v2.6 : plan de mémorisation (objectif + date ou versets par jour, versets du jour fixés le matin, avance/retard,
   tâche dans « Aujourd'hui ») ; carte du Coran (30 juz, puis les sourates d'un juz colorées : à apprendre, en cours,
   mémorisée, à réviser, solide) ; écrans d'apprentissage en Noto Naskh (tanwîn kasr et double damma lisibles) ;
@@ -158,7 +163,8 @@ qui apparaît en haut quand on fait défiler, animation d'entrée des écrans, l
 - [ ] Mushaf IndoPak
 
 ### v3 — comprendre et partager
-- [ ] Sens mot à mot et traduction française
+- [x] Traduction française (Hamidullah, éd. du Complexe du Roi Fahd)
+- [ ] Sens mot à mot
 - [x] Les 100 mots les plus fréquents du Coran (44 % du texte)
 - [x] Reconnaissance vocale de la récitation (Tilawa)
 - [ ] Comptes + synchronisation, suivi par un enseignant
@@ -170,6 +176,8 @@ Pour publier une nouvelle version : monter le numéro `?v=` dans `index.html` et
 Le https est nécessaire pour le micro (vérification de la récitation, tasbîḥ à la voix).
 
 ## Crédits
+- Traduction française des sens du Coran : Muhammad Hamidullah, édition revue par le Complexe du Roi Fahd, publiée par
+  QuranEnc.com (Encyclopédie du noble Coran) ; données dans `data/fr/`, générées par `scripts/build_fr.py`.
 
 - Texte du Coran : Tanzil (texte uthmani). Récitations : EveryAyah.com ; mot à mot et horodatage : Quran.com.
 - Nom des lettres : Wikipédia arabe (GFDL), voir `audio/CREDITS.md`.

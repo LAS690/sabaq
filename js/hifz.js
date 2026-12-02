@@ -110,6 +110,7 @@ async function passageView(key, legacyTab, keep){
     <div class="ctrls">
       ${cb(PLAYING&&NOW?.key===key?"pause":"play",PLAYING&&NOW?.key===key?"Pause":"Écouter",`togglePlay('${key}')`,"main","pbtn")}
       ${isWarsh()?"":cb("text","Phonétique",`S.set.phon=!S.set.phon;save();passageView('${key}',null,true)`,S.set.phon?"on":"")}
+      ${cb("globe","Traduction",`frToggle(()=>passageView('${key}',null,true))`,frOn()?"on":"")}
       ${cb(hideRead?"eyeoff":"eye","Cacher",`hideRead=!hideRead;passageView('${key}',null,true)`,hideRead?"on":"")}
       ${wbwOK()?cb("wbw","Mot à mot",`toggleWbw(this)`,S.set.wbw!==false?"on":""):""}
       ${isWarsh()?"":cb("mic","Réciter",`passageCheck('${key}')`)}
@@ -184,7 +185,8 @@ function versesHTML(key, o={}){
     const shown = o.mask==null && tajOn() ? tajTokens(txt) : null;
     const body = o.mask!=null ? maskVerse(txt, o.mask) : tokens(txt).map((w,j)=>`<span class="tw${er?.[j+1]?" errw":""}" ${W?"":`onclick="event.stopPropagation();playWord(${r[0]},${r[1]},${j+1},'${w}')"`}>${shown?shown[j]:w}</span>`).join(" ");
     const ph = (o.phon ?? S.set.phon) && !W ? `<div class="ph">${versePhon(r).join(" ")}</div>` : "";
-    return `${head}<div id="v${i}" class="verse-w ${o.hide?"masked":""}" ${o.click?`onclick="this.classList.remove('masked');${o.click(i)}"`:""}><div class="verse ar">${body} <span class="vn">﴿${r[1]}﴾</span></div>${ph}</div>`;
+    const fr = o.mask==null && frOn() ? frHTML(r) : "";
+    return `${head}<div id="v${i}" class="verse-w ${o.hide?"masked":""}" ${o.click?`onclick="this.classList.remove('masked');${o.click(i)}"`:""}><div class="verse ar">${body} <span class="vn">﴿${r[1]}﴾</span></div>${ph}${fr}</div>`;
   }).join("");
 }
 function hlVerse(v, still){ $$(".verse-w").forEach(x=>x.classList.remove("hl")); const e=$("#v"+v); if(e){ e.classList.add("hl"); if(!still) e.scrollIntoView({block:"center",behavior:"smooth"}); } }
@@ -257,9 +259,9 @@ async function memoMode(key){
     <p class="mut">Il rejoint tes récitations : l'app te demandera de le réciter demain, puis à intervalles de plus en plus longs.</p>
     <button class="btn wide" onclick="startPassageTest('${key}')">${ic("target")} Me tester maintenant</button><button class="btn ghost wide" onclick="go('quran')">Retour au Coran</button></div>`; return; }
   const c = h.st[cur.id]||0;
-  const vHTML = v => { const r=p.refs[v]; return `<div id="v${v}" class="verse-w"><div class="verse ar">${cur.hid?maskVerse(verseText(r),hintLvl):verseText(r)} <span class="vn">﴿${r[1]}﴾</span></div>${(cur.hid?phonHint:S.set.phon)?`<div class="ph">${versePhon(r).join(" ")}</div>`:""}</div>`; };
+  const vHTML = v => { const r=p.refs[v]; return `<div id="v${v}" class="verse-w"><div class="verse ar">${cur.hid?maskVerse(verseText(r),hintLvl):verseText(r)} <span class="vn">﴿${r[1]}﴾</span></div>${(cur.hid?phonHint:S.set.phon)?`<div class="ph">${versePhon(r).join(" ")}</div>`:""}${!cur.hid && frOn() ? frHTML(r) : ""}</div>`; };
   const opt = (arr,val) => arr.map(x=>`<option ${x===val?"selected":""}>${x}</option>`).join("");
-  $("#app").innerHTML = `<div class="session">${fullTop(`passageView('${key}')`, `${p.title} · étape ${nd+1}/${T.length}`, nd/T.length*100)}
+  toTop(); $("#app").innerHTML = `<div class="session">${fullTop(`passageView('${key}')`, `${p.title} · étape ${nd+1}/${T.length}`, nd/T.length*100)}
   <div class="card step-card ${cur.hid?"mem":""}">
     <span class="pill ${cur.hid?"heavy":""}">${cur.hid?"Sans regarder":"En regardant"}</span>
     <h3>${cur.t}</h3><p class="mut small">${cur.d}</p>
@@ -318,7 +320,7 @@ async function reciteMode(key){
   document.body.classList.add("in-session");
   const r = S.surSrs[key], due = pasDue(), rest = due.filter(k=>k!==key).length;
   const iv1 = Math.max(1,Math.round((r?.iv||1)*1.3)), iv2 = Math.min(60,Math.max(2,Math.round((r?.iv||1)*2.3)));
-  $("#app").innerHTML = `<div class="session">${fullTop(`passageView('${key}')`, `Réciter · ${P(key).title}${rest?` · encore ${rest} après`:""}`)}
+  toTop(); $("#app").innerHTML = `<div class="session">${fullTop(`passageView('${key}')`, `Réciter · ${P(key).title}${rest?` · encore ${rest} après`:""}`)}
   <div class="card"><h3>Récite tout le passage de mémoire</h3><p class="mut small">À voix haute, idéalement devant quelqu'un. Le texte est caché : prends un indice seulement si tu bloques, puis évalue-toi honnêtement.</p>
   <button class="btn wide mic" onclick="reciteCheck('${key}')">${ic("mic")} Vérifier ma récitation au micro</button>
   ${hintBtns(`reciteMode('${key}')`)}<div class="row center"><button class="btn ghost sm" onclick="playRefs(${refsJS(key)},{onVerse:hlVerse})">${ic("speaker")} Écouter le récitant</button><button class="btn ghost sm" onclick="stopAudio()" aria-label="Arrêter">${ic("stop")}</button></div></div>

@@ -64,7 +64,7 @@ async function searchQuran(){
   for(let s=1; s<=114 && hits.length<300; s++) QTEXT[s].forEach((t,a0)=>{ if(arNorm(t).includes(q)) hits.push([s,a0+1]); });
   box.innerHTML = `<p class="small mut">${hits.length>=300?"Plus de 300":hits.length} verset${hits.length>1?"s":""}${hits.length>60?" (60 premiers affichés)":""}</p>` + hits.slice(0,60).map(([s,a])=>{
     const key = SURAH_PARTS[s].find(k=>P(k).refs.some(r=>r[1]===a));
-    return `<button class="card sqv" onclick="passageView('${key}')"><small class="mut">${SUR(s).name} ${a}</small><div class="ar">${verseText([s,a])}</div></button>`; }).join("");
+    return `<button class="card sqv" onclick="passageView('${key}')"><small class="mut">${SUR(s).name} ${a}</small><div class="ar">${verseText([s,a])}</div>${frOn()?`<small class="sqfr">${esc(frPlain([s,a]))}</small>`:""}</button>`; }).join("");
 }
 
 /* ---------- Choix du mushaf (style d'écriture) ---------- */

@@ -16,6 +16,7 @@ async function loadMeta(){
 async function ensureSurahs(list){
   const need = uniq(list).filter(n=>!QTEXT[n]);
   await Promise.all(need.map(async n=>{ const r = await fetch(`data/quran/${n}.json`); QTEXT[n] = await r.json(); }));
+  if(typeof frOn==="function" && frOn()) await ensureFr(list);
   if(isWarsh()) await Promise.all(uniq(list).filter(n=>!QWARSH[n]).map(async n=>{ try{ const r = await fetch(`data/warsh/${n}.json`); QWARSH[n] = await r.json(); }catch(e){} }));
 }
 /* Texte de Warsh (Complexe du Roi Fahd, via fawazahmed0/quran-api, numérotation alignée sur Ḥafṣ) */

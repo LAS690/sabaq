@@ -101,7 +101,7 @@ async function verseOfDay(){
   try{ await ensureSurahs([ref[0]]); }catch(e){ el.remove(); return; }
   if(!document.body.contains(el)) return;
   const sur = SURAHS[ref[0]-1];
-  el.innerHTML = `<div class="verse ar">${verseText(ref)}</div>${S.set.phon?`<div class="ph">${versePhon(ref).join(" ")}</div>`:""}
+  el.innerHTML = `<div class="verse ar">${verseText(ref)}</div>${S.set.phon?`<div class="ph">${versePhon(ref).join(" ")}</div>`:""}${frOn()?frHTML(ref):""}
     <div class="sp"><small class="mut">${sur.name} · ${sur.fr} · verset ${ref[1]}</small>
     <span class="row" style="margin:0;flex-wrap:nowrap"><button class="btn ghost icon" onclick="playRefs([[${ref}]])" aria-label="Écouter">${ic("play")}</button><button class="btn ghost icon" onclick="passageView('S${ref[0]}')" aria-label="Ouvrir la sourate" title="Ouvrir la sourate">${ic("chev")}</button></span></div>`;
 }
@@ -248,6 +248,7 @@ function meView(){
     ${set("Pause entre versets", `<select onchange="S.set.gap=+this.value;save()">${opt([[0,"Aucune"],[700,"0,7 s"],[1500,"1,5 s"],[3000,"3 s"]],S.set.gap)}</select>`)}
     ${set("Audio des invocations (Ḥiṣn al-Muslim)", `<input type="checkbox" ${S.set.duaAudio!==false?"checked":""} onchange="S.set.duaAudio=this.checked;save()">`)}
     ${set("Phonétique sous les versets", `<input type="checkbox" ${S.set.phon?"checked":""} onchange="S.set.phon=this.checked;save()">`)}
+    ${set("Traduction française du Coran", `<input type="checkbox" ${frOn()?"checked":""} onchange="frToggle()">`)}
   </div>
   <p class="foot" style="text-align:left">En tête de liste : les maîtres du tajwîd (al-Ḥuṣarî, al-Minshâwî, ʿAbd al-Bâsiṭ…), références de la récitation Ḥafṣ ʿan ʿÂṣim. La version « Muʿallim » est la plus lente, faite pour apprendre.</p>
 

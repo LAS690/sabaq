@@ -56,7 +56,7 @@ function freqDraw(){
   else body = `<p class="q">${q.type==="ear" ? "Écoute, puis choisis le mot entendu" : `Quel mot veut dire « ${q.x.fr} » ?`}</p>
     ${q.type==="ear" ? `<div class="center"><button class="say big" onclick="playWord(${q.x.ref.join(",")})" aria-label="Écouter">${ic("speaker")}</button></div>` : ""}
     <div class="opts g2">${q.opts.map((o,j)=>`<button class="opt ar" onclick="freqAnswer(${j},this)">${o.ar}</button>`).join("")}</div>`;
-  $("#app").innerHTML = `<div class="session">${top}<div class="qbox">${body}</div><div id="fb" class="fb"></div></div>`;
+  toTop(); $("#app").innerHTML = `<div class="session">${top}<div class="qbox">${body}</div><div id="fb" class="fb"></div></div>`;
   if(q.type==="ear") setTimeout(()=>{ if(FQ && FQ.Q[FQ.i]===q) playWord(...q.x.ref); }, 300);
   toTop();
 }

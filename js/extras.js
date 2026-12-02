@@ -150,7 +150,7 @@ async function readMode(p){
   if(RD.p !== p) return;
   const s0 = SUR(refs[0][0]), juz = juzOf ? juzOf(refs[0]) : "";
   $("#rdh").innerHTML = `${s0.name} · Juz ${juz} · page ${p}`; $("#rdr").value = p;
-  el.innerHTML = `<div class="rtext ar">${refs.map(([s,a],k)=>`${a===1?`<div class="surhead"><b>${SUR(s).name}</b><span class="ar">${SUR(s).ar}</span></div>${s!==1&&s!==9?`<div class="basmala ar">${basmalaShow()}</div>`:""}`:""}<span class="rv" id="rv${k}" onclick="event.stopPropagation();readPlay(${k})">${(tajOn()?tajTokens(verseText([s,a])):tokens(verseShow([s,a]))).map(w=>`<span class="tw">${w}</span>`).join(" ")} <span class="vn">﴿${a}﴾</span></span> `).join("")}</div><div class="rpn">${p}</div>`;
+  el.innerHTML = `<div class="rtext ar">${refs.map(([s,a],k)=>`${a===1?`<div class="surhead"><b>${SUR(s).name}</b><span class="ar">${SUR(s).ar}</span></div>${s!==1&&s!==9?`<div class="basmala ar">${basmalaShow()}</div>`:""}`:""}<span class="rv" id="rv${k}" onclick="event.stopPropagation();readPlay(${k})">${(tajOn()?tajTokens(verseText([s,a])):tokens(verseShow([s,a]))).map(w=>`<span class="tw">${w}</span>`).join(" ")} <span class="vn">﴿${a}﴾</span></span> `).join("")}</div><div class="rpn">${p}</div>${frOn() ? `<div class="rfr"><h3 class="sec sm">Traduction des sens · page ${p}</h3>${refs.map(r=>`<div class="rfrv"><span class="vn">${SUR(r[0]).name} ${r[1]}</span>${frHTML(r)}</div>`).join("")}<p class="frsrc">${FR_SRC}</p></div>` : ""}`;
   el.classList.remove("turn"); void el.offsetWidth; el.classList.add("turn");
   if(playingHere){ const e = $("#rv"+(NOW.v||0)); if(e) e.classList.add("hl"); }
   toTop();

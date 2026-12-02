@@ -121,7 +121,7 @@ function tjDraw(){
       <div class="verse ar tjfind">${W.map((cl,w)=>`<span class="tjpw" id="tjw${w}" onclick="tjFind(${w})">${cl.map(c=>c.b+c.m).join("")}</span>`).join(" ")} <span class="vn">﴿${q.x.a}﴾</span></div>
       <p class="center small mut">${SUR(q.x.s).name} ${q.x.a}</p>`;
   }
-  $("#app").innerHTML = `<div class="session">${top}<div class="qbox">${body}</div><div id="fb" class="fb"></div></div>`;
+  toTop(); $("#app").innerHTML = `<div class="session">${top}<div class="qbox">${body}</div><div id="fb" class="fb"></div></div>`;
   toTop();
 }
 function tjAnswer(j, el){

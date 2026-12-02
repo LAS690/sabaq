@@ -5,7 +5,7 @@
      Le micro exige une connexion sécurisée (https).
    ============================================================ */
 const TASBIH_PRESETS = {
-  priere:  {t:"Après la prière", steps:[["سُبْحَانَ اللَّهِ","subḥâna-llâh",33],["الْحَمْدُ لِلَّهِ","al-ḥamdu lillâh",33],["اللَّهُ أَكْبَرُ","allâhu akbar",33],["لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ","lâ ilâha illa-llâhu waḥdahu…",1]], src:"Muslim 597"},
+  priere:  {t:"Après la prière", steps:[["سُبْحَانَ اللَّهِ","subḥâna-llâh",33],["الْحَمْدُ لِلَّهِ","al-ḥamdu lillâh",33],["اللَّهُ أَكْبَرُ","allâhu akbar",33],["لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ","lâ ilâha illa-llâhu waḥdahu lâ sharîka lah, lahu-l-mulku wa lahu-l-ḥamdu wa huwa ʿalâ kulli shay'in qadîr",1]], src:"Muslim 597"},
   coucher: {t:"Avant de dormir", steps:[["سُبْحَانَ اللَّهِ","subḥâna-llâh",33],["الْحَمْدُ لِلَّهِ","al-ḥamdu lillâh",33],["اللَّهُ أَكْبَرُ","allâhu akbar",34]], src:"al-Bukhârî 3113 ; Muslim 2727"},
   subhan:  {t:"Subḥâna-llâhi wa bi-ḥamdih", steps:[["سُبْحَانَ اللَّهِ وَبِحَمْدِهِ","subḥâna-llâhi wa bi-ḥamdih",100]], src:"Muslim 2692"},
   istighfar:{t:"Astaghfirullâh", steps:[["أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ","astaghfiru-llâha wa atûbu ilayh",100]], src:"Muslim 2702"},
@@ -32,7 +32,7 @@ function tbDraw(){
     </div>
     <div class="card tbhand"><div class="sp"><b>Sur tes doigts</b><small class="mut">main droite</small></div>
       <div class="hand">${["Pouce","Index","Majeur","Annulaire","Auriculaire"].map((f,fi)=>`<div class="fing"><div class="phal">${[2,1,0].map(pi=>`<i class="${fi*3+pi===seg?"on":""}"></i>`).join("")}</div><small>${f}</small></div>`).join("")}</div>
-      <p class="small mut">« Comptez sur les phalanges : elles seront interrogées et on les fera parler. » (Abû Dâwûd 1501 ; at-Tirmidhî 3583). Le Prophète ﷺ comptait le tasbîḥ sur sa main droite (Abû Dâwûd 1502). L'app suit une méthode courante : une phalange par formule, du bas vers le haut, du pouce à l'auriculaire.</p></div>
+      <p class="small mut">« Comptez sur les phalanges : elles seront interrogées et on les fera parler. » (Abû Dâwûd 1501 ; at-Tirmidhî 3583). Le Prophète ﷺ comptait le tasbîḥ sur sa main droite (Abû Dâwûd 1502). L'app suit une méthode courante : une phalange par formule, du bas vers le haut, en commençant par le pouce (à droite, comme ta main droite vue de face).</p></div>
     <div class="row center">
       <button class="btn ${TB.mic?"red-t":"ghost"}" onclick="tbMic()">${ic("mic")} ${TB.mic?"Arrêter l'écoute":"Compter en écoutant"}</button>
       <button class="btn ghost" onclick="tbReset()">${ic("refresh")} Remettre à zéro</button></div>

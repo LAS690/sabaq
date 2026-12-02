@@ -35,7 +35,7 @@ function hfDraw(){
   const p = P(HF.key), refs = p.refs, v = Math.min(HF.v, refs.length-1), r = refs[v], o = hfSet(), on = PLAYING && NOW?.hf && NOW.key===HF.key;
   const sel = (k, list) => list.map(([x,l])=>`<option value="${x}" ${o[k]==x?"selected":""}>${l}</option>`).join("");
   b.innerHTML = `<div class="hfhead"><b>${p.title}</b><small>Verset ${r[1]} · ${v+1} / ${refs.length}</small></div>
-    <div class="hfverse ar ${HF.gap?"turn":""}">${verseShow(r)}</div>
+    <div class="hfverse ar ${HF.gap?"turn":""}">${verseShow(r)}</div>${frOn()?frHTML(r,"center"):""}
     <p class="hfstate">${HF.gap ? `${ic("mic")} À toi de répéter` : on ? `${ic("speaker")} Écoute ${HF.r+1} sur ${o.rep}` : "&nbsp;"}</p>
     <div class="hfctl"><button class="hfb" onclick="hfSkip(-1)" aria-label="Verset précédent">${ic("back")}</button>
       <button class="hfb main" onclick="hfToggle()" aria-label="${on?"Pause":"Lecture"}">${ic(on?"pause":"play")}</button>
@@ -75,7 +75,7 @@ function vrDraw(){
   const b = $("#vrb"); if(!b || !VR) return;
   const refs = P(VR.key).refs, r = vrRef(), rec = VR.recs[VR.i], recording = !!VR.mr;
   b.innerHTML = `<div class="hfhead"><b>${SUR(r[0]).name} ${r[1]}</b><small>Verset ${VR.i+1} / ${refs.length}</small></div>
-    <div class="hfverse ar" id="vrv">${tokens(verseShow(r)).map((w,j)=>`<span id="vw${j+1}">${w}</span>`).join(" ")}</div>
+    <div class="hfverse ar" id="vrv">${tokens(verseShow(r)).map((w,j)=>`<span id="vw${j+1}">${w}</span>`).join(" ")}</div>${frOn()?frHTML(r,"center"):""}
     <div class="vrbtns">
       <button class="btn ghost" onclick="vrPlayReciter()">${ic("speaker")} Le récitant</button>
       ${recording ? `<button class="btn red vrrec" onclick="vrStop()">${ic("stop")} Arrêter <span id="vrt">0,0 s</span></button>`
