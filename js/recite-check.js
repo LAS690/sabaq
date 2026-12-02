@@ -33,9 +33,9 @@ function tlStart(refs, box, opts={}){
   const words = []; refs.forEach(([s,a])=>tokens(verseText([s,a])).forEach((w,j)=>words.push({s,a,j:j+1,w})));
   TLC = {refs, box, opts, words, idx:new Map(words.map((x,k)=>[tlKey(x.s,x.a,x.j),k])), far:-1, ko:new Set(), sus:new Set(), mic:null, session:null, state:"load"};
   box.innerHTML = `<div class="tlbox"><div class="tlstat" id="tlstat">${ic("mic")} Préparation…</div>
-    <div class="tlwords ar">${refs.map(([s,a])=>tokens(verseText([s,a])).map((w,j)=>`<span class="tlw" id="${tlKey(s,a,j+1)}">${w}</span>`).join(" ")+` <span class="vn">﴿${a}﴾</span>`).join(" ")}</div>
+    <div class="tlwords ar">${refs.map(([s,a])=>tokens(verseText([s,a])).map((w,j)=>`<span class="tlw ${opts.show?"show":""}" id="${tlKey(s,a,j+1)}">${w}</span>`).join(" ")+` <span class="vn">﴿${a}﴾</span>`).join(" ")}</div>
     <div class="row center"><button class="btn red" onclick="tlFinish()">${ic("stop")} Terminer</button><button class="btn ghost sm" onclick="tlCancel()">Annuler</button></div>
-    <p class="small mut center">Les mots apparaissent au fur et à mesure que tu récites. <span class="tl-legend"><i class="ok"></i> juste <i class="ko"></i> erreur</span><br>Vérification par Tilawa (tilawa.dev), sur ton téléphone : le son n'est ni enregistré ni envoyé.</p></div>`;
+    <p class="small mut center">${opts.show?"Les mots deviennent verts au fur et à mesure que tu les lis.":"Les mots apparaissent au fur et à mesure que tu récites."} <span class="tl-legend"><i class="ok"></i> juste <i class="ko"></i> erreur</span><br>Vérification par Tilawa (tilawa.dev), sur ton téléphone : le son n'est ni enregistré ni envoyé.</p></div>`;
   const stat = h => { const e = document.getElementById("tlstat"); if(e) e.innerHTML = h; };
   TLC.onProgress = p => stat(`${ic("download")} Téléchargement du vérificateur (une seule fois) : ${Math.round((p.fraction||0)*100)} %`);
   const me = TLC;
@@ -105,3 +105,32 @@ function tlGrade(r){
   return n===0 ? 2 : 1;
 }
 const tlSummary = r => `${r.mistakes.length===0 ? "Aucune erreur détectée" : `${r.mistakes.length} erreur${r.mistakes.length>1?"s":""} détectée${r.mistakes.length>1?"s":""}`} · ${Math.round(r.coverage*100)} % du passage récité`;
+
+/* ---- Tilawa branché partout où l'on récite du Coran ---- */
+/* Résultat commun : résumé, puis boutons (recommencer / revenir) */
+function tlResult(box, r, again, backFn, backLabel="Revenir au texte"){
+  const g = tlGrade(r);
+  box.insertAdjacentHTML("beforeend", `<div class="tlres ${["ko","mid","ok"][g]}"><b>${tlSummary(r)}</b><small>${g===2?"Mâ shâ' Allâh, c'est parfait.":g===1?"Presque : relis les mots en rouge, puis recommence.":"Encore un effort : écoute le récitant puis réessaie."}</small>
+    <div class="row center"><button class="btn" onclick="${again}">${ic("mic")} Recommencer</button><button class="btn ghost" onclick="${backFn}">${backLabel}</button></div></div>`);
+  if(g===2){ sfx("win"); confetti(); } else sfx(g===1?"ok":"ko");
+  return g;
+}
+/* Page d'une sourate : lire (ou réciter si le texte est caché) et être suivi mot à mot */
+function passageCheck(key){
+  if(!window.isSecureContext) return toast("Le micro a besoin de l'adresse https de l'app.");
+  const box = $(".verses"); box.scrollIntoView({block:"start", behavior:"smooth"});
+  tlStart(P(key).refs, box, {show:!hideRead, onCancel:()=>passageView(key,null,true),
+    onDone:r=>{ tlResult(box, r, `passageCheck('${key}')`, `passageView('${key}',null,true)`); if(hideRead && tlGrade(r)===2) addXP(2); }});
+}
+/* Mushaf plein écran : lire la page à voix haute */
+function readCheck(){
+  if(!window.isSecureContext) return toast("Le micro a besoin de l'adresse https de l'app.");
+  const box = $("#rdpage"), p = RD.p; stopAudio();
+  tlStart(pageRefs(p), box, {show:true, onCancel:()=>readMode(p),
+    onDone:r=>tlResult(box, r, "readCheck()", `readMode(${p+1})`, "Page suivante ›")});
+}
+/* Invocation tirée du Coran (fiche) */
+function duaCheckQ(k){
+  const it = duaCat(duaCurCat).items[k], box = $("#dua"+k+" .dar");
+  tlStart(it.q, box, {show:true, onCancel:()=>duaList(duaCurCat), onDone:r=>tlResult(box, r, `duaCheckQ(${k})`, `duaList('${duaCurCat}')`, "Revenir à la liste")});
+}

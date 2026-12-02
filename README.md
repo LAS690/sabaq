@@ -120,6 +120,11 @@ qui apparaît en haut quand on fait défiler, animation d'entrée des écrans, l
   lien vers la mosquée Mawaqit de l'utilisateur
 - [x] v2.2 : en ligne en https sur GitHub Pages (https://las690.github.io/sabaq/) ; vérification de la récitation au micro avec
   Tilawa (tilawa.dev, code MIT, modèle « lite » CC BY 4.0) dans « Réciter de mémoire » et les étapes « sans regarder » de la mémorisation
+- [x] v2.3 : Tilawa partout où l'on récite du Coran (page d'une sourate, Mushaf plein écran, tests de mémorisation,
+  invocations coraniques) ; tasbîḥ à la voix qui reconnaît la formule (reconnaissance vocale du téléphone) ou suit le rythme
+  sans pause marquée ; vérification approximative des invocations par cœur ; audio de 52 invocations (Ḥiṣn al-Muslim) ;
+  recherche globale (loupe) et recherche dans les invocations, catégories en tuiles ; tajwîd interactif (9 leçons,
+  exemples de Juz ʿAmma, quiz) ; choix du style d'écriture du Mushaf (polices libres hébergées avec l'app)
 - [x] v2.0 : onglet « Douas » (93 invocations du Coran et de hadiths authentiques : matin, soir, réveil, coucher, prière,
   maison, voyage, épreuves, Ramadan, invocations coraniques ; source + explication ; mode guidé avec compteur),
   tajwîd en couleur (ghunna, madd, qalqala, lettres muettes), mot à mot limité aux 9 récitants à synchro garantie,
@@ -135,13 +140,14 @@ qui apparaît en haut quand on fait défiler, animation d'entrée des écrans, l
 ### v2 — écouter et s'entendre
 - [ ] **Enregistrement de sa voix** et comparaison avec le récitant
 - [ ] Mode **écoute mains libres** (trajets) : verset × N, pause pour répéter
-- [ ] Texte **colorisé tajwîd**
-- [ ] Mode « mushaf » par pages de Médine (604 pages déjà dans `meta.json`)
+- [x] Texte **colorisé tajwîd**
+- [x] Mode « mushaf » par pages de Médine
+- [ ] Mushaf Warsh et IndoPak (autre texte, autre numérotation des versets)
 
 ### v3 — comprendre et partager
 - [ ] Sens mot à mot et traduction française
 - [ ] Les 100 mots les plus fréquents du Coran (≈ 50 % du texte)
-- [ ] Reconnaissance vocale de la récitation
+- [x] Reconnaissance vocale de la récitation (Tilawa)
 - [ ] Comptes + synchronisation, suivi par un enseignant
 
 ## Mise en ligne
@@ -155,3 +161,5 @@ Le https est nécessaire pour le micro (vérification de la récitation, tasbî�
 - Texte du Coran : Tanzil (texte uthmani). Récitations : EveryAyah.com ; mot à mot et horodatage : Quran.com.
 - Nom des lettres : Wikipédia arabe (GFDL), voir `audio/CREDITS.md`.
 - Vérification de la récitation : Tilawa (tilawa.dev), code MIT, modèles CC BY 4.0 (entraînés notamment sur tarteel-ai/tlog, Tarteel, CC BY 4.0).
+- Audio des invocations : Ḥiṣn al-Muslim (hisnmuslim.com), associées automatiquement par `scripts/match_hisn.py`.
+- Polices : Amiri Quran (Khaled Hosny), Scheherazade New (SIL), Noto Naskh Arabic (Google), licence SIL OFL, dans `fonts/`.

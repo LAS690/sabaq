@@ -19,6 +19,33 @@ function duaNow(){
   return h>=4 && h<12 ? "matin" : h>=15 && h<20 ? "soir" : h>=20 || h<4 ? "coucher" : (duaDone("matin") ? "soir" : "matin");
 }
 
+/* ---------- Audio (Ḥiṣn al-Muslim, voir duas-audio.js) ---------- */
+function duaAudioUrl(it, cat){
+  if(it.q || it.sura) return null; const id = DUA_AUDIO[it.id]; if(!id) return null;
+  if(DUA_AUDIO_MORNING.has(it.id) && cat==="soir") return null;          // enregistrement du matin seulement
+  return `https://www.hisnmuslim.com/audio/ar/${id}.mp3`;
+}
+function duaPlay(url){
+  if(PLAYING){ stopAudio(); return; }
+  stopAudio(); const tk = audioToken; setPlaying(true);
+  playUrl(url).then(ok=>{ if(tk===audioToken){ setPlaying(false); if(!ok) toast("Audio indisponible (connexion ?)"); } });
+}
+/* ---------- Recherche dans les invocations ---------- */
+let duaQuery = "";
+function duaFind(q){
+  q = q.trim(); if(q.length < 2) return [];
+  const ar = /[\u0621-\u064A]/.test(q), n = ar ? arNorm(q) : frNorm(q);
+  return DUA_CATS.flatMap(c=>c.items.map((it,k)=>({c, it, k}))).filter(({c,it})=> ar ? arNorm(it.ar||it.m||"").includes(n)
+    : frNorm([it.t, it.fr, it.ex, it.src, c.t, c.sub].join(" ")).includes(n));
+}
+function duaSearchDraw(){
+  const r = duaFind(duaQuery), box = $("#dsearch"), cats = $("#dcats"); if(!box) return;
+  cats.hidden = !!duaQuery.trim();
+  box.innerHTML = !duaQuery.trim() ? "" : r.length ? `<div class="slist">${r.slice(0,40).map(({c,it,k})=>`<button class="srow" onclick="duaOpen('${c.id}',${k})"><span class="sn dcat">${c.e}</span><span class="grow"><b>${it.t}</b><small>${c.t}${it.n>1?` · × ${it.n}`:""}</small></span></button>`).join("")}</div>`
+    : `<p class="mut center">Aucune invocation trouvée.</p>`;
+}
+async function duaOpen(cat, k){ await duaList(cat); const e = $("#dua"+k); if(e){ e.scrollIntoView({block:"center"}); e.classList.add("flash"); } }
+
 /* ---------- Onglet ---------- */
 function duasView(){
   const now = duaCat(duaNow()), done = duaDone(now.id);
@@ -30,15 +57,18 @@ function duasView(){
     <button class="card dtile" onclick="tasbih()"><span class="tileic" style="--t:#30b0c7">${ic("spark")}</span><b>Tasbîḥ</b><small>Compter sur les doigts, en touchant ou en parlant</small></button>
     <button class="card dtile" onclick="${dmDue().length?"dmReview()":"toast('Choisis une invocation puis « Mémoriser »')"}"><span class="tileic" style="--t:#af52de">${ic("brain")}</span><b>Par cœur</b><small>${dmCount()} apprise${dmCount()>1?"s":""}${dmDue().length?` · <b class="warn">${dmDue().length} à réviser</b>`:""}</small></button>
   </div>
-  <h3 class="sec">Par moment</h3>
-  <div class="slist">${DUA_CATS.map(c=>`<button class="srow" onclick="duaList('${c.id}')"><span class="sn dcat">${c.e}</span><span class="grow"><b>${c.t}${duaDone(c.id)?` <span class="badge ok">${ic("check")}</span>`:""}</b><small>${c.sub}</small></span><span class="mut small">${c.items.length}</span></button>`).join("")}</div>
-  <p class="foot" style="text-align:left">Invocations du Coran et de hadiths authentiques, avec leur source (recueils de hadiths, numérotation usuelle), dans l'esprit du recueil « Ḥiṣn al-Muslim ». Les traductions et explications sont faites pour comprendre : en cas de doute, demande à une personne de science.</p>`;
+  <input class="search" type="search" placeholder="Rechercher : pluie, voyage, colère, sommeil…" value="${esc(duaQuery)}" oninput="duaQuery=this.value;duaSearchDraw()">
+  <div id="dsearch"></div>
+  <div id="dcats"><h3 class="sec">Par moment</h3>
+  <div class="dcgrid">${DUA_CATS.map(c=>`<button class="card dcg" onclick="duaList('${c.id}')"><span class="dce">${c.e}</span><b>${c.t}</b><small>${c.items.length} invocation${c.items.length>1?"s":""}${duaDone(c.id)?` · <span class="okc">${ic("check")} fait</span>`:""}</small></button>`).join("")}</div></div>
+  <p class="foot" style="text-align:left">Audio : enregistrements de « Ḥiṣn al-Muslim » (hisnmuslim.com) pour les invocations dont le texte correspond, et récitant choisi pour celles du Coran. Invocations du Coran et de hadiths authentiques, avec leur source (recueils de hadiths, numérotation usuelle), dans l'esprit du recueil « Ḥiṣn al-Muslim ». Les traductions et explications sont faites pour comprendre : en cas de doute, demande à une personne de science.</p>`;
 }
 
 /* ---------- Une catégorie ---------- */
 let duaCurCat = "";
 async function duaList(id){
   setTab("douas"); const c = duaCat(id); duaCurCat = id; await duaLoad(c);
+  if(SRC) srStop(true); if(TLC) tlStop(true);
   $("#app").innerHTML = `${back("go('douas')","Invocations")}${largeTitle(c.t, c.sub)}
   ${c.intro?`<div class="info">${c.intro}</div>`:""}
   <button class="btn wide" onclick="duaSession('${id}')">${ic("play")} Réciter dans l'ordre, avec compteur</button>
@@ -52,7 +82,7 @@ function duaCard(it, k){
     ${it.sura ? `<button class="btn ghost" style="margin-top:10px" onclick="passageView('S${it.sura}')">${ic("quran")} Lire la sourate ${SUR(it.sura).name}</button>` : `<div class="dar ar">${ar}</div>
     ${S.set.phon && !it.q ? `<div class="ph">${duaPh(it.ar)}</div>` : ""}`}
     <p class="dfr">${it.fr}</p>
-    <div class="dsrc"><span>${ic("text")} ${it.src}</span>${it.q?`<button class="btn ghost icon" onclick="playRefs(${JSON.stringify(it.q)})" aria-label="Écouter">${ic("play")}</button>`:""}</div>
+    <div class="dsrc"><span>${ic("text")} ${it.src}</span><span class="dbtns">${it.q?`<button class="btn ghost icon" onclick="duaCheckQ(${k})" aria-label="Réciter au micro">${ic("mic")}</button><button class="btn ghost icon" onclick="playRefs(${JSON.stringify(it.q)})" aria-label="Écouter">${ic("play")}</button>`:duaAudioUrl(it, duaCurCat)?`<button class="btn ghost icon" onclick="duaPlay('${duaAudioUrl(it, duaCurCat)}')" aria-label="Écouter">${ic("play")}</button>`:""}</span></div>
     ${it.ex?`<p class="dex">${it.ex}</p>`:""}
     ${it.sura?"":`<button class="btn ghost sm dmb" onclick="duaMemo('${key}')">${ic("brain")} ${dmState(key)?.b>=0?"Réviser par cœur":dmState(key)?"Continuer à mémoriser":"Mémoriser"}</button>`}</div>`;
 }
@@ -75,7 +105,7 @@ function duaStep(){
     </div>
     <div class="fb on neutral dctl">
       <button class="dcount" onclick="duaTap()" aria-label="Compter"><span id="dcn">${DS.n}</span><small>/ ${it.n}</small></button>
-      <div class="row center">${it.q?`<button class="btn ghost sm" onclick="playRefs(${JSON.stringify(it.q)})">${ic("speaker")} Écouter</button>`:""}<button class="btn ghost sm" onclick="duaNext()">Suivante ${ic("chev")}</button></div>
+      <div class="row center">${it.q?`<button class="btn ghost sm" onclick="playRefs(${JSON.stringify(it.q)})">${ic("speaker")} Écouter</button>`:duaAudioUrl(it, DS.id)?`<button class="btn ghost sm" onclick="duaPlay('${duaAudioUrl(it, DS.id)}')">${ic("speaker")} Écouter</button>`:""}<button class="btn ghost sm" onclick="duaNext()">Suivante ${ic("chev")}</button></div>
     </div></div>`;
   toTop();
 }

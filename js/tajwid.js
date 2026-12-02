@@ -17,8 +17,8 @@ function tjClusters(w){
   return o;
 }
 const tjBase = c => c && /[ء-يٱ]/.test(c.b);
-/* Renvoie, pour un verset, la liste des mots (comme tokens()) avec la couleur des lettres en HTML */
-function tajTokens(text){
+/* Analyse d'un verset : pour chaque mot, ses lettres avec la couleur (c) et la règle précise (r) */
+function tajAnalyze(text){
   const W = tokens(text).map(tjClusters);
   const nextBase = (i, k) => {                      // 1re lettre prononcée qui suit (même mot ou mot suivant)
     for(let kk=k+1; kk<W[i].length; kk++) if(tjBase(W[i][kk]) && !(W[i][kk].b==="ا" && !TJ_VOWEL.test(W[i][kk].m)) && W[i][kk].b!=="ى") return {c:W[i][kk], same:true};
@@ -27,28 +27,34 @@ function tajTokens(text){
   };
   W.forEach((cl, i)=>cl.forEach((c, k)=>{
     const b = c.b, m = c.m, last = i===W.length-1 && !cl.slice(k+1).some(tjBase);
-    if(m.includes("ٓ")) { c.c = "md"; return; }                                   // madd long
-    if(m.includes("۟")) { c.c = "sl"; return; }                                   // lettre non prononcée
-    if(b==="ٱ" && (i>0 || k>0)) { c.c = "sl"; return; }                               // alif waṣla en liaison
-    if(b==="ل" && !TJ_VOWEL.test(m) && cl[k-1]?.b==="ٱ" && cl[k+1]?.m.includes("ّ")) { c.c = "sl"; return; }   // lâm solaire
-    if((b==="ن" || b==="م") && m.includes("ّ")) { c.c = "gh"; return; }               // ghunna
+    if(m.includes("ٓ")) { c.c = "md"; c.r = "madd"; return; }                                   // madd long
+    if(m.includes("۟")) { c.c = "sl"; c.r = "muet"; return; }                                   // lettre non prononcée
+    if(b==="ٱ" && (i>0 || k>0)) { c.c = "sl"; c.r = "wasla"; return; }                               // alif waṣla en liaison
+    if(b==="ل" && !TJ_VOWEL.test(m) && cl[k-1]?.b==="ٱ" && cl[k+1]?.m.includes("ّ")) { c.c = "sl"; c.r = "lam"; return; }   // lâm solaire
+    if((b==="ن" || b==="م") && m.includes("ّ")) { c.c = "gh"; c.r = "ghunna"; return; }               // ghunna
     const tanwin = TJ_TANWIN.test(m), noonSak = b==="ن" && !TJ_VOWEL.test(m.replace(/[۟-ۭ]/g,"")) && !last;
     if((tanwin || noonSak) && !last){
       const n = nextBase(i, k); if(n){
         const b2 = n.c.b === "ٱ" ? null : n.c.b;
         if(b2 && !TJ_IZHAR.includes(b2)){
-          if(TJ_IDG_N.includes(b2) && !n.same) c.c = "sl";                                // idghâm sans ghunna
-          else if(b2==="ب" || !TJ_IDG_G.includes(b2) || !n.same) c.c = "gh";             // iqlâb, ikhfâ', idghâm avec ghunna
+          if(TJ_IDG_N.includes(b2) && !n.same){ c.c = "sl"; c.r = "idghamN"; }                       // idghâm sans ghunna
+          else if(b2==="ب"){ c.c = "gh"; c.r = "iqlab"; }                                             // iqlâb
+          else if(!TJ_IDG_G.includes(b2)){ c.c = "gh"; c.r = "ikhfa"; }                               // ikhfâ'
+          else if(!n.same){ c.c = "gh"; c.r = "idghamG"; }                                            // idghâm avec ghunna
         }
       }
       if(c.c) return;
     }
     if(b==="م" && !/[ً-ّ]/.test(m) && !last){                                   // mîm sâkina
-      const n = nextBase(i, k); if(n && (n.c.b==="ب" || n.c.b==="م")) { c.c = "gh"; return; }
+      const n = nextBase(i, k); if(n && (n.c.b==="ب" || n.c.b==="م")) { c.c = "gh"; c.r = n.c.b==="ب" ? "ikhfaS" : "idghamS"; return; }
     }
-    if(TJ_QALQ.includes(b) && (m.includes("ْ") || (last && !m.includes("ّ")))) c.c = "ql";   // qalqala
+    if(TJ_QALQ.includes(b) && (m.includes("ْ") || (last && !m.includes("ّ")))){ c.c = "ql"; c.r = "qalqala"; }   // qalqala
   }));
-  return W.map(cl=>cl.map(c=>c.c ? `<span class="tj-${c.c}">${c.b}${c.m}</span>` : c.b+c.m).join(""));
+  return W;
+}
+/* Renvoie, pour un verset, la liste des mots (comme tokens()) avec la couleur des lettres en HTML */
+function tajTokens(text){
+  return tajAnalyze(text).map(cl=>cl.map(c=>c.c ? `<span class="tj-${c.c}">${c.b}${c.m}</span>` : c.b+c.m).join(""));
 }
 const tajOn = () => S.set.tajwid !== false;
 const TJ_LEGEND = [["gh","Ghunna","Nasaliser : le son passe par le nez, 2 temps (نّ مّ, ikhfâ', idghâm avec ghunna, iqlâb)."],

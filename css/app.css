@@ -1,3 +1,7 @@
+/* Polices du Coran (SIL OFL), hébergées avec l'app : même rendu sur iPhone, Android et ordinateur */
+@font-face{font-family:"Sabaq Amiri";src:url(../fonts/amiri-quran.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Sabaq Sch";src:url(../fonts/scheherazade.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Sabaq Naskh";src:url(../fonts/noto-naskh.woff2) format("woff2");font-display:swap}
 /* ============================================================
    Sabaq — design inspiré d'Apple (iOS / macOS)
    Grands titres, cartes blanches sans bordure, boutons en pilule,
@@ -14,8 +18,8 @@
   --shadow:0 1px 2px rgba(0,0,0,.04), 0 6px 24px rgba(0,0,0,.05);
   --glass:rgba(255,255,255,.72); --navbg:rgba(255,255,255,.78); --navbd:rgba(0,0,0,.08); --navsh:0 8px 32px rgba(0,0,0,.12),0 1px 3px rgba(0,0,0,.06);
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Inter",system-ui,"Segoe UI",sans-serif;
-  --ar:"Amiri Quran","Scheherazade New","KFGQPC Uthmanic Script HAFS",serif;
-  --arl:"Scheherazade New","Amiri",serif;
+  --ar:"Sabaq Amiri","Amiri Quran","Scheherazade New",serif;
+  --arl:"Sabaq Sch","Scheherazade New","Amiri",serif;
   --arz:1;
 }
 :root[data-theme=dark]{ --bg:#000; --c1:#1c1c1e; --c2:#2c2c2e; --c3:#3a3a3c; --sep:rgba(84,84,88,.55); --tx:#f5f5f7; --mut:#98989d; --mut2:#48484a; --ac:#30d696; --ac2:#30d696; --ac-t:rgba(48,214,150,.16); --shadow:none; --glass:rgba(30,30,32,.75); --navbg:rgba(44,44,46,.8); --navbd:rgba(255,255,255,.16); --navsh:0 8px 32px rgba(0,0,0,.6); }
@@ -601,3 +605,58 @@ body.playing #mini .mi-ic{animation:breathe 2.4s ease-in-out infinite}
 .tl-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 3px 0 8px;background:var(--tx)}.tl-legend i.ko{background:var(--ko)}
 .rate .btn.sugg{box-shadow:0 0 0 3px var(--c1),0 0 0 5px currentColor;transform:scale(1.04)}
 .rate .btn.red.sugg{box-shadow:0 0 0 3px var(--c1),0 0 0 5px var(--ko)}.rate .btn.amber.sugg{box-shadow:0 0 0 3px var(--c1),0 0 0 5px var(--am)}.rate .btn:not(.red):not(.amber).sugg{box-shadow:0 0 0 3px var(--c1),0 0 0 5px var(--ac)}
+
+/* ================= v2.3 ================= */
+/* Mushaf : style d'écriture */
+:root[data-mushaf=sch]{--ar:"Sabaq Sch","Scheherazade New",serif}
+:root[data-mushaf=naskh]{--ar:"Sabaq Naskh","Noto Naskh Arabic",serif}
+:root[data-mushaf=sys]{--ar:"Geeza Pro","Noto Naskh Arabic","Arabic Typesetting","Segoe UI",serif}
+.mshf{display:block;width:100%;border:0;text-align:left;color:var(--tx);font:inherit;cursor:pointer;margin:0 0 12px;box-shadow:var(--shadow)}
+.mshf.on{box-shadow:0 0 0 2px var(--ac),var(--shadow)}
+.mprev{font-size:30px;line-height:2;text-align:center;margin:6px 0}
+.mshf[data-m=amiri] .mprev{font-family:"Sabaq Amiri",serif}.mshf[data-m=sch] .mprev{font-family:"Sabaq Sch",serif}.mshf[data-m=naskh] .mprev{font-family:"Sabaq Naskh",serif}.mshf[data-m=sys] .mprev{font-family:"Geeza Pro","Noto Naskh Arabic","Segoe UI",serif}
+/* Recherche */
+.ltr{display:flex;align-items:center;gap:8px}
+.ltsearch{width:38px;height:38px;border-radius:50%;border:0;background:var(--c1);color:var(--ac);display:grid;place-items:center;cursor:pointer;box-shadow:var(--shadow);flex:none}
+.ltsearch .ic{width:20px;height:20px}
+.srchtop{display:flex;align-items:center;gap:8px;margin:14px 0 6px;position:sticky;top:calc(env(safe-area-inset-top) + 6px);z-index:5}
+.srchtop .search{margin:0;flex:1;font-size:17px}
+.sec.sm{font-size:15px;color:var(--mut);margin:18px 4px 8px;text-transform:uppercase;letter-spacing:.02em}
+.sn.sic{color:var(--ac)}.sn.sic .ic{width:18px;height:18px}
+.sqv{display:block;width:100%;border:0;text-align:right;color:var(--tx);font:inherit;cursor:pointer;margin:0 0 8px}
+.sqv small{display:block;text-align:left}.sqv .ar{font-size:calc(22px * var(--arz));line-height:2}
+/* Douas : catégories en tuiles */
+.dcgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dcg{display:flex;flex-direction:column;align-items:flex-start;gap:3px;border:0;margin:0;text-align:left;color:var(--tx);font:inherit;cursor:pointer;padding:14px}
+.dcg .dce{font-size:26px;line-height:1.2;margin-bottom:4px}.dcg b{font-size:15.5px;letter-spacing:-.01em}.dcg small{color:var(--mut);font-size:12.5px}
+.dcg .okc{color:var(--ac);font-weight:600}.dcg .okc .ic{width:12px;height:12px;vertical-align:-1px}
+.dbtns{display:flex;gap:6px;flex:none}
+.card.dua.flash{animation:flash 1.6s}
+@keyframes flash{0%,40%{box-shadow:0 0 0 3px var(--ac)}100%{box-shadow:var(--shadow)}}
+/* Vérification au micro : texte visible, résultat */
+.tlw.show{color:var(--tx);background:transparent}
+.tlw.show.ok{color:var(--ac)}
+.tlres{text-align:center;padding:14px;border-radius:var(--r-sm);margin-top:12px;background:var(--c2)}
+.tlres b{display:block;font-size:16px}.tlres small{display:block;color:var(--mut);margin:4px 0 8px}
+.tlres.ok{background:var(--ac-t)}.tlres.ko{background:rgba(255,59,48,.1)}
+.btn.mic-s{background:var(--c2);color:var(--ac)}
+.tbmode{margin:6px 0 4px}.tbmode .seg button{font-size:13px}
+.seg.top{overflow-x:auto;scrollbar-width:none}.seg.top::-webkit-scrollbar{display:none}
+.seg.top button{white-space:nowrap;font-size:13px;padding:7px 6px}
+/* Tajwîd interactif */
+.tjintro .tjleg{margin-top:8px}
+.sn.tjn{color:#fff;background:var(--tjc,var(--ac))}
+.sn.tjn.tj-gh{--tjc:var(--tj-gh)}.sn.tjn.tj-md{--tjc:var(--tj-md)}.sn.tjn.tj-ql{--tjc:var(--tj-ql)}.sn.tjn.tj-sl{--tjc:var(--tj-sl)}
+.sn.tjn.tj-gh,.sn.tjn.tj-md,.sn.tjn.tj-ql,.sn.tjn.tj-sl{color:#fff}
+.tjar{font-size:17px;font-weight:400;color:var(--mut);margin-left:4px}
+.tjx{display:flex;align-items:center;gap:14px;margin:0 0 10px;padding:12px 14px}
+.tjx .row{margin:4px 0 0;gap:6px}
+.tjw{font-size:calc(34px * var(--arz));line-height:1.9;background:var(--c2);border:0;border-radius:14px;padding:0 14px;min-width:96px;color:var(--tx);cursor:pointer}
+.tjfocus{color:var(--am)}.tjon{font-weight:700}
+.card p .ar.inl,.tip .ar.inl,small .ar.inl,.opt .ar.inl{font-size:1.3em;line-height:1;font-family:var(--arl)}
+.tjbig{display:block;margin:10px auto 4px;font-size:calc(52px * var(--arz));line-height:2;background:var(--c1);border:0;border-radius:var(--r);padding:0 26px;color:var(--tx);box-shadow:var(--shadow);cursor:pointer}
+.tjfind{font-size:calc(30px * var(--arz));line-height:2.3;text-align:center}
+.tjpw{cursor:pointer;border-radius:10px;padding:0 3px;transition:background .15s}
+.tjpw:hover{background:var(--c2)}.tjpw.good{background:var(--ac-t)}.tjpw.bad{background:rgba(255,59,48,.14)}
+.opt small{font-weight:400}
+.tlbox:has(.tlw.show) .tl-legend i:not(.ko){background:var(--ac)}

@@ -202,6 +202,7 @@ function applySettings(){
   document.documentElement.dataset.theme = S.set.theme || "auto";
   document.documentElement.dataset.accent = S.set.accent || "vert";
   document.documentElement.dataset.kid = S.set.kid ? "1" : "";
+  document.documentElement.dataset.mushaf = S.set.mushaf || "amiri";
   document.documentElement.style.setProperty("--arz", S.set.arSize || 1);
   // couleur de la barre d'état : suit le thème choisi (ou le système en mode auto)
   const [l, d] = document.querySelectorAll('meta[name=theme-color]'), th = S.set.theme || "auto";

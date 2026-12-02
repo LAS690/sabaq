@@ -126,7 +126,7 @@ const GEN = {
   horder({key,i}){ const R=P(key).refs; const len=Math.min(4,R.length-i); const vs=Array.from({length:len},(_,j)=>i+j);
     return {kind:"order", prompt:`<p class="q">Remets les versets dans l'ordre</p>`, items:vs.map(j=>({k:j,n:R[j][1],h:verseText(R[j])})), explain:""}; },
   hself({key,i}){ const R=P(key).refs, txt=verseText(R[i]); const first=txt.split(" ").slice(0,2).join(" ");
-    return {kind:"self", prompt:`<p class="q">Récite le verset ${R[i][1]} à voix haute, puis vérifie</p><div class="verse ar">${first} <span class="dim">…</span></div>`,
+    return {kind:"self", refs:[R[i]], prompt:`<p class="q">Récite le verset ${R[i][1]} à voix haute, puis vérifie</p><div class="verse ar">${first} <span class="dim">…</span></div>`,
       reveal:`<div class="verse ar">${txt} <span class="vn">﴿${R[i][1]}﴾</span></div><div class="ph">${versePhon(R[i]).join(" ")}</div>`, play:()=>playRefs([R[i]]), silent:1, explain:""}; }
 };
 
@@ -187,7 +187,7 @@ function renderStep(){
   if(kind==="pairs"){ const L1=shuffle(q.items), R1=shuffle(q.items); body = `<div class="pairs"><div>${L1.map(x=>`<button class="pc ar" data-id="${x.id}" data-s="a" onclick="pairTap(this)">${x.a}</button>`).join("")}</div><div>${R1.map(x=>`<button class="pc" data-id="${x.id}" data-s="b" onclick="pairTap(this)">${x.b}</button>`).join("")}</div></div>`; CUR.sel=null; CUR.left=q.items.length; CUR.err=new Set(); }
   if(kind==="build"){ CUR.built=[]; body = `<div class="build ar" id="built"></div><div class="tiles ar">${q.tiles.map((t,j)=>`<button class="tile" id="tl${j}" onclick="tileTap(${j})">${t}</button>`).join("")}</div><div class="center"><button class="btn ghost" onclick="tileUndo()">↶ Effacer</button></div>`; }
   if(kind==="order"){ CUR.ord=[]; CUR.sh=shuffle(q.items); body = `<div id="ordd" class="ordd"></div><div class="ordl">${CUR.sh.map((x,j)=>`<button class="ordi ar" id="or${j}" onclick="ordTap(${j})">${x.h}</button>`).join("")}</div>`; }
-  if(kind==="self") body = `<div id="rev"></div><div class="center"><button class="btn" id="revb" onclick="selfReveal()">👁 Vérifier</button></div>`;
+  if(kind==="self") body = `<div id="rev"></div><div class="center" id="revb"><button class="btn" onclick="selfReveal()">👁 Vérifier</button>${q.refs && window.isSecureContext ? ` <button class="btn mic-s" onclick="selfMic()">${ic("mic")} Réciter au micro</button>` : ""}</div>`;
   $("#app").innerHTML = `<div class="session">${sessionTop()}<div class="qbox">${q.prompt}${body}</div><div id="fb" class="fb"></div></div>`;
   if(q.play && !q.silent) setTimeout(()=>{ if(CUR===q) q.play(); }, 250);
 }
@@ -247,6 +247,12 @@ function ordTap(j){ if(CUR.answered) return; const b=$("#or"+j); if(b.disabled) 
   if(CUR.ord.length===CUR.items.length){ CUR.answered=true; const ok=CUR.ord.every((k,x)=>k===CUR.items[x].k);
     CUR.explain = ok?"":CUR.items.map(i=>`<div class="ar small">${i.h} ﴿${i.n}﴾</div>`).join(""); result(ok); } }
 /* Auto-évaluation */
+/* Réciter au micro : Tilawa vérifie, et la réponse est notée toute seule */
+function selfMic(){
+  const q = CUR; $("#revb").remove();
+  tlStart(q.refs, $("#rev"), {onCancel:()=>renderStep(), onDone:r=>{ if(CUR!==q) return; const g = tlGrade(r); q.answered = true;
+    $("#rev").insertAdjacentHTML("beforeend", `<p class="center"><b>${tlSummary(r)}</b></p>`); result(g===2); }});
+}
 function selfReveal(){ $("#rev").innerHTML = CUR.reveal; $("#revb").outerHTML = `<div class="center"><button class="btn red" onclick="CUR.answered=true;result(false)">Je ne savais pas</button> <button class="btn" onclick="CUR.answered=true;result(true)">Je savais ✔</button></div>`; CUR.play&&CUR.play(); }
 
 function finishSession(){

@@ -109,6 +109,7 @@ async function passageView(key, legacyTab, keep){
       ${cb("text","Phonétique",`S.set.phon=!S.set.phon;save();passageView('${key}',null,true)`,S.set.phon?"on":"")}
       ${cb(hideRead?"eyeoff":"eye","Cacher",`hideRead=!hideRead;passageView('${key}',null,true)`,hideRead?"on":"")}
       ${wbwOK()?cb("wbw","Mot à mot",`toggleWbw(this)`,S.set.wbw!==false?"on":""):""}
+      ${cb("mic","Réciter",`passageCheck('${key}')`)}
       ${cb("download","Hors-ligne",`downloadPassage('${key}')`,"","dlb")}
     </div>
     <div class="seg lmode">${[["simple","Écoute"],["talqin","Talqîn"],["rpt","Répétition"]].map(([m,l])=>`<button class="${lmode()===m?"on":""}" data-m="${m}" onclick="setLmode('${m}','${key}')">${l}</button>`).join("")}</div>
@@ -117,8 +118,9 @@ async function passageView(key, legacyTab, keep){
     <div class="group inset">
       <label class="set"><span>Récitant</span><select onchange="changeReciter(this.value,'${key}')">${reciterOptions()}</select></label>
       <button class="set link" onclick="readMode(pageOf(P('${key}').refs[0]))"><span>${ic("expand")} Lire en plein écran (Mushaf)</span></button>
+      <button class="set link" onclick="mushafPick()"><span>${ic("text")} Style d'écriture : ${MUSHAFS.find(m=>m[0]===(S.set.mushaf||"amiri"))[1]}</span></button>
     </div>
-    <p class="small mut">Touche un <b>mot</b> pour l'entendre seul, un <b>verset</b> pour l'écouter${hideRead?" et le dévoiler":""}.</p>
+    <p class="small mut">Touche un <b>mot</b> pour l'entendre seul, un <b>verset</b> pour l'écouter${hideRead?" et le dévoiler":""}. <b>Réciter</b> : lis à voix haute${hideRead?" (ou récite de mémoire)":""}, Tilawa suit chaque mot et signale les erreurs.</p>
   </div>
   ${tajBar(`passageView('${key}',null,true)`)}
   <div class="verses">${versesHTML(key,{hide:hideRead, click:i=>`playFrom('${key}',${i},true)`})}</div>

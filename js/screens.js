@@ -108,9 +108,9 @@ function greeting(){ const h=new Date().getHours(); return h<5?"Bonne nuit":h<12
 /* =================== أ APPRENDRE =================== */
 function learnTab(sub){
   if(sub) learnSub = sub;
-  const subs = [["path","Parcours"],["alpha","Alphabet"],["names","99 Noms"],["train","S'entraîner"]];
+  const subs = [["path","Parcours"],["alpha","Alphabet"],["tajwid","Tajwîd"],["names","99 Noms"],["train","Réviser"]];
   const head = largeTitle("Apprendre", "Lire l'arabe du Coran") + `<div class="seg top">${subs.map(([k,l])=>`<button class="${learnSub===k?"on":""}" onclick="learnTab('${k}')">${l}</button>`).join("")}</div>`;
-  $("#app").innerHTML = head + ({path:pathHTML, alpha:alphaHTML, names:namesHTML, train:trainHTML})[learnSub]();
+  $("#app").innerHTML = head + ({path:pathHTML, alpha:alphaHTML, tajwid:tajwidHTML, names:namesHTML, train:trainHTML})[learnSub]();
   toTop();
 }
 /* -- Parcours : les unités, celle en cours ouverte -- */
@@ -240,6 +240,7 @@ function meView(){
   <h3 class="sec">Récitation</h3>
   <div class="group">
     ${set("Récitant", `<select onchange="S.set.rec=this.value;save()">${recOpts}</select>`)}
+    <button class="set link" onclick="mushafPick()"><span>Mushaf (style d'écriture)</span><span class="mut">${MUSHAFS.find(m=>m[0]===(S.set.mushaf||"amiri"))[1]}</span></button>
     ${set("Vitesse", `<select onchange="S.set.sp=+this.value;save()">${opt([[.75,"0,75×"],[.9,"0,9×"],[1,"1×"],[1.15,"1,15×"]],S.set.sp)}</select>`)}
     ${set("Pause entre versets", `<select onchange="S.set.gap=+this.value;save()">${opt([[0,"Aucune"],[700,"0,7 s"],[1500,"1,5 s"],[3000,"3 s"]],S.set.gap)}</select>`)}
     ${set("Phonétique sous les versets", `<input type="checkbox" ${S.set.phon?"checked":""} onchange="S.set.phon=this.checked;save()">`)}

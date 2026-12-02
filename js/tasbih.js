@@ -1,9 +1,8 @@
 /* ============================================================
    Sabaq — compteur de tasbîḥ
    · On compte de préférence sur les doigts (sunna) : l'app montre où on en est sur la main droite.
-   · On peut toucher l'écran, ou laisser le téléphone compter en écoutant : chaque formule prononcée
-     (un « souffle » de voix suivi d'un court silence) compte pour un. Tout se fait sur l'appareil,
-     aucun son n'est enregistré ni envoyé. Le micro exige une connexion sécurisée (https).
+   · On peut toucher l'écran, ou laisser le téléphone compter en écoutant (voir plus bas).
+     Le micro exige une connexion sécurisée (https).
    ============================================================ */
 const TASBIH_PRESETS = {
   priere:  {t:"Après la prière", steps:[["سُبْحَانَ اللَّهِ","subḥâna-llâh",33],["الْحَمْدُ لِلَّهِ","al-ḥamdu lillâh",33],["اللَّهُ أَكْبَرُ","allâhu akbar",33],["لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ","lâ ilâha illa-llâhu waḥdahu…",1]], src:"Muslim 597"},
@@ -37,6 +36,7 @@ function tbDraw(){
     <div class="row center">
       <button class="btn ${TB.mic?"red-t":"ghost"}" onclick="tbMic()">${ic("mic")} ${TB.mic?"Arrêter l'écoute":"Compter en écoutant"}</button>
       <button class="btn ghost" onclick="tbReset()">${ic("refresh")} Remettre à zéro</button></div>
+    ${tbMicUI()}
     ${P0.src?`<p class="foot">${P0.src}</p>`:""}</div>`;
 }
 function tbTap(){
@@ -54,28 +54,59 @@ function tbTap(){
 function tbReset(){ TB.n = 0; TB.s = 0; tbDraw(); }
 function tbQuit(){ tbStop(); TB = null; document.body.classList.remove("in-session"); go("douas"); }
 
-/* ---- Compter en écoutant : détection des « souffles » de voix (aucune reconnaissance, aucun enregistrement) ---- */
+/* ---- Compter en écoutant ----
+   1. « Mots » : la reconnaissance vocale du téléphone écrit ce qu'on dit, et on compte la formule attendue
+      (subḥân, al-ḥamd, akbar…) : un bruit ou une autre parole ne compte pas, et on peut enchaîner vite, sans pause.
+   2. « Rythme » (sans reconnaissance, rien ne quitte le téléphone) : chaque élan de voix compte pour un ;
+      un léger creux entre deux formules suffit. Utilisé aussi pour le dhikr libre. */
+const TB_KEYS = [["سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",["بحمده","سبحان","subhan"]],["سُبْحَانَ اللَّهِ",["سبحان","subhan"]],["الْحَمْدُ لِلَّهِ",["الحمد","حمد","hamd"]],["اللَّهُ أَكْبَرُ",["اكبر","akbar"]],
+  ["لَا إِلَٰهَ",["شريك","قدير"]],["أَسْتَغْفِرُ",["استغفر","astaghfir"]],["اللَّهُمَّ صَلِّ",["محمد","muhammad"]]];
+const tbKeys = () => { const ar = TASBIH_PRESETS[TB.p].steps[TB.s][0]; return TB_KEYS.find(([k])=>ar.startsWith(k))?.[1] || null; };
+const tbWordMode = () => srOK() && S.set.tbMode !== "rythme" && !!tbKeys();
+function tbMicUI(){
+  return `<div class="tbmode">${srOK()?`<div class="seg">${[["mots","Reconnaître les mots"],["rythme","Rythme de la voix"]].map(([k,l])=>`<button class="${(S.set.tbMode||"mots")===k?"on":""}" onclick="S.set.tbMode='${k}';save();if(TB.mic){tbStop();tbMic()}else tbDraw()">${l}</button>`).join("")}</div>`:""}
+    <p class="small mut center">${tbWordMode() ? "Le téléphone reconnaît la formule : seule celle-ci compte, et tu peux l'enchaîner sans pause. La reconnaissance passe par le service vocal de ton téléphone (Siri ou Google)." : "Chaque formule compte pour un : laisse juste un petit creux entre deux. Rien ne quitte le téléphone."}</p></div>`;
+}
 async function tbMic(){
   if(TB.mic) { tbStop(); return tbDraw(); }
   if(!window.isSecureContext || !navigator.mediaDevices?.getUserMedia)
     return toast("Le micro n'est disponible qu'en connexion sécurisée (https). Ouvre l'app depuis son adresse https pour utiliser l'écoute.");
+  if(tbWordMode()){
+    const m = TB.mic = {kind:"sr", seen:0, text:"", s:TB.s};
+    m.h = srListen({onText: t => {
+      if(TB?.mic !== m) return;
+      m.text = t; if(m.s !== TB.s){ m.s = TB.s; m.seen = srCount(t, tbKeys()); return; }      // nouvelle formule : on repart de ce qui a déjà été dit
+      const n = srCount(t, tbKeys());
+      while(m.seen < n && TB?.mic === m){ m.seen++; tbTap(); if(m.s !== TB.s){ m.s = TB.s; m.seen = srCount(t, tbKeys()); break; } }
+    }, onError: () => { if(TB?.mic === m){ TB.mic = null; tbDraw(); toast("Reconnaissance vocale refusée : on passe au rythme de la voix"); S.set.tbMode = "rythme"; tbMic(); } }});
+    tbDraw(); toast("Je t'écoute : dis la formule, à ton rythme");
+    return;
+  }
   try{
     const stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:true}});
     const ctx = new (window.AudioContext||window.webkitAudioContext)(), src = ctx.createMediaStreamSource(stream), an = ctx.createAnalyser();
     an.fftSize = 1024; src.connect(an);
     const buf = new Float32Array(an.fftSize);
-    const m = TB.mic = {stream, ctx, floor:0.01, speaking:false, on:0, off:0, t0:performance.now()};
+    const m = TB.mic = {kind:"vad", stream, ctx, floor:0.01, speaking:false, on:0, off:0, peak:0, len:0, t0:performance.now(), last:0};
     const loop = () => {
       if(TB?.mic !== m) return;
       an.getFloatTimeDomainData(buf); let e = 0; for(const v of buf) e += v*v; const rms = Math.sqrt(e/buf.length), now = performance.now();
       if(now - m.t0 < 800) m.floor = Math.max(0.004, m.floor*0.9 + rms*0.1);        // calibrage du bruit ambiant
       else if(!m.speaking) m.floor = m.floor*0.995 + Math.min(rms, m.floor*1.5)*0.005;
-      const loud = rms > Math.max(0.02, m.floor*3.2);
-      if(loud){ m.on += 1; m.off = 0; if(!m.speaking && m.on >= 6){ m.speaking = true; } }     // ≥ ~100 ms de voix
-      else { m.off += 1; if(m.speaking && m.off >= 22){ m.speaking = false; m.on = 0; tbTap(); } else if(!m.speaking) m.on = 0; }   // ≥ ~350 ms de silence
+      const thr = Math.max(0.015, m.floor*3);
+      if(!m.speaking){
+        if(rms > thr){ if(++m.on >= 4){ m.speaking = true; m.peak = rms; m.len = m.on; m.off = 0; } } else m.on = 0;      // ≥ ~65 ms de voix
+      } else {
+        m.peak = Math.max(m.peak*0.995, rms); m.len++;
+        const low = rms < Math.max(thr, m.peak*0.22);                                   // creux : silence ou forte baisse de la voix
+        if(low){ if(++m.off >= 8){                                                     // ~130 ms suffisent
+          m.speaking = false; m.on = 0;
+          if(m.len - m.off >= 16 && now - m.last > 350){ m.last = now; tbTap(); }      // une formule dure au moins ~0,25 s
+        } } else m.off = 0;
+      }
       requestAnimationFrame(loop);
     };
-    loop(); tbDraw(); toast("Je t'écoute : marque une petite pause entre chaque formule");
+    loop(); tbDraw(); toast("Je t'écoute : un petit creux entre deux formules suffit");
   }catch(e){ toast("Micro refusé ou indisponible"); }
 }
-function tbStop(){ const m = TB?.mic; if(!m) return; TB.mic = null; try{ m.stream.getTracks().forEach(t=>t.stop()); m.ctx.close(); }catch(e){} }
+function tbStop(){ const m = TB?.mic; if(!m) return; TB.mic = null; try{ if(m.kind==="sr") m.h.stop(); else { m.stream.getTracks().forEach(t=>t.stop()); m.ctx.close(); } }catch(e){} }

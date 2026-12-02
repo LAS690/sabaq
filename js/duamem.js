@@ -28,12 +28,12 @@ function dmDraw(){
       ${L<4 || DMX.shown.size ? "" : ""}
       <p class="dfr">${L<3 ? it.fr : ""}</p>
       <p class="center small mut">Touche un mot caché pour le voir.${it.n>1?` · À dire ${it.n} fois`:""}</p>
-      ${it.q?`<div class="row center"><button class="btn ghost sm" onclick="playRefs(${JSON.stringify(it.q)})">${ic("speaker")} Écouter</button></div>`:""}
+      ${it.q?`<div class="row center"><button class="btn ghost sm" onclick="playRefs(${JSON.stringify(it.q)})">${ic("speaker")} Écouter</button></div>`:duaAudioUrl(it, DMX.key.split(".")[0])?`<div class="row center"><button class="btn ghost sm" onclick="duaPlay('${duaAudioUrl(it, DMX.key.split(".")[0])}')">${ic("speaker")} Écouter</button></div>`:""}
     </div>
     <div class="fb on neutral">
-      ${DMX.mode==="review" ? `<button class="btn ghost wide" onclick="W_all()">${ic("eye")} Tout afficher pour vérifier</button>
+      ${DMX.mode==="review" ? `${dmMicOK(it)?`<button class="btn wide mic" onclick="dmMic()">${ic("mic")} Réciter au micro${it.q?"":" (approximatif)"}</button>`:""}<button class="btn ghost wide" onclick="W_all()">${ic("eye")} Tout afficher pour vérifier</button>
         <div class="rate" style="margin-top:10px"><button class="btn red" onclick="dmRate(0)">Oublié<small>revoir demain</small></button><button class="btn amber" onclick="dmRate(1)">Hésitant</button><button class="btn" onclick="dmRate(2)">Parfait</button></div>`
-      : `<button class="btn wide" onclick="dmNext()">${ic("check")} ${L<4?"Je l'ai dit · étape suivante":"Je l'ai récité sans regarder"}</button>
+      : `${dmMicOK(it)?`<button class="btn wide mic" onclick="dmMic()">${ic("mic")} Réciter au micro${it.q?"":" (approximatif)"}</button>`:""}<button class="btn wide" onclick="dmNext()">${ic("check")} ${L<4?"Je l'ai dit · étape suivante":"Je l'ai récité sans regarder"}</button>
          ${L>0?`<button class="btn ghost wide" onclick="DMX.lvl--;DMX.shown.clear();dmDraw()">Revenir à l'étape ${L}</button>`:""}`}
     </div></div>`;
   toTop();
@@ -64,3 +64,18 @@ function dmQuit(){ stopAudio(); const key = DMX?.key; DMX = null; document.body.
 function dmReview(){ const k = dmDue()[0]; if(!k) return toast("Aucune invocation à réviser aujourd'hui"); duaMemo(k, "review"); }
 const dmBadge = key => { const st = dmState(key); return !st ? "" : st.lvl>=4 && st.b>=0 ? `<span class="pill ok-p">${ic("check")} Apprise</span>` : `<span class="pill">Étape ${(st.lvl||0)+1}/5</span>`; };
 const dmCount = () => Object.values(S.duaMem||{}).filter(v=>v.b>=0).length;
+
+/* Réciter au micro : Tilawa pour les invocations du Coran, reconnaissance vocale du téléphone pour les autres (approximatif) */
+const dmMicOK = it => window.isSecureContext && (it.q || srOK());
+function dmMic(){
+  const it = duaByKey(DMX.key).it, box = $(".dtap .dmtext"), dx = DMX, show = DMX.lvl===0 && DMX.mode!=="review";
+  $$(".fb .mic").forEach(b=>b.hidden = true);
+  const done = r => {
+    if(DMX!==dx) return; const g = tlGrade(r);
+    if(dx.mode==="review"){ $$(".fb .rate .btn").forEach((b,k)=>b.classList.toggle("sugg", k===g)); box.insertAdjacentHTML("beforeend", `<p class="center small"><b>${tlSummary(r)}</b> · note proposée : <b>${["Oublié","Hésitant","Parfait"][g]}</b></p>`); sfx(g===2?"win":g===1?"ok":"ko"); return; }
+    if(g===2){ toast("Parfait : étape validée"); sfx("ok"); setTimeout(()=>{ if(DMX===dx) dmNext(); }, 900); }
+    else { box.insertAdjacentHTML("beforeend", `<div class="tip">${tlSummary(r)}. Relis les mots en rouge, puis réessaie.</div><div class="row center"><button class="btn" onclick="dmDraw()">${ic("refresh")} Réessayer</button></div>`); sfx("ko"); }
+  };
+  const o = {show, onCancel:()=>dmDraw(), onDone:done};
+  it.q ? tlStart(it.q, box, o) : srCheck(it.ar, box, o);
+}

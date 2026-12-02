@@ -49,7 +49,7 @@ const ic = (n, cls="") => `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none
 /* Icône dans une pastille colorée, comme dans Réglages d'iOS */
 const tile = (n, color) => `<span class="tileic" style="--t:${color}">${ic(n)}</span>`;
 /* Grand titre façon iOS, avec une ligne au-dessus (date, contexte) */
-const largeTitle = (title, over="", right="") => `<header class="lt"><div>${over?`<small>${over}</small>`:""}<h1>${title}</h1></div>${right}</header>`;
+const largeTitle = (title, over="", right="") => `<header class="lt"><div>${over?`<small>${over}</small>`:""}<h1>${title}</h1></div><div class="ltr">${right}<button class="ltsearch" onclick="searchOpen()" aria-label="Rechercher">${ic("search")}</button></div></header>`;
 const todayLabel = () => new Date().toLocaleDateString("fr-FR",{weekday:"long", day:"numeric", month:"long"});
 
 /* ---------- Défilement : la page défile normalement (document) ---------- */
