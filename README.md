@@ -120,6 +120,11 @@ qui apparaît en haut quand on fait défiler, animation d'entrée des écrans, l
   lien vers la mosquée Mawaqit de l'utilisateur
 - [x] v2.2 : en ligne en https sur GitHub Pages (https://las690.github.io/sabaq/) ; vérification de la récitation au micro avec
   Tilawa (tilawa.dev, code MIT, modèle « lite » CC BY 4.0) dans « Réciter de mémoire » et les étapes « sans regarder » de la mémorisation
+- [x] v2.6 : plan de mémorisation (objectif + date ou versets par jour, versets du jour fixés le matin, avance/retard,
+  tâche dans « Aujourd'hui ») ; carte du Coran (30 juz, puis les sourates d'un juz colorées : à apprendre, en cours,
+  mémorisée, à réviser, solide) ; écrans d'apprentissage en Noto Naskh (tanwîn kasr et double damma lisibles) ;
+  vérification automatique de l'affichage des 2 356 questions (aucun signe coupé) ; question soukoun/shadda sans
+  ambiguïté (lettre visée en couleur) ; leçon de tajwîd qui restait sur « Chargement… » corrigée
 - [x] v2.5 : mode mains libres (trajets) : chaque verset × N, pause pour le répéter, passage en boucle, qui continue écran
   verrouillé (les silences sont un vrai fichier audio muet) et se pilote depuis les écouteurs ; « Ma voix » : s'enregistrer
   sur un verset, réécouter, comparer avec le récitant (formes d'onde à la même échelle, rythme), mots vérifiés par Tilawa

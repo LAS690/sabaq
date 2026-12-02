@@ -71,11 +71,12 @@ function tajwidHTML(){
 }
 
 /* ---------- Une leçon ---------- */
+let TJTK = 0;
 async function tjLesson(id){
-  setTab("learn"); const L = TJ_RULES.find(x=>x.id===id);
+  setTab("learn"); document.body.classList.remove("in-session"); const L = TJ_RULES.find(x=>x.id===id), tk = ++TJTK;
   $("#app").innerHTML = `${back("learnTab('tajwid')","Tajwîd")}<p class="center mut">Chargement…</p>`;
   await tjIndex();
-  if(curTab!=="learn" || document.body.classList.contains("in-session")) return;      // on a changé d'écran pendant le chargement
+  if(tk!==TJTK || curTab!=="learn" || document.body.classList.contains("in-session")) return;      // on a changé d'écran pendant le chargement
   const all = tjExamples(L), seen = new Set(), ex = [];
   for(const x of all){ const key = stripMarks(tokens(verseText([x.s,x.a]))[x.w]); if(seen.has(key)) continue; seen.add(key); ex.push(x); }
   const shown = ex.filter((_,k)=>k % Math.max(1, Math.floor(ex.length/6)) === 0).slice(0,6);

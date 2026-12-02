@@ -62,10 +62,10 @@ const VOW = {
   ki:{n:"Kasra", m:"ِ", t:"i",  d:"Petit trait EN DESSOUS : « i »."},
   da:{n:"Damma", m:"ُ", t:"u",  d:"Petit « و » au-dessus : « u » (se prononce « ou »)."},
   su:{n:"Soukoun",           d:"Petit rond : pas de voyelle, on s'arrête sur la lettre (ab)."},
-  sh:{n:"Shadda",            d:"Petit « w » : la lettre est doublée, on appuie (abba)."},
+  sh:{n:"Shadda",            d:"Petit « w » : la lettre est doublée, on appuie (abba). Elle se combine avec une voyelle : fatha ou damma au-dessus d'elle, kasra juste en dessous."},
   an:{n:"Tanwîn fatḥ", m:"ً", t:"an", d:"Deux traits au-dessus : « an » (souvent suivi d'un alif)."},
   in:{n:"Tanwîn kasr", m:"ٍ", t:"in", d:"Deux traits en dessous : « in »."},
-  un:{n:"Tanwîn ḍamm", m:"ٌ", t:"un", d:"Double damma : « un »."},
+  un:{n:"Tanwîn ḍamm", m:"ٌ", t:"un", d:"Double damma : « un ». Dans le Mushaf, la seconde damma est souvent écrite retournée et plus petite, collée à la première."},
   ma:{n:"Madd alif", m:"َا", t:"â", d:"Fatha + alif : « â » tenu 2 temps."},
   mi:{n:"Madd yâ'",  m:"ِي", t:"î", d:"Kasra + yâ' : « î » tenu 2 temps."},
   mu:{n:"Madd wâw",  m:"ُو", t:"û", d:"Damma + wâw : « û » tenu 2 temps."}

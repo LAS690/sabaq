@@ -71,8 +71,9 @@ function todayView(){
   tasks += nx ? task("📘", lessonToday ? "Leçon suivante" : "Ta leçon du jour", `${nx.unit.title} · ${nx.title}`, lessonToday?"Encore une":"Commencer", `startLesson('${nx.id}')`, false)
               : task("🏁", "Parcours de lecture terminé", "Tu peux rejouer les leçons dans Apprendre", "", "", true);
   tasks += seen ? task("🔁", "Révision des lettres et des mots", due ? `${due} élément${due>1?"s":""} à revoir aujourd'hui` : "Tout est à jour", due?"Réviser":"", "startReview()", !due) : "";
+  tasks += planTask(task);
   if(prog.length) tasks += prog.slice(0,2).map(k=>task("🧠", "Mémoriser : "+P(k).title, `étape ${planDone(k)+1} sur ${hifzPlan(k).length}`, "Continuer", `memoMode('${k}')`, false)).join("");
-  else if(memCount() || !nx || LESSONS.filter(l=>isDone(l.id)).length>=20){ const k = order.find(k=>!pasStatus(k)||pasStatus(k)==="part"); if(k) tasks += task("🧠", "Mémoriser une sourate", "Suggestion : "+P(k).title, "Voir", `passageView('${k}')`, false); }
+  else if(!S.plan && (memCount() || !nx || LESSONS.filter(l=>isDone(l.id)).length>=20)){ const k = order.find(k=>!pasStatus(k)||pasStatus(k)==="part"); if(k) tasks += task("🧠", "Mémoriser une sourate", "Suggestion : "+P(k).title, "Voir", `passageView('${k}')`, false); }
   { const h = new Date().getHours(), d = h<12 ? "matin" : h>=15 ? "soir" : null;      // adhkâr du matin / du soir
     if(d){ const c = duaCat(d); tasks += task("🤲", `Adhkâr du ${c.t.toLowerCase()}`, duaDone(d) ? "Faits aujourd'hui" : `${c.items.length} invocations · quelques minutes`, duaDone(d)?"Relire":"Commencer", `duaSession('${d}')`, duaDone(d)); } }
   { const dd = dmDue().length; if(dd) tasks += task("🤲", "Invocations par cœur", `${dd} à réciter de mémoire`, "Réciter", "dmReview()", false); }

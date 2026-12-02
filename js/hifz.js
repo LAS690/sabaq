@@ -30,6 +30,7 @@ function quranView(){
     <details class="small how"><summary>Comment ça marche ?</summary>
       <p>1. <b>Choisis</b> une sourate dans la liste (ou prends la suggestion).<br>2. <b>Mémorise-la</b> pas à pas : écouter, lire, réciter sans regarder, par petits blocs de versets.<br>3. Une fois apprise, l'app te la fait <b>réciter de mémoire</b> le lendemain, puis à intervalles de plus en plus longs (2 j, 5 j, 12 j…). C'est la méthode des écoles coraniques : le nouveau (<i>sabaq</i>), le récent (<i>sabqi</i>) et l'ancien (<i>manzil</i>).</p></details>
   </div>
+  ${planCardHTML()}
   ${readCardHTML()}
   ${errWordCount() ? `<button class="card errcard" onclick="errReview()"><span class="tileic" style="--t:#ff9500">${ic("target")}</span><span class="grow"><b>Mes erreurs au micro</b><small>${errWordCount()} mot${errWordCount()>1?"s":""} à retravailler dans ${errRefs().length} verset${errRefs().length>1?"s":""}</small></span></button>` : ""}
   ${due.length?`<h3 class="sec">À réciter aujourd'hui</h3><div class="card tasks">${due.map(k=>row(k, "Révision de mémoire", "Réciter", `reciteMode('${k}')`, tile("refresh","#ff9500"))).join("")}</div>`:""}
@@ -38,7 +39,7 @@ function quranView(){
     : next ? `<div class="task">${tile("spark","#007aff")}<span class="grow"><b>Suggestion : ${P(next).title}</b><small>${P(next).sub} · suivant dans ton programme</small></span><button class="btn sm" onclick="passageView('${next}')">Voir</button></div>`
     : `<p class="mut">Tout le Coran est mémorisé, mâ shâ' Allâh ! 🎉</p>`}</div>
   <h3 class="sec">Toutes les sourates</h3>
-  <div class="seg">${[["surah","Par sourate"],["juz","Par juz"]].map(([k,l])=>`<button class="${quranList===k?"on":""}" onclick="quranList='${k}';quranView()">${l}</button>`).join("")}</div>
+  <div class="seg">${[["surah","Par sourate"],["juz","Par juz"]].map(([k,l])=>`<button class="${quranList===k?"on":""}" onclick="quranList='${k}';quranView()">${l}</button>`).join("")}<button onclick="juzMap()">${ic("grid")} Carte</button></div>
   ${quranList==="surah" ? `<input class="search" type="search" placeholder="Rechercher une sourate (nom ou numéro)" value="${esc(quranQuery)}" oninput="quranQuery=this.value;drawSurahList()"><div id="slist" class="slist"></div>`
     : `<div class="slist">${Array.from({length:30},(_,k)=>k+1).map(j=>{ const r=juzRatio(j); return `<button class="srow ${r===1?"done":r>0?"prog":""}" onclick="juzPage(${j})"><span class="sn">${j}</span><span class="grow"><b>Juz ${j}</b><small>commence à ${SUR(META.juz[j-1][0]).name} ${META.juz[j-1][1]}</small></span>${statusBadge(r)}</button>`; }).join("")}</div>`}`;
   if(quranList==="surah") drawSurahList();

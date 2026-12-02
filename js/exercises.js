@@ -63,8 +63,11 @@ const GEN = {
     return {prompt:`<p class="q">Comment se lit cette syllabe ?</p>${big(s.ar)}`,
       opts:shuffle(uniq([s.tr,...others,...near])).slice(0,4).map(t=>({h:t,ok:t===s.tr})), explain:`<span class="ar inl">${s.ar}</span> se lit « <b>${s.tr}</b> ». ${VOW[v].d}`}; },
   svowel(id){ const [i,v]=id.slice(1).split("_"); const s=syl(+i,v);
-    const set = ["fa","ki","da"].includes(v) ? ["fa","ki","da"] : uniq([v,...shuffle(["fa","ki","da","su","sh","an","in","un","ma","mi","mu"].filter(x=>x!==v)).slice(0,3)]);
-    return {prompt:`<p class="q">Quel signe vois-tu sur la lettre ?</p>${big(s.ar)}`,
+    // soukoun et shadda s'écrivent après « أَ » : la fatha du alif ne doit pas être une réponse possible
+    const two = v==="su" || v==="sh", c = LETTERS[+i].c;
+    const set = ["fa","ki","da"].includes(v) ? ["fa","ki","da"] : uniq([v,...shuffle((two ? ["su","sh","an","in","un"] : ["fa","ki","da","su","sh","an","in","un"]).filter(x=>x!==v)).slice(0,3)]);
+    const shown = two ? `أَ<span class="tgt">${s.ar.slice(2)}</span>` : s.ar;
+    return {prompt:`<p class="q">${two ? "Quel signe porte la lettre en couleur ?" : "Quel signe vois-tu sur la lettre ?"}</p>${big(shown)}`,
       opts:shuffle(set).map(x=>({h:VOW[x].n+(VOW[x].t?` <small>(${VOW[x].t})</small>`:""),ok:x===v})), explain:`${VOW[v].n} : ${VOW[v].d}`}; },
   long(id){ const [i,v]=id.slice(1).split("_"); const lg=["ma","mi","mu"].includes(v); const s=syl(+i,v);
     return {prompt:`<p class="q">Court ou long ?</p>${big(s.ar)}`,
