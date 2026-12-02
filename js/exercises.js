@@ -17,9 +17,11 @@ function letterChoices(i, n=4, pool=ALL_L){
 const big = (ar,cls="") => `<div class="glyph ar ${cls}">${ar}</div>`;
 const sayBtn = js => `<button class="say" onclick="${js}" aria-label="Écouter">${ic("speaker")}</button>`;
 /* Libellé du son sans ambiguïté : « S » seul se confondait avec « s » */
-const SOUND_HINT = {"â":"â (a long)","ʿ":"ʿ (ʿayn, gorge serrée)","ḥ":"ḥ (h soufflé)","h":"h (h léger)","S":"S (s lourd)","D":"D (d lourd)","T":"T (t lourd)","DH":"DH (dh lourd)","th":"th (comme think)","dh":"dh (comme this)","q":"q (k du fond)","k":"k (k léger)","kh":"kh (jota espagnole)","gh":"gh (r grasseyé)","s":"s (s léger)","d":"d (d léger)","t":"t (t léger)","z":"z","sh":"sh (ch)","j":"j (dj)","r":"r (roulé)"};
+const SOUND_HINT = {"â":"â (a long)","ʿ":"ʿ (ʿayn, gorge serrée)","ḥ":"ḥ (h soufflé)","h":"h (h léger)","S":"S (s lourd)","D":"D (d lourd)","T":"T (t lourd)","DH":"DH (dh lourd)","th":"th (comme think)","dh":"dh (comme this)","q":"q (k du fond de la langue)","k":"k (k léger)","kh":"kh (jota espagnole)","gh":"gh (r grasseyé)","s":"s (s léger)","d":"d (d léger)","t":"t (t léger)","z":"z","sh":"sh (ch)","j":"j (dj)","r":"r (r battu, une seule frappe)"};
 const soundLabel = i => "« " + (SOUND_HINT[LETTERS[i].t] || LETTERS[i].t) + " »";
 const letterExplain = i => { const l=LETTERS[i]; return `<span class="ar inl">${l.c}</span> = <b>${nameOf(i)}</b> · son ${soundLabel(i)}. ${l.h}`; };
+/* Formes d'une lettre : les 6 lettres qui ne s'attachent pas à la suivante n'ont que « seule » et « fin » */
+const formsHTML = c => `<div class="forms ar mini">${(NOCONN.includes(c) ? ["f","s"] : ["i","m","f","s"]).map(p=>`<span>${formOf(c,p)}<small>${POS[p]}</small></span>`).join("")}</div>`;
 const canHear = () => true;   // les 28 lettres ont un enregistrement humain
 
 /* Quels types s'appliquent à quel préfixe d'élément */
@@ -51,11 +53,11 @@ const GEN = {
   /* ---- Formes ---- */
   form(id){ const i=+id.slice(1), c=LETTERS[i].c; const pos = NOCONN.includes(c) ? "f" : pick(["i","m","f"]);
     return {prompt:`<p class="q">Quelle lettre se cache ici ? <span class="pill">${POS[pos]} de mot</span></p>${big(formOf(c,pos),"form")}`,
-      opts:letterChoices(i).map(k=>({h:LETTERS[k].c,ok:k===i,l:k,ar:1})), explain:`${letterExplain(i)}<div class="forms ar mini">${["i","m","f","s"].map(p=>`<span>${formOf(c,p)}<small>${POS[p]}</small></span>`).join("")}</div>`}; },
+      opts:letterChoices(i).map(k=>({h:LETTERS[k].c,ok:k===i,l:k,ar:1})), explain:`${letterExplain(i)}${formsHTML(c)}`}; },
   formpick(id){ const i=+id.slice(1), c=LETTERS[i].c; const pos = NOCONN.includes(c) ? "f" : pick(["i","m"]);
     const ch = letterChoices(i).filter(k=> pos==="f" || !NOCONN.includes(LETTERS[k].c) || k===i);
     return {prompt:`<p class="q">Comment s'écrit <b>${nameOf(i)}</b> en <b>${POS[pos]}</b> de mot ?</p>${big(c,"sm")}`,
-      opts:ch.map(k=>({h:formOf(LETTERS[k].c,pos),ok:k===i,l:k,ar:1})), explain:`<div class="forms ar mini">${["i","m","f","s"].map(p=>`<span>${formOf(c,p)}<small>${POS[p]}</small></span>`).join("")}</div>`}; },
+      opts:ch.map(k=>({h:formOf(LETTERS[k].c,pos),ok:k===i,l:k,ar:1})), explain:formsHTML(c)}; },
   /* ---- Syllabes ---- */
   sread(id){ const [i,v]=id.slice(1).split("_"); const s=syl(+i,v);
     const others = shuffle(["fa","ki","da","su","sh","an","in","un","ma","mi","mu"].filter(x=>x!==v)).slice(0,1).map(x=>syl(+i,x).tr);
@@ -71,7 +73,7 @@ const GEN = {
       opts:shuffle(set).map(x=>({h:VOW[x].n+(VOW[x].t?` <small>(${VOW[x].t})</small>`:""),ok:x===v})), explain:`${VOW[v].n} : ${VOW[v].d}`}; },
   long(id){ const [i,v]=id.slice(1).split("_"); const lg=["ma","mi","mu"].includes(v); const s=syl(+i,v);
     return {prompt:`<p class="q">Court ou long ?</p>${big(s.ar)}`,
-      opts:[{h:"Court · 1 temps",ok:!lg},{h:"Long · 2 temps",ok:lg}], explain:lg?`La voyelle est suivie d'une lettre de prolongation (ا و ي) : on tient 2 temps.`:`Une seule voyelle, rien après : 1 temps.`}; },
+      opts:[{h:"Court · 1 temps",ok:!lg},{h:"Long · 2 temps",ok:lg}], explain:lg?`La voyelle est suivie de sa lettre de prolongation (ا après fatha, ي après kasra, و après damma) : on tient 2 temps.`:`Une seule voyelle, rien après : 1 temps.`}; },
   /* ---- Signes spéciaux ---- */
   xname(id){ const k=+id.slice(1), x=SPECIALS[k];
     return {prompt:`<p class="q">Comment s'appelle ce signe ?</p>${big(x.g)}<p class="ex ar">${x.ex}</p>`,
@@ -81,9 +83,11 @@ const GEN = {
       opts:shuffle([k,...shuffle(SPECIALS.map((_,j)=>j).filter(j=>j!==k)).slice(0,3)]).map(j=>({h:SPECIALS[j].g,ok:j===k,ar:1})), explain:`<b>${x.n}</b> <span class="ar inl">${x.g}</span> — exemple : <span class="ar inl">${x.ex}</span>`}; },
   /* ---- Al- solaire / lunaire ---- */
   sun(id){ const i=+id.slice(1), l=LETTERS[i];
-    return {prompt:`<p class="q">Devant cette lettre, prononce-t-on le L de « al » ?</p>${big("ٱلْ + "+l.c)}`,
+    // après l'article, l'alif porte un hamza bref (ٱلْأَرْض = al-arḍ) : on montre أ et non « al-â… »
+    const ch = l.c==='ا' ? 'أ' : l.c, tt = l.c==='ا' ? 'a' : l.t;
+    return {prompt:`<p class="q">Devant cette lettre, prononce-t-on le L de « al » ?</p>${big("ٱلْ + "+ch)}`,
       opts:[{h:"Oui · lunaire 🌙 (al-…)",ok:!l.sun},{h:"Non · solaire ☀️ (lettre doublée)",ok:l.sun}],
-      explain:l.sun?`<span class="ar inl">${l.c}</span> est <b>solaire</b> : le L est muet et ${l.n} est doublé (ex. a${l.t}-${l.t}…).`:`<span class="ar inl">${l.c}</span> est <b>lunaire</b> : on dit « al-${l.t}… ».`}; },
+      explain:l.sun?`<span class="ar inl">${l.c}</span> est <b>solaire</b> : le L est muet et ${l.n} est doublé (ex. a${l.t}-${l.t}…).`:`<span class="ar inl">${ch}</span> est <b>lunaire</b> : on dit « al-${tt}… »${l.c==='ا'?` (ex. <span class="ar inl">ٱلْأَرْض</span> = al-arḍ)`:""}.`}; },
   /* ---- Mots ---- */
   wread(id){ const k=+id.slice(1), w=WORDS[k]; const o=shuffle(WORDS.filter(x=>x.k!==k)).slice(0,3);
     return {prompt:`<p class="q">Comment se lit ce mot ?</p>${big(w.ar,"word")}`, play:()=>playWord(w.s,w.a,w.w,w.ar), silent:1,
@@ -102,9 +106,11 @@ const GEN = {
       answer:ans, tiles:shuffle([...ans,...pool]), explain:`<span class="ar inl">${w.ar}</span> « ${w.tr} » · ${w.fr}`}; },
   /* ---- Tajwîd ---- */
   tj(id){ const r=TJ(id.slice(1)); const e=pick(r.ex);
-    // on écarte les règles qui s'appliquent aussi à cet exemple (sinon deux bonnes réponses)
+    // on écarte les règles qui s'appliquent aussi à cet exemple (sinon deux bonnes réponses) :
+    // celles listées dans e[4] et celles dont un exemple recoupe le texte affiché
+    const also = e[4] || [];
     const overlap = t => t.ex.some(x=>{ const a=stripMarks(x[0]), b=stripMarks(e[0]); return a.includes(b)||b.includes(a); });
-    const o=shuffle(TAJWID.filter(t=>t.id!==r.id && !overlap(t))).slice(0,3);
+    const o=shuffle(TAJWID.filter(t=>t.id!==r.id && !also.includes(t.id) && !overlap(t))).slice(0,3);
     return {prompt:`<p class="q">Quelle règle s'applique ici ? <small class="mut">(regarde : ${e[1]})</small></p>${big(e[0],"word")}<div class="center">${sayBtn(`playRefs([[${e[2]},${e[3]}]])`)}</div>`,
       opts:shuffle([r,...o]).map(t=>({h:t.t,ok:t.id===r.id})), explain:`<b>${r.t}</b> — ${r.d}`}; },
   /* ---- Associer des paires ---- */
@@ -220,7 +226,7 @@ function result(ok, partialIds){
   else { SES.ko++; SES.combo=0; sfx("ko");
     if(!step.requeued && !SES.noRequeue){ SES.queue.splice(Math.min(SES.queue.length, SES.k+4), 0, Object.assign({}, step, {requeued:true, pool:null})); } }
   save();
-  const praise = S.set.kid ? pick(["Bravo ! ⭐","Super ! 🎉","Génial ! 🌟","Trop fort ! 💪","MashaAllah ! ✨"]) : pick(["Excellent !","Bravo !","Parfait !","Très bien !","MashaAllah !","Bien joué !"]);
+  const praise = S.set.kid ? pick(["Bravo ! ⭐","Super ! 🎉","Génial ! 🌟","Trop fort ! 💪","Mâ shâ' Allâh ! ✨"]) : pick(["Excellent !","Bravo !","Parfait !","Très bien !","Mâ shâ' Allâh !","Bien joué !"]);
   const ex = CUR.explain ? `<div class="exp">${CUR.explain}</div>` : "";
   const fb = $("#fb");
   fb.className = "fb on " + (ok?"good":"bad");
@@ -277,7 +283,7 @@ function finishSession(){
   $("#app").innerHTML = `<div class="done-screen">
     <div class="stars pop">${[0,1,2].map(j=>ic("star",j<stars?"on":"")).join("")}</div>
     <h2>${stars===3?"Parfait !":stars===2?"Très bien !":"Session terminée"}</h2>
-    <p class="mut">${SES.title||""} · ${pick(["Chaque lettre lue est une récompense.","Petit à petit, on remplit le vase.","La régularité vaut mieux que la quantité.","Continue ainsi, tu progresses !"])}</p>
+    <p class="mut">${SES.title||""} · ${pick(["Bientôt, chaque lettre du Coran que tu liras te vaudra une récompense.","Petit à petit, on remplit le vase.","La régularité vaut mieux que la quantité.","Continue ainsi, tu progresses !"])}</p>
     <div class="card goal fin"><div class="ring" id="finring" style="--p:${g0*100}"><span><b id="finxp">+0</b><small>XP</small></span></div><div class="grow"><div class="gt">${g1>=1?"Objectif du jour atteint":`Objectif : ${xpToday()} / ${S.goal} XP`}</div><p>${st?`${ic("flame")} Série de <b>${st} jour${st>1?"s":""}</b>${goalNow?" · bravo, la série continue !":""}`:"Reviens demain pour lancer ta série."}</p></div></div>
     <div class="kpis"><div><b>${acc}%</b><small>Précision</small></div><div><b>${SES.best}</b><small>Meilleure série</small></div><div><b>${total}</b><small>Questions</small></div><div><b>${mins} min</b><small>Durée</small></div></div>
     ${SES.lesson && nextLesson() && nextLesson().id!==SES.lesson ? `<button class="btn wide" onclick="startLesson('${nextLesson().id}')">Leçon suivante : ${nextLesson().title} ›</button><button class="btn ghost wide" onclick="${after||"go('today')"}">Plus tard</button>` : `<button class="btn wide" onclick="${after||"go('today')"}">Continuer</button>`}

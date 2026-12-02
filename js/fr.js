@@ -27,11 +27,12 @@ const FR_SRC = "Traduction des sens : M. Hamidullah, éd. du Complexe du Roi Fah
 /* Invocation : traduction validée — Hamidullah pour le Coran, « La Citadelle du Musulman » (éd. des deux Saintes Mosquées)
    pour les invocations de la Sunna ; à défaut, le sens donné par l'app, signalé comme tel. */
 function duaFrText(it){
-  if(it.q && !it.sura){ const t = frJoin(it.q); return t ? {t, src:FR_SRC} : {t:it.fr, src:"", raw:true}; }
+  if(it.sura) return {t:it.fr, src:"", raw:true};   // sourate entière : jamais la traduction d'une invocation au même id
+  if(it.q){ const t = frJoin(it.q); return t ? {t, src:FR_SRC} : {t:it.fr, src:"", raw:true}; }
   if(DUA_FR_Q[it.id]) return {t:DUA_FR_Q[it.id], src:FR_SRC};
   const t = (it.ev && DUA_FR_E[it.id]) || DUA_FR[it.id];
   if(t) return {t, src:DUA_FR_SRC};
-  return {t:it.fr, src:it.sura ? "" : "Sens donné par Sabaq (pas de traduction validée trouvée)", raw:true};
+  return {t:it.fr, src:"Sens donné par Sabaq (pas de traduction validée trouvée)", raw:true};
 }
 function duaFrHTML(it){
   const x = duaFrText(it);

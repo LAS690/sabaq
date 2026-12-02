@@ -1,7 +1,8 @@
 /* ============================================================
    Sabaq — les 99 Noms d'Allah (al-Asmâ' al-Ḥusnâ)
    Apprendre (fiches + quiz + répétition espacée), sens, quand les invoquer, verset de référence.
-   Audio : la voix d'un récitant (Quran.com, mot à mot) quand le nom figure dans le Coran.
+   Audio : la voix d'un récitant (Quran.com, mot à mot) quand le nom figure dans le Coran. Le mot est prononcé comme dans le verset :
+   la terminaison, l'article ou le « wa » qui le précède peuvent donc différer de la forme affichée.
    ============================================================ */
 const NAME_GROUP = 9;                                     // 11 groupes de 9 noms
 const nameKnown = i => strength("N"+i) >= 3;
@@ -9,7 +10,7 @@ const nameSeen = i => !!S.srs["N"+i];
 
 /* Écouter un nom : les mots du verset de référence, voix humaine */
 async function playName(i){
-  const r = NAMES[i].ref; if(!r) return toast("Ce nom vient de la Sunna : pas d'enregistrement coranique");
+  const r = NAMES[i].ref; if(!r) return toast("Ce nom ne figure pas tel quel dans le Coran : pas d'enregistrement de récitant");
   stopAudio(); const tk = audioToken;
   for(let w=0; w<r[3]; w++){ if(tk!==audioToken) return; await playUrl(wordUrl(r[0], r[1], r[2]+w)); }
 }
@@ -22,7 +23,7 @@ function namesHTML(){
   const groups = Array.from({length:Math.ceil(99/NAME_GROUP)},(_,g)=>g);
   return `<div class="card names-hero"><div class="ar nh-ar">ٱلْأَسْمَاءُ ٱلْحُسْنَىٰ</div>
       <p class="small">« Allah a quatre-vingt-dix-neuf noms, cent moins un : quiconque les dénombre (<i>aḥṣâhâ</i>) entrera au Paradis. » <span class="mut">(al-Bukhârî 2736, Muslim 2677)</span></p>
-      <p class="small mut">Les savants expliquent que « les dénombrer », c'est les apprendre, les comprendre et vivre selon leur sens. Liste usuelle d'at-Tirmidhî.</p>
+      <p class="small mut">Les savants expliquent que « les dénombrer », c'est les apprendre, les comprendre et vivre selon leur sens. Nous suivons la liste usuelle rapportée par at-Tirmidhî (n° 3507). Selon la plupart des savants du hadith, cette énumération n'est pas une parole du Prophète ﷺ : elle a été ajoutée par un rapporteur. Les noms d'Allah ne se limitent pas à 99.</p>
       <div class="sp" style="margin-top:10px"><small class="mut"><b>${known}</b>/99 mémorisés · ${seen} vus</small></div><div class="bar thin"><i style="width:${known/99*100}%"></i></div>
       <div class="row">${next>=0?`<button class="btn" onclick="startNames()">${ic("spark")} ${seen?"Apprendre les suivants":"Commencer"}</button>`:""}${due?`<button class="btn ghost" onclick="reviewNames()">${ic("refresh")} Réviser (${due})</button>`:""}${seen>=4?`<button class="btn ghost" onclick="quizNames()">${ic("target")} Quiz</button>`:""}</div></div>
     ${groups.map(g=>{ const ids = Array.from({length:NAME_GROUP},(_,k)=>g*NAME_GROUP+k).filter(i=>i<99), k = ids.filter(nameKnown).length;
@@ -43,8 +44,10 @@ function nameView(i){
     <div class="set col"><b>Quand l'invoquer</b><span>${n.w}</span></div>
   </div>
   ${r ? `<h3 class="sec">Dans le Coran</h3><div class="card"><div class="verse ar nverse">${nameVerse(i)}</div>${frOn()?frHTML([r[0],r[1]]):""}
-      <div class="sp"><small class="mut">${SUR(r[0]).name} · ${r[0]}:${r[1]}</small><span class="row" style="margin:0;flex-wrap:nowrap"><button class="btn ghost icon" onclick="playRefs([[${r[0]},${r[1]}]])" aria-label="Écouter le verset">${ic("play")}</button><button class="btn ghost icon" onclick="readMode(pageOf([${r[0]},${r[1]}]))" aria-label="Ouvrir dans le Mushaf">${ic("expand")}</button></span></div></div>`
-    : `<p class="foot" style="text-align:left">Ce nom ne figure pas tel quel dans le Coran : il est rapporté par la Sunna (liste d'at-Tirmidhî). Sa racine apparaît souvent dans des verbes qui décrivent l'action d'Allah.</p>`}
+      <div class="sp"><small class="mut">${SUR(r[0]).name} · ${r[0]}:${r[1]}</small><span class="row" style="margin:0;flex-wrap:nowrap"><button class="btn ghost icon" onclick="playRefs([[${r[0]},${r[1]}]])" aria-label="Écouter le verset">${ic("play")}</button><button class="btn ghost icon" onclick="readMode(pageOf([${r[0]},${r[1]}]))" aria-label="Ouvrir dans le Mushaf">${ic("expand")}</button></span></div></div>
+      <p class="foot" style="text-align:left">${n.src ? `Nom établi aussi par un hadith authentique : ${n.src}. ` : ""}Audio : le mot est prononcé comme dans le verset ; la terminaison, l'article ou le « wa » qui le précède peuvent donc différer de la forme affichée.</p>`
+    : n.src ? `<p class="foot" style="text-align:left">Ce nom ne figure pas tel quel dans le Coran, mais il est établi par un hadith authentique : ${n.src}.</p>`
+    : `<p class="foot" style="text-align:left">Ce nom ne figure pas tel quel dans le Coran. Il fait partie de la liste usuelle rapportée par at-Tirmidhî (n° 3507), une énumération que la plupart des savants attribuent à un rapporteur. Son sens se retrouve souvent dans le Coran ou la Sunna, par exemple dans des verbes qui décrivent l'action d'Allah.</p>`}
   <div class="row center"><button class="btn ghost" onclick="nameView(${(i+98)%99})">${ic("back")} ${NAMES[(i+98)%99].tr}</button><button class="btn ghost" onclick="nameView(${(i+1)%99})">${NAMES[(i+1)%99].tr} ${ic("chev")}</button></div></div>`;
   toTop();
   onSwipe($("#nview"), ()=>nameView((i+1)%99), ()=>nameView((i+98)%99));

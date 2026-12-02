@@ -2,9 +2,10 @@
    Sabaq — tajwîd en couleur (texte uthmani Tanzil)
    4 couleurs, comme dans les Mushaf de tajwîd, simplifiées pour apprendre :
    · vert  = nasalisation (ghunna 2 temps) : نّ مّ, ikhfâ', idghâm avec ghunna, iqlâb, ikhfâ'/idghâm shafawî
-   · gris  = lettre écrite mais non prononcée : alif waṣla en liaison, lâm solaire, idghâm sans ghunna, lettres « ۟ »
+   · gris  = lettre écrite mais non prononcée : alif waṣla en liaison, lâm solaire, idghâm sans ghunna, lettres « ۟ » (et « ۠ » hors fin de verset)
    · bleu  = qalqala (ق ط ب ج د sans voyelle ou à l'arrêt) : léger rebond
-   · rouge = madd long (signe ٓ) : 4 à 6 temps
+   · rouge = madd long (signe ٓ) : 4 ou 5 temps devant une hamza, 6 temps devant une shadda ou un soukoun
+     (pas en fin de verset sur une lettre de prolongation finale : à l'arrêt, ce madd n'existe pas)
    Règles appliquées par l'app : c'est une aide visuelle, l'oreille et un enseignant restent la référence.
    ============================================================ */
 const TJ_MARK = /[ً-ٰٟۖ-ۭ]/;
@@ -27,10 +28,10 @@ function tajAnalyze(text){
   };
   W.forEach((cl, i)=>cl.forEach((c, k)=>{
     const b = c.b, m = c.m, last = i===W.length-1 && !cl.slice(k+1).some(tjBase);
-    if(m.includes("ٓ")) { c.c = "md"; c.r = "madd"; return; }                                   // madd long
-    if(m.includes("۟")) { c.c = "sl"; c.r = "muet"; return; }                                   // lettre non prononcée
+    if(m.includes("ٓ") && !(last && (/[اىوي]/.test(b) || /[ۥۦ]/.test(m)))) { c.c = "md"; c.r = "madd"; return; }   // madd long (sauf madda finale à l'arrêt)
+    if(m.includes("۟") || (m.includes("۠") && !last)) { c.c = "sl"; c.r = "muet"; return; }        // lettre non prononcée (۠ : prononcée à l'arrêt)
     if(b==="ٱ" && (i>0 || k>0)) { c.c = "sl"; c.r = "wasla"; return; }                               // alif waṣla en liaison
-    if(b==="ل" && !TJ_VOWEL.test(m) && cl[k-1]?.b==="ٱ" && cl[k+1]?.m.includes("ّ")) { c.c = "sl"; c.r = "lam"; return; }   // lâm solaire
+    if(b==="ل" && !TJ_VOWEL.test(m) && (cl[k-1]?.b==="ٱ" || (cl[k-1]?.b==="ل" && cl[k-1].m.includes("ِ"))) && cl[k+1]?.m.includes("ّ")) { c.c = "sl"; c.r = "lam"; return; }   // lâm solaire
     if((b==="ن" || b==="م") && m.includes("ّ")) { c.c = "gh"; c.r = "ghunna"; return; }               // ghunna
     const tanwin = TJ_TANWIN.test(m), noonSak = b==="ن" && !TJ_VOWEL.test(m.replace(/[۟-ۭ]/g,"")) && !last;
     if((tanwin || noonSak) && !last){
@@ -48,7 +49,7 @@ function tajAnalyze(text){
     if(b==="م" && !/[ً-ّ]/.test(m) && !last){                                   // mîm sâkina
       const n = nextBase(i, k); if(n && (n.c.b==="ب" || n.c.b==="م")) { c.c = "gh"; c.r = n.c.b==="ب" ? "ikhfaS" : "idghamS"; return; }
     }
-    if(TJ_QALQ.includes(b) && (m.includes("ْ") || (last && !m.includes("ّ")))){ c.c = "ql"; c.r = "qalqala"; }   // qalqala
+    if(TJ_QALQ.includes(b) && (m.includes("ْ") || last)){ c.c = "ql"; c.r = "qalqala"; }   // qalqala
   }));
   return W;
 }
@@ -57,13 +58,14 @@ function tajTokens(text){
   return tajAnalyze(text).map(cl=>cl.map(c=>c.c ? `<span class="tj-${c.c}">${c.b}${c.m}</span>` : c.b+c.m).join(""));
 }
 const tajOn = () => S.set.tajwid !== false && !isWarsh();      // règles de Ḥafṣ
-const TJ_LEGEND = [["gh","Ghunna","Nasaliser : le son passe par le nez, 2 temps (نّ مّ, ikhfâ', idghâm avec ghunna, iqlâb)."],
-  ["md","Madd long","Prolonger la voyelle 4 à 6 temps (signe ٓ au-dessus de la lettre)."],
+const TJ_LEGEND = [["gh","Ghunna","Nasaliser : le son passe par le nez, 2 temps (نّ مّ, ikhfâ', idghâm avec ghunna, iqlâb, et م sans voyelle devant ب ou م)."],
+  ["md","Madd long","Prolonger la voyelle plus que 2 temps (signe ٓ) : 4 ou 5 temps devant une hamza, 6 temps devant une shadda ou un soukoun (et pour les lettres isolées des débuts de sourate)."],
   ["ql","Qalqala","Petit rebond sur ق ط ب ج د quand elles n'ont pas de voyelle ou à l'arrêt."],
-  ["sl","Non prononcé","Lettre écrite mais muette : alif de liaison, lâm solaire, idghâm sans ghunna (ن devant ل ou ر)."]];
+  ["sl","Non prononcé","Lettre écrite mais muette : alif de liaison, lâm solaire, idghâm sans ghunna (ن ou tanwîn devant ل ou ر ; pour un tanwîn, seul le son « n » disparaît, la lettre elle-même se lit)."]];
+const TJ_LIMITS = "Aide visuelle simplifiée : seules les règles en couleur sont signalées (pas l'iẓhâr, le madd naturel, les lettres lourdes ni le râ'), pour une lecture continue jusqu'à la fin du verset. L'écoute du récitant et un enseignant restent la référence.";
 function tajBar(rerender){
   if(isWarsh()) return `<p class="small mut warshnote">Lecture de Warsh : le tajwîd en couleur, la phonétique, le mot à mot et la vérification au micro suivent les règles de Ḥafṣ, ils sont donc masqués.</p>`;
   return `<div class="tjbar"><label class="tjsw"><span>Tajwîd en couleur</span><input type="checkbox" ${tajOn()?"checked":""} onchange="S.set.tajwid=this.checked;save();${rerender}"></label>
-    ${tajOn()?`<div class="tjleg">${TJ_LEGEND.map(([k,l,d])=>`<button class="tjc tj-${k}" onclick="tajInfo('${k}')"><i></i>${l}</button>`).join("")}</div>`:""}</div>`;
+    ${tajOn()?`<div class="tjleg">${TJ_LEGEND.map(([k,l,d])=>`<button class="tjc tj-${k}" onclick="tajInfo('${k}')"><i></i>${l}</button>`).join("")}</div><p class="small mut">${TJ_LIMITS}</p>`:""}</div>`;
 }
 function tajInfo(k){ const x = TJ_LEGEND.find(t=>t[0]===k); toast(`<b>${x[1]}</b> · ${x[2]}`); }

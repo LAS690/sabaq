@@ -36,7 +36,7 @@ function tlStart(refs, box, opts={}){
   box.innerHTML = `<div class="tlbox"><div class="tlstat" id="tlstat">${ic("mic")} Préparation…</div>
     <div class="tlwords ar">${refs.map(([s,a])=>tokens(verseText([s,a])).map((w,j)=>`<span class="tlw ${opts.show?"show":""}" id="${tlKey(s,a,j+1)}">${w}</span>`).join(" ")+` <span class="vn">﴿${a}﴾</span>`).join(" ")}</div>
     <div class="row center"><button class="btn red" onclick="tlFinish()">${ic("stop")} Terminer</button><button class="btn ghost sm" onclick="tlCancel()">Annuler</button></div>
-    <p class="small mut center">${opts.show?"Les mots deviennent verts au fur et à mesure que tu les lis.":"Les mots apparaissent au fur et à mesure que tu récites."} <span class="tl-legend"><i class="ok"></i> juste <i class="ko"></i> erreur</span><br>Vérification par Tilawa (tilawa.dev), sur ton téléphone : le son n'est ni enregistré ni envoyé.</p></div>`;
+    <p class="small mut center">${opts.show?"Les mots deviennent verts au fur et à mesure que tu les lis.":"Les mots apparaissent au fur et à mesure que tu récites."} <span class="tl-legend"><i class="ok"></i> juste <i class="ko"></i> erreur</span><br>Vérification par Tilawa (tilawa.dev), sur ton téléphone : le son n'est ni enregistré ni envoyé. Tilawa vérifie les mots (mémorisation), pas le tajwîd.</p></div>`;
   const stat = h => { const e = document.getElementById("tlstat"); if(e) e.innerHTML = h; };
   TLC.onProgress = p => stat(`${ic("download")} Téléchargement du vérificateur (une seule fois) : ${Math.round((p.fraction||0)*100)} %`);
   const me = TLC;

@@ -1,6 +1,6 @@
 /* ============================================================
    Sabaq — le parcours : unités → leçons
-   Progression type Qaida Nouraniya : lettres → formes → voyelles →
+   Progression inspirée de la Qaida Nouraniya : lettres → formes → voyelles →
    soukoun/shadda/tanwîn → voyelles longues → mots → tajwîd
    ============================================================ */
 const ALL_L = LETTERS.map(l=>l.i);
@@ -21,7 +21,7 @@ const UNITS = [
         items:uniq(SIMILAR.join("").split("")).map(c=>"L"+L(c)), types:["similar","letter","name"], n:12 },
       { id:"a9", title:"Légères & lourdes", sub:"ت / ط · س / ص · د / ض · ذ / ظ",
         teach:[{k:"concept", title:"Le secret des lettres lourdes", ar:"ت ط · س ص · د ض · ذ ظ",
-          html:"Une lettre <b>lourde</b> se dit la langue plus reculée, la bouche « pleine » : la voix devient <b>grave</b>. Dans Sabaq, une lettre lourde s'écrit en <b>MAJUSCULE</b> (T, S, D, DH), la légère en minuscule.", pairs:PAIRS_LH}],
+          html:"Une lettre <b>lourde</b> se dit l'arrière de la langue relevé vers le palais, la bouche « pleine » : la voix devient <b>grave</b>. Il y en a 7 : <span class='ar'>خ ص ض غ ط ق ظ</span>. Dans Sabaq, les 4 plus lourdes (<span class='ar'>ص ض ط ظ</span>) s'écrivent en <b>MAJUSCULE</b> (S, D, T, DH), et leurs sœurs légères en minuscule (s, d, t, dh). Les 3 autres lettres lourdes gardent kh, gh, q.", pairs:PAIRS_LH}],
         items:PAIRS_LH.flat().map(i=>"L"+i), types:["letter","sound","similar","listen"], n:10 },
       { id:"a10", title:"Bilan de l'alphabet", sub:"20 questions sur les 28 lettres", check:true,
         teach:[], items:ALL_L.map(i=>"L"+i), types:["name","letter","sound","similar","listen"], n:20 }
@@ -44,7 +44,7 @@ const UNITS = [
       { id:"v3", title:"La damma  ـُ", sub:"Le son « u »", teach:[{k:"vowel",v:"da"}, sylTable("da")], items:sylIds("da"), types:["sread","svowel"], n:10, pairs:true },
       { id:"v4", title:"Les 3 voyelles mélangées", sub:"a, i ou u ?", teach:[], items:[...sylIds("fa"),...sylIds("ki"),...sylIds("da")], types:["sread","svowel"], n:14 },
       { id:"v5", title:"Voyelles et lettres lourdes", sub:"خ ص ض غ ط ق ظ assombrissent le son",
-        teach:[{k:"concept",title:"Le « a » qui sonne « o »",ar:"خَ صَ ضَ غَ طَ قَ ظَ",html:"Après les 7 lettres lourdes (<span class='ar'>خ ص ض غ ط ق ظ</span>), la fatha prend une couleur plus sombre, proche de « o » : <span class='ar'>قَ</span> ≈ « qo », <span class='ar'>صَ</span> ≈ « So ». Compare avec <span class='ar'>كَ</span> et <span class='ar'>سَ</span>, plus clairs."}],
+        teach:[{k:"concept",title:"Le « a » plein et grave",ar:"خَ صَ ضَ غَ طَ قَ ظَ",html:"Sur les 7 lettres lourdes (<span class='ar'>خ ص ض غ ط ق ظ</span>), la fatha devient pleine et grave : l'arrière de la langue se relève et la voix résonne au fond de la bouche. Attention : ce n'est pas un « o », les lèvres ne s'arrondissent pas. Compare <span class='ar'>قَ</span> et <span class='ar'>صَ</span> avec <span class='ar'>كَ</span> et <span class='ar'>سَ</span>, plus clairs."}],
         items:["fa","ki","da"].flatMap(v=>sylIds(v,lettersOf(HEAVY7+"كسدت"))), types:["sread","svowel"], n:10 }
     ]},
   { id:"u4", icon:"بّ", title:"Soukoun, shadda, tanwîn", sub:"Les signes qui changent tout", color:"#f472b6",
@@ -64,26 +64,26 @@ const UNITS = [
   { id:"u6", icon:"قُلْ", title:"Lire des mots du Coran", sub:"Mots réels, avec l'audio du récitant", color:"#2dd4bf",
     lessons:[
       { id:"w1", title:"Signes de l'écriture coranique", sub:"Hamza, tâ' marbûṭa, alif waṣla…", teach:SPECIALS.map((_,k)=>({k:"special",x:k})), items:SPECIALS.map((_,k)=>"X"+k), types:["xname","xrole"], n:10 },
-      { id:"w2", title:"Premiers mots", sub:"Des mots courts de Juz ʿAmma", teach:["قُلْ","هُوَ","لَمْ","خَلَقَ","رَبِّ"].map(a=>({k:"word",w:W(a)})),
-        items:["قُلْ","هُوَ","لَمْ","مَا","مِن","خَلَقَ","رَبِّ","يَوْمِ","كَيْفَ","فَعَلَ","أَحَدٌ"].map(a=>"W"+W(a)), types:["wread","whear","wbuild"], n:12, pairs:true },
+      { id:"w2", title:"Premiers mots", sub:"Des mots courts et fréquents du Coran", teach:["قُلْ","هُوَ","لَمْ","خَلَقَ","رَبِّ"].map(a=>({k:"word",w:W(a)})),
+        items:["قُلْ","هُوَ","لَمْ","مَا","مِن","خَلَقَ","رَبِّ","يَوْمِ","كَيْفَ","فَعَلَ","أَحَدٌ","ٱقْرَأْ"].map(a=>"W"+W(a)), types:["wread","whear","wbuild"], n:12, pairs:true },
       { id:"w3", title:"« Al- » lunaire", sub:"On prononce le L : al-qamar",
         teach:[{k:"concept",title:"Les lettres lunaires",ar:"ٱلْقَمَر",html:"« ٱلْ » = « le / la ». Devant les 14 lettres <b>lunaires</b> (<span class='ar'>ا ب ج ح خ ع غ ف ق ك م ه و ي</span>), on <b>prononce le L</b>, qui porte un soukoun : <span class='ar'>ٱلْحَمْدُ</span> = « al-ḥamdu ». Moyen mnémotechnique : « Ibghi ḥajjaka wa khaf ʿaqîmah »."}],
         items:[...ALL_L.filter(i=>!LETTERS[i].sun).map(i=>"Z"+i), ...["ٱلْحَمْدُ","ٱلْفَلَقِ","وَٱلْعَصْرِ","ٱلْكَوْثَرَ","ٱلْقَدْرِ","وَٱلْفَجْرِ","ٱلْمُسْتَقِيمَ"].map(a=>"W"+W(a))], types:["sun","wread","whear"], n:12 },
       { id:"w4", title:"« Al- » solaire", sub:"Le L disparaît : ash-shams",
         teach:[{k:"concept",title:"Les lettres solaires",ar:"ٱلشَّمْس",html:"Devant les 14 lettres <b>solaires</b> (<span class='ar'>ت ث د ذ ر ز س ش ص ض ط ظ ل ن</span>), le L <b>ne se prononce pas</b> : la lettre suivante prend une <b>shadda</b> et se double. <span class='ar'>ٱلشَّمْس</span> = « ash-shams », pas « al-shams »."}],
         items:[...ALL_L.filter(i=>LETTERS[i].sun).map(i=>"Z"+i), ...["ٱلنَّاسِ","ٱلرَّحْمَٰنِ","ٱلرَّحِيمِ","ٱلدِّينِ","ٱلصَّمَدُ","وَٱلشَّمْسِ","وَٱلتِّينِ","وَٱلضُّحَىٰ"].map(a=>"W"+W(a))], types:["sun","wread","whear"], n:12 },
-      { id:"w5", title:"Al-Fâtiha · versets 1 à 4", sub:"Lire mot à mot", teach:["بِسْمِ","ٱللَّهِ","ٱلْعَٰلَمِينَ","مَٰلِكِ"].map(a=>({k:"word",w:W(a)})),
+      { id:"w5", title:"Al-Fâtiḥa · versets 1 à 4", sub:"Lire mot à mot", teach:["بِسْمِ","ٱللَّهِ","ٱلْعَٰلَمِينَ","مَٰلِكِ"].map(a=>({k:"word",w:W(a)})),
         items:["بِسْمِ","ٱللَّهِ","ٱلرَّحْمَٰنِ","ٱلرَّحِيمِ","ٱلْحَمْدُ","لِلَّهِ","رَبِّ","ٱلْعَٰلَمِينَ","مَٰلِكِ","يَوْمِ","ٱلدِّينِ"].map(a=>"W"+W(a)), types:["wread","whear","wbuild","wmean"], n:14, pairs:true },
-      { id:"w6", title:"Al-Fâtiha · versets 5 à 7", sub:"Lire mot à mot", teach:["إِيَّاكَ","ٱهْدِنَا","ٱلضَّآلِّينَ"].map(a=>({k:"word",w:W(a)})),
+      { id:"w6", title:"Al-Fâtiḥa · versets 5 à 7", sub:"Lire mot à mot", teach:["إِيَّاكَ","ٱهْدِنَا","ٱلضَّآلِّينَ"].map(a=>({k:"word",w:W(a)})),
         items:["إِيَّاكَ","نَعْبُدُ","نَسْتَعِينُ","ٱهْدِنَا","ٱلصِّرَٰطَ","ٱلْمُسْتَقِيمَ","ٱلَّذِينَ","أَنْعَمْتَ","عَلَيْهِمْ","غَيْرِ","ٱلْمَغْضُوبِ","وَلَا","ٱلضَّآلِّينَ"].map(a=>"W"+W(a)), types:["wread","whear","wbuild","wmean"], n:14, pairs:true },
-      { id:"w7", title:"Al-Ikhlâṣ & An-Nâs", sub:"Les mots des sourates protectrices", teach:["أَعُوذُ","يُولَدْ","ٱقْرَأْ"].map(a=>({k:"word",w:W(a)})),
-        items:["ٱللَّهُ","ٱلصَّمَدُ","يَلِدْ","يُولَدْ","كُفُوًا","أَعُوذُ","بِرَبِّ","مَلِكِ","إِلَٰهِ","ٱلنَّاسِ","ٱقْرَأْ"].map(a=>"W"+W(a)), types:["wread","whear","wbuild","wmean"], n:12, check:true }
+      { id:"w7", title:"Al-Ikhlâṣ & An-Nâs", sub:"Les mots des sourates protectrices", teach:["أَعُوذُ","يُولَدْ","ٱلصَّمَدُ"].map(a=>({k:"word",w:W(a)})),
+        items:["ٱللَّهُ","ٱلصَّمَدُ","يَلِدْ","يُولَدْ","كُفُوًا","أَعُوذُ","بِرَبِّ","مَلِكِ","إِلَٰهِ","ٱلنَّاسِ"].map(a=>"W"+W(a)), types:["wread","whear","wbuild","wmean"], n:12, check:true }
     ]},
   { id:"u7", icon:"ۚ", title:"Les bases du tajwîd", sub:"Réciter comme il se doit", color:"#fb7185",
     lessons:[
-      ["Le nûn sâkin et le tanwîn","5 règles à connaître",["izhar","ikhfa","idgham","idghamb","iqlab"]],
-      ["Ghunna et mîm sâkin","La nasalisation",["ghunna","ikhfashafawi","idgham"]],
-      ["Qalqala et lettres lourdes","Le rebond et la voix pleine",["qalqala","heavy","ra"]],
+      ["Le nûn sâkin et le tanwîn","4 règles à connaître",["izhar","ikhfa","idgham","idghamb","iqlab"]],
+      ["Ghunna et mîm sâkin","La nasalisation",["ghunna","ikhfashafawi","idghamshafawi","izharshafawi"]],
+      ["Qalqala et lettres lourdes","Le rebond et la voix pleine",["qalqala","heavy"]],
       ["Les allongements (madd)","2, 4, 5 ou 6 temps",["madd_asli","madd_muttasil","madd_munfasil","madd_lazim"]],
       ["Lâm, râ' et l'arrêt","Finitions",["lam","ra","waqf"]]
     ].map(([t,s,ids],k)=>({ id:"t"+(k+1), title:t, sub:s, teach:ids.map(id=>({k:"taj",id})), items:ids.map(id=>"T"+id), types:["tj"], n:Math.max(6,ids.length*2) }))

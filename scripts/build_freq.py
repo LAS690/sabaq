@@ -8,28 +8,29 @@ def base(w):
     w = re.sub(r"[ً-ٰٟۖ-ۭـ]", "", w)
     return w.replace("ٱ","ا").replace("أ","ا").replace("إ","ا").replace("آ","ا").replace("ى","ي")
 # clé (forme sans voyelles) : sens ; « + » = autres formes regroupées
+# 3e élément facultatif : forme vocalisée à prendre comme exemple (quand des mots différents s'écrivent pareil sans voyelles)
 WORDS = [
- ("من","de, parmi · celui qui (man)"), ("الله+لله+بالله+تالله","Allah"), ("ان+انّ","certes, que, si"), ("في","dans"),
+ ("من","de, parmi (min) · celui qui, qui ? (man)"), ("الله+لله+بالله+تالله","Allah"), ("ان+انّ","certes (inna) · que (an, anna) · si (in)"), ("في","dans"),
  ("ما+مما+بما","ce que · ne… pas"), ("لا","non, ne… pas"), ("الذين+للذين","ceux qui"), ("الا","sauf, si ce n'est"),
  ("علي","sur"), ("الي","vers"), ("قال","il dit"), ("لهم","à eux, pour eux"), ("ثم","puis, ensuite"), ("لكم","à vous, pour vous"),
  ("كان","il était"), ("به","par lui, en lui"), ("قل","dis !"), ("الارض+الارض","la terre"), ("ذلك","cela"), ("او","ou"),
  ("له","à lui"), ("الذي","celui qui"), ("هو","il, lui"), ("ءامنوا","ils ont cru"), ("هم","ils, eux"), ("قالوا","ils dirent"),
- ("كل","tout, chaque"), ("فيها","dedans, là-bas"), ("كانوا","ils étaient"), ("عن","de, au sujet de"), ("انا","moi (anâ) · certes nous (innâ)"),
- ("اذا","quand, lorsque"), ("رب+ربك+ربهم+ربنا+ربكم+ربي+ربه","Seigneur"), ("يوم+اليوم","jour"), ("عليهم","sur eux"), ("شيء+شيا","chose"),
+ ("كل","tout, chaque"), ("فيها","en elle, dedans"), ("كانوا","ils étaient"), ("عن","de, au sujet de"), ("انا","certes nous (innâ) · moi (anâ)"),
+ ("اذا","quand, lorsque (idhâ) · alors (idhan)","إِذَا"), ("رب+ربك+ربهم+ربنا+ربكم+ربي+ربه","Seigneur"), ("يوم+اليوم","jour"), ("عليهم","sur eux"), ("شيء+شيا","chose"),
  ("هذا","ceci, celui-ci"), ("كفروا","ils ont mécru"), ("كنتم","vous étiez"), ("الناس+للناس","les gens, les hommes"),
- ("السموت","les cieux"), ("لم","ne… pas (passé)"), ("انه","certes il"), ("اذ","lorsque (dans le passé)"), ("عليكم","sur vous"),
- ("الكتب+كتب","le Livre, l'Écriture"), ("اني","certes je"), ("منهم","d'entre eux"), ("عذاب+العذاب","châtiment"), ("بعد","après"),
- ("عليه","sur lui"), ("يايها","ô vous !"), ("حتي","jusqu'à"), ("اولئك","ceux-là"), ("انما","seulement, ne… que"), ("ام","ou bien"),
+ ("السموت","les cieux"), ("لم","ne… pas (passé)"), ("انه","certes il (innahu) · que lui, qu'il (annahu)","إِنَّهُ"), ("اذ","lorsque (dans le passé)"), ("عليكم","sur vous"),
+ ("الكتب+كتب","le Livre, l'Écriture"), ("اني","certes je (innî) · que je (annî) · comment ? (annâ)"), ("منهم","d'entre eux"), ("عذاب+العذاب","châtiment"), ("بعد","après"),
+ ("عليه","sur lui"), ("يايها","ô ! (appel : ô vous…, ô toi…)"), ("حتي","jusqu'à"), ("اولئك","ceux-là"), ("انما","seulement, ne… que"), ("ام","ou bien"),
  ("لقد","certes, déjà"), ("بل","mais plutôt"), ("قد","déjà, certes"), ("عند","auprès de"), ("قبل","avant"), ("خير","bien, meilleur"),
  ("يشاء","il veut"), ("الدنيا","ce monde-ci, ici-bas"), ("لكن","mais"), ("لو","si (supposition)"), ("السماء","le ciel"),
  ("الحق+بالحق","la vérité"), ("منكم","d'entre vous"), ("عليم","Omniscient, qui sait tout"), ("موسي","Moïse (Mûsâ)"),
- ("انهم","certes ils"), ("النار","le Feu"), ("لما","lorsque"), ("انزل","il a fait descendre"), ("لمن","pour celui qui"),
+ ("انهم","certes ils (innahum) · qu'ils (annahum)"), ("النار","le Feu"), ("لما","lorsque (lammâ) · pour ce que (li-mâ)","لَمَّا"), ("انزل","il a fait descendre (anzala) · a été descendu (unzila)","أَنزَلَ"), ("لمن","pour celui qui (li-man) · certes parmi (la-min)","لِمَن"),
  ("خلق","il a créé"), ("دون","en dehors de"), ("منه","de lui"), ("سبيل","chemin, voie"), ("يؤمنون","ils croient"),
  ("كذلك","ainsi"), ("مبين","clair, évident"), ("لنا","à nous"), ("تعملون","vous faites, vous œuvrez"), ("يعلمون","ils savent"),
  ("بين","entre"), ("قوم+القوم","peuple"), ("المؤمنين+المؤمنون","les croyants"), ("اليك","vers toi"), ("اليه","vers lui"),
  ("انتم","vous"), ("عنهم","d'eux"), ("اله","divinité"), ("انفسهم","eux-mêmes, leurs âmes"), ("جهنم","l'Enfer"),
  ("لك","à toi"), ("يعلم","il sait"), ("القيمة","la Résurrection"), ("الءاخرة+بالءاخرة","l'au-delà, la vie dernière"),
- ("غير","autre que"), ("هل","est-ce que ?"), ("رسوله+الرسول+رسول+رسولا","messager"), ("قلوبهم","leurs cœurs"), ("نحن","nous"),
+ ("غير","autre que"), ("هل","est-ce que ?"), ("رسول+الرسول+رسوله+رسولا","messager"), ("قلوبهم","leurs cœurs"), ("نحن","nous"),
  ("التي","celle qui"), ("يومئذ","ce jour-là"), ("الشيطن","Satan"), ("الحيوة","la vie"), ("جنت","jardins (du Paradis)"),
  ("كيف","comment ?"), ("العلمين","les mondes, l'univers"), ("الصلحت","les bonnes œuvres"),
 ]
@@ -39,7 +40,7 @@ for n in range(1, 115):
         for j, w in enumerate([x for x in v.split() if re.search(r"[ء-ي]", x)]):   # comme tokens() dans l'app
             toks.append((base(w), n, a+1, j+1, w))
 form2i = {}
-for i, (k, _) in enumerate(WORDS):
+for i, (k, *_) in enumerate(WORDS):
     for f in k.split("+"): form2i.setdefault(f, i)
 cnt = collections.Counter(); first = {}
 for b, n, a, j, w in toks:
@@ -47,7 +48,9 @@ for b, n, a, j, w in toks:
     if i is None and len(b) > 2 and b[0] in "وف": i = form2i.get(b[1:])
     if i is None: continue
     cnt[i] += 1
-    if b == WORDS[i][0].split("+")[0] and i not in first: first[i] = [n, a, j, w]
+    if b == WORDS[i][0].split("+")[0] and i not in first:
+        if len(WORDS[i]) > 2 and not re.sub(r"[ۖ-ۭ]", "", w).startswith(WORDS[i][2]): continue
+        first[i] = [n, a, j, w]
 miss = [WORDS[i][0] for i in range(len(WORDS)) if i not in first]
 if miss: raise SystemExit("sans exemple : %s" % miss)
 order = sorted(range(len(WORDS)), key=lambda i: -cnt[i])[:100]

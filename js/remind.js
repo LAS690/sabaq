@@ -5,7 +5,7 @@
    ============================================================ */
 const REM_DEF = [
   {id:"matin",   t:"Adhkâr du matin",       time:"08:00", on:true,  a:"matin",   d:"Les invocations du matin (quelques minutes)."},
-  {id:"soir",    t:"Adhkâr du soir",        time:"21:00", on:true,  a:"soir",    d:"Les invocations du soir (quelques minutes)."},
+  {id:"soir",    t:"Adhkâr du soir",        time:"16:30", on:true,  a:"soir",    d:"Les invocations du soir, de préférence entre ʿAṣr et le Maghrib (quelques minutes). Règle l'heure selon les prières de chez toi."},
   {id:"coucher", t:"Avant de dormir",       time:"22:30", on:false, a:"coucher", d:"Les invocations avant de dormir."},
   {id:"seance",  t:"Ma séance Sabaq",       time:"19:00", on:false, a:"today",   d:"Quelques minutes de lecture et de révision. La régularité fait la mémoire."},
   {id:"manzil",  t:"Manzil du jour",        time:"06:30", on:false, a:"manzil",  d:"Relire de mémoire la portion du jour."},

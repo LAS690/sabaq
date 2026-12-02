@@ -28,7 +28,7 @@ function quranView(){
   $("#app").innerHTML = largeTitle("Coran", "Lire · mémoriser · réciter") + `
   <div class="card"><div class="bigstat"><b>${nm}</b><span>verset${nm>1?"s":""} mémorisé${nm>1?"s":""}<small>${nSur} sourate${nSur>1?"s":""} complète${nSur>1?"s":""} · ${(nm/6236*100).toLocaleString("fr-FR",{maximumFractionDigits:1})} % du Coran</small></span></div><div class="bar"><i style="width:${nm/6236*100}%"></i></div>
     <details class="small how"><summary>Comment ça marche ?</summary>
-      <p>1. <b>Choisis</b> une sourate dans la liste (ou prends la suggestion).<br>2. <b>Mémorise-la</b> pas à pas : écouter, lire, réciter sans regarder, par petits blocs de versets.<br>3. Une fois apprise, l'app te la fait <b>réciter de mémoire</b> le lendemain, puis à intervalles de plus en plus longs (2 j, 5 j, 12 j…). C'est la méthode des écoles coraniques : le nouveau (<i>sabaq</i>), le récent (<i>sabqi</i>) et l'ancien (<i>manzil</i>).</p></details>
+      <p>1. <b>Choisis</b> une sourate dans la liste (ou prends la suggestion).<br>2. <b>Mémorise-la</b> pas à pas : écouter, lire, réciter sans regarder, par petits blocs de versets.<br>3. Une fois apprise, l'app te la fait <b>réciter de mémoire</b> le lendemain, puis à intervalles de plus en plus longs (2 j, 5 j, 12 j…) : c'est la répétition espacée, une méthode moderne. Elle complète la méthode des écoles coraniques, où l'on revoit chaque jour le nouveau (<i>sabaq</i>), le récent (<i>sabqi</i>) et l'ancien par roulement (<i>manzil</i>, voir l'écran Manzil).</p></details>
   </div>
   ${planCardHTML()}
   ${mzCardHTML()}
@@ -121,15 +121,15 @@ async function passageView(key, legacyTab, keep){
       ${cb("rec","Ma voix",`voiceMode('${key}',RESUME.key==='${key}'?Math.min(RESUME.v,P('${key}').refs.length-1):0)`)}
     </div>
     <div class="seg lmode">${[["simple","Écoute"],["talqin","Talqîn"],["rpt","Répétition"]].map(([m,l])=>`<button class="${lmode()===m?"on":""}" data-m="${m}" onclick="setLmode('${m}','${key}')">${l}</button>`).join("")}</div>
-    <div id="talqhint" class="rptopt" ${lmode()==="talqin"?"":"hidden"}><p><b>Talqîn</b> : le récitant lit un verset, puis se tait le temps que tu le répètes à voix haute. C'est ainsi que le Prophète ﷺ a reçu le Coran de Jibrîl, et qu'on l'enseigne encore aux enfants.</p>
-      ${window.isSecureContext && !isWarsh()?`<label class="tqsw"><span>${ic("mic")} Vérifier ma répétition au micro<small>Tilawa écoute pendant le silence : verset juste, on continue ; sinon le récitant le relit.</small></span><input type="checkbox" ${S.set.talqMic?"checked":""} onchange="S.set.talqMic=this.checked;save();if(!this.checked)tqMicClose();if(PLAYING&&NOW?.key==='${key}'){tqPrepare();playFrom('${key}',NOW.v||0)}"></label>`:""}</div>
+    <div id="talqhint" class="rptopt" ${lmode()==="talqin"?"":"hidden"}><p><b>Talqîn</b> : le récitant lit un verset, puis se tait le temps que tu le répètes à voix haute. Apprendre le Coran de la bouche d'un récitant est la voie de transmission depuis le Prophète ﷺ : il écoutait attentivement Jibrîl, puis récitait comme il l'avait entendu (Coran 75:16-19 ; al-Bukhârî 5). On l'enseigne encore ainsi aux enfants.</p>
+      ${window.isSecureContext && !isWarsh()?`<label class="tqsw"><span>${ic("mic")} Vérifier ma répétition au micro<small>Tilawa écoute pendant le silence : mots justes, on continue ; sinon le récitant relit le verset.</small></span><input type="checkbox" ${S.set.talqMic?"checked":""} onchange="S.set.talqMic=this.checked;save();if(!this.checked)tqMicClose();if(PLAYING&&NOW?.key==='${key}'){tqPrepare();playFrom('${key}',NOW.v||0)}"></label>`:""}</div>
     <div id="rptopt" class="rptopt" ${lmode()==="rpt"?"":"hidden"}>Répéter chaque verset <select onchange="S.set.rpt=+this.value;save()">${[2,3,5,7,10].map(x=>`<option ${x===S.set.rpt?"selected":""}>${x}</option>`).join("")}</select> fois, puis le tout <select onchange="S.set.loops=+this.value;save()">${[1,2,3,5,10].map(x=>`<option ${x===S.set.loops?"selected":""}>${x}</option>`).join("")}</select> fois</div>
     <div class="group inset">
       <label class="set"><span>Récitant</span><select onchange="changeReciter(this.value,'${key}')">${reciterOptions()}</select></label>
       <button class="set link" onclick="readMode(pageOf(P('${key}').refs[0]))"><span>${ic("expand")} Lire en plein écran (Mushaf)</span></button>
       <button class="set link" onclick="mushafPick()"><span>${ic("text")} Mushaf : ${isWarsh()?"Warsh":"Ḥafṣ"} · ${MUSHAFS.find(m=>m[0]===(S.set.mushaf||"amiri"))[1]}</span></button>
     </div>
-    <p class="small mut">${isWarsh()?`Touche un <b>verset</b> pour l'écouter${hideRead?" et le dévoiler":""}.</p><p hidden>`:""}Touche un <b>mot</b> pour l'entendre seul, un <b>verset</b> pour l'écouter${hideRead?" et le dévoiler":""}. <b>Réciter</b> : lis à voix haute${hideRead?" (ou récite de mémoire)":""}, Tilawa suit chaque mot et signale les erreurs.</p>
+    <p class="small mut">${isWarsh()?`Touche un <b>verset</b> pour l'écouter${hideRead?" et le dévoiler":""}.</p><p hidden>`:""}Touche un <b>mot</b> pour l'entendre seul, un <b>verset</b> pour l'écouter${hideRead?" et le dévoiler":""}. <b>Réciter</b> : lis à voix haute${hideRead?" (ou récite de mémoire)":""}, Tilawa suit chaque mot et signale les erreurs de mots.</p>
   </div>
   ${tajBar(`passageView('${key}',null,true)`)}
   <div class="verses">${versesHTML(key,{hide:hideRead, click:i=>`playFrom('${key}',${i},true)`})}</div>

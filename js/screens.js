@@ -47,7 +47,7 @@ function teachHTML(c){
     return `${big(syl(1,c.v).ar,"xl")}<h2 class="center">${v.n}</h2><div class="info">${v.d}</div><div class="row center">${ex.map(s=>`<span class="chip ar">${s.ar}<small>${s.tr}</small></span>`).join("")}</div>`; }
   if(c.k==="table") return `<h2>Lis à voix haute</h2><div class="stable ar">${c.ids.map(i=>{const s=syl(i,c.v);return `<span>${s.ar}<small>${s.tr}</small></span>`}).join("")}</div><p class="small mut">Astuce : lis chaque ligne de droite à gauche, comme dans la Qaida.</p>`;
   if(c.k==="word"){ const w=WORDS[c.w];
-    return `${big(w.ar,"word xl")}<h2 class="center">« ${w.tr} »</h2><p class="center mut">${w.fr} · <small>${SUR(w.s)?.name||""} ${w.s}:${w.a}</small></p><div class="center">${sayBtn(`playWord(${w.s},${w.a},${w.w},'${w.ar}')`)}<p class="small mut center">Audio : le mot tel que récité dans le Coran.</p></div>${wordBreakdown(w.ar)}`; }
+    return `${big(w.ar,"word xl")}<h2 class="center">« ${w.tr} »</h2><p class="center mut">${w.fr} · <small>${SUR(w.s)?.name||""} ${w.s}:${w.a}</small></p><div class="center">${sayBtn(`playWord(${w.s},${w.a},${w.w},'${w.ar}')`)}<p class="small mut center">Audio : le mot du Coran, d'après l'enregistrement mot à mot de Quran.com.</p></div>${wordBreakdown(w.ar)}`; }
   if(c.k==="special"){ const x=SPECIALS[c.x];
     return `${big(x.g,"xl")}<h2 class="center">${x.n} <span class="pill">${x.tr}</span></h2><div class="info">${x.r}</div><p class="center">Exemple : <span class="ar inl lg">${x.ex}</span></p>`; }
   if(c.k==="taj"){ const r=TJ(c.id);
@@ -119,7 +119,7 @@ function learnTab(sub){
 /* -- Parcours : les unités, celle en cours ouverte -- */
 function pathHTML(){
   const nx = nextLesson();
-  return `<p class="small mut">7 étapes, de l'alphabet au tajwîd, comme dans la Qaida Nouraniya. Touche une leçon pour la faire ou la refaire.</p>` + UNITS.map(u=>{
+  return `<p class="small mut">7 étapes, de l'alphabet au tajwîd, inspirées de la Qaida Nouraniya. Touche une leçon pour la faire ou la refaire.</p>` + UNITS.map(u=>{
     const d = u.lessons.filter(l=>isDone(l.id)).length, open = nx ? nx.unit===u : u===UNITS[0];
     return `<details class="unit" style="--c:${u.color}" ${open?"open":""}><summary class="uhead"><span class="uic ar">${u.icon}</span><span class="grow"><b>${u.title}</b><small>${u.sub}</small><span class="bar thin"><i style="width:${d/u.lessons.length*100}%"></i></span></span><span class="badge ${d===u.lessons.length?"ok":""}">${d===u.lessons.length?ic("check"):d+"/"+u.lessons.length}</span></summary>
     <div class="path">${u.lessons.map((l,k)=>{ const done=isDone(l.id), un=isUnlocked(l.id), cur=nx&&nx.id===l.id; const acc=S.done[l.id]?.acc;
@@ -137,13 +137,13 @@ function alphaHTML(){
   return `<p class="small mut">${m}/28 lettres solides. Couleur : <span class="lg0">pas encore vue</span> · <span class="lg1">en cours</span> · <span class="lg3">solide</span>. Touche une lettre pour l'écouter et tout savoir.</p>
   <div class="row" style="margin:4px 0 14px"><button class="btn ghost" onclick="letterCards(0)">${ic("cards")} Fiches plein écran</button><button class="btn ghost" onclick="traceLetter(0)">${ic("pen")} Tracer les lettres</button></div>
   <div class="lgrid">${ALL_L.map(i=>`<button class="lc ${sClass("L"+i)}" onclick="letterView(${i})"><span class="ar">${LETTERS[i].c}</span><small>${LETTERS[i].n}</small></button>`).join("")}</div>
-  <div class="card"><h3>Les familles de lettres</h3><p class="small mut">Même corps, points différents : apprends-les ensemble.</p><div class="fam">${SIMILAR.map(g=>`<span class="ar">${[...g].join(" ")}</span>`).join("")}</div></div>`;
+  <div class="card"><h3>Les familles de lettres</h3><p class="small mut">Même corps, souvent seuls les points changent : apprends-les ensemble.</p><div class="fam">${SIMILAR.map(g=>`<span class="ar">${[...g].join(" ")}</span>`).join("")}</div></div>`;
 }
 function letterView(i){
   setTab("learn");
   const l=LETTERS[i], c=l.c, sims=nearLetters(i);
   $("#app").innerHTML = `${back("learnTab('alpha')","Alphabet")}<div class="card teach">${teachHTML({k:"letter",i})}</div>
-  <div class="card"><h3>Les 4 formes</h3><div class="forms ar">${["i","m","f","s"].map(p=>`<span>${formOf(c,p)}<small>${POS[p]}</small></span>`).join("")}</div>${NOCONN.includes(c)?`<p class="small mut">Ne s'attache pas à la lettre suivante.</p>`:""}</div>
+  <div class="card"><h3>${NOCONN.includes(c)?"Ses 2 formes":"Les 4 formes"}</h3><div class="forms ar">${(NOCONN.includes(c)?["s","f"]:["i","m","f","s"]).map(p=>`<span>${formOf(c,p)}<small>${POS[p]}</small></span>`).join("")}</div>${NOCONN.includes(c)?`<p class="small mut">Ne s'attache pas à la lettre suivante : seule, ou attachée à celle d'avant (fin et milieu de mot s'écrivent pareil).</p>`:""}</div>
   ${i>0?`<div class="card"><h3>Avec toutes les voyelles</h3><div class="stable ar">${["fa","ki","da","su","sh","an","in","un","ma","mi","mu"].map(v=>{const s=syl(i,v);return `<span>${s.ar}<small>${s.tr}</small></span>`}).join("")}</div></div>`:""}
   ${sims.length?`<div class="card"><h3>À ne pas confondre avec</h3><div class="row">${sims.map(k=>`<button class="chip ar" onclick="letterView(${k})">${LETTERS[k].c}<small>${LETTERS[k].n}</small></button>`).join("")}</div></div>`:""}
   <div class="row center"><button class="btn ghost" onclick="letterView(${(i+27)%28})">→ ${LETTERS[(i+27)%28].c}</button><button class="btn" onclick="practiceLetter(${i})">${ic("target")} M'entraîner</button><button class="btn ghost" onclick="traceLetter(${i})">${ic("pen")} Tracer</button><button class="btn ghost" onclick="letterCards(${i})">${ic("cards")} Fiches</button><button class="btn ghost" onclick="letterView(${(i+1)%28})">${LETTERS[(i+1)%28].c} ←</button></div>`;
@@ -277,7 +277,7 @@ function meView(){
     <button class="set link" onclick="resetAll()"><span style="color:var(--ko)">Tout réinitialiser</span></button>
   </div>
   <input id="imp" type="file" accept=".json" hidden onchange="importData(this.files[0])">
-  <p class="foot" style="text-align:left">Ta progression reste sur cet appareil. Texte coranique : Tanzil (uthmani). Récitations : EveryAyah.com et Quran.com. Nom des lettres : Wikipédia arabe, licence GFDL (audio/CREDITS.md).</p>`;
+  <p class="foot" style="text-align:left">Ta progression reste sur cet appareil. Texte coranique : Tanzil (uthmani). Récitations : EveryAyah.com et Quran.com. Nom des lettres : Wikipédia arabe, licence GFDL (audio/CREDITS.md). Chaque texte écrit par l'app a été vérifié dans des sources reconnues : <a href="relecture/sources.html" target="_blank" rel="noopener">sources et vérifications</a>.</p>`;
   offlineInfo();
 }
 function clearAudio(){ if(confirm("Supprimer tout l'audio des récitants téléchargé ?")) caches.delete(AUDIO_CACHE).then(()=>{ toast("Audio supprimé"); meView(); }); }

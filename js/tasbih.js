@@ -9,12 +9,12 @@ const TASBIH_PRESETS = {
   coucher: {t:"Avant de dormir", steps:[["سُبْحَانَ اللَّهِ","subḥâna-llâh",33],["الْحَمْدُ لِلَّهِ","al-ḥamdu lillâh",33],["اللَّهُ أَكْبَرُ","allâhu akbar",34]], src:"al-Bukhârî 3113 ; Muslim 2727"},
   subhan:  {t:"Subḥâna-llâhi wa bi-ḥamdih", steps:[["سُبْحَانَ اللَّهِ وَبِحَمْدِهِ","subḥâna-llâhi wa bi-ḥamdih",100]], src:"Muslim 2692"},
   istighfar:{t:"Astaghfirullâh", steps:[["أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ","astaghfiru-llâha wa atûbu ilayh",100]], src:"Muslim 2702"},
-  salat:   {t:"Prière sur le Prophète ﷺ", steps:[["اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَىٰ نَبِيِّنَا مُحَمَّدٍ","allâhumma ṣalli wa sallim ʿalâ nabiyyinâ muḥammad",100]], src:"Muslim 408 (mérite) ; formule de Ḥiṣn al-Muslim"},
+  salat:   {t:"Prière sur le Prophète ﷺ", steps:[["اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَىٰ نَبِيِّنَا مُحَمَّدٍ","allâhumma ṣalli wa sallim ʿalâ nabiyyinâ muḥammad",10]], src:"Ḥiṣn al-Muslim n° 98 (aṭ-Ṭabarânî, 10 fois matin et soir ; authenticité discutée) ; mérite : Muslim 408"},
   libre:   {t:"Libre", steps:[["ذِكْرُ اللَّهِ","dhikr libre",0]], src:""},
 };
 /* Audio : enregistrements de Ḥiṣn al-Muslim (même voix que les invocations), un par formule */
 const TB_AUDIO = {priere:[69,69,69,93], coucher:[106,106,106], subhan:[91], istighfar:[96], salat:[98]};
-/* Sens : « La Citadelle du Musulman » (éd. Message des deux Saintes Mosquées) */
+/* Sens d'après « La Citadelle du Musulman » (éd. Message des deux Saintes Mosquées), formulations raccourcies par l'app */
 const TB_FR = {"سُبْحَانَ اللَّهِ":"Gloire et Pureté à Allah", "الْحَمْدُ لِلَّهِ":"Louange à Allah", "اللَّهُ أَكْبَرُ":"Allah est le Plus Grand",
   "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ":"Gloire et Pureté à Allah que je loue", "أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ":"J’implore le pardon d’Allah et je me repens à Lui",
   "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَىٰ نَبِيِّنَا مُحَمَّدٍ":"Ô Allah ! Prie sur notre Prophète Muhammad et salue-le"};
@@ -31,7 +31,7 @@ function tasbih(preset){
 function tbDraw(){
   const P0 = TASBIH_PRESETS[TB.p], st = P0.steps[TB.s], goal = st[2];
   const pct = goal ? Math.min(1, TB.n/goal) : (TB.n%33)/33;
-  const seg = TB.n % 15;                                     // position sur la main : 5 doigts × 3 phalanges
+  const seg = TB.n % 14;                                     // position sur la main : pouce 2 phalanges + 4 doigts × 3 = 14
   $("#app").innerHTML = `<div class="session tbs"><div class="stop"><button class="x" onclick="tbQuit()" aria-label="Quitter">${ic("close")}</button><div class="grow"><small>Tasbîḥ · ${P0.t}${P0.steps.length>1?` · ${TB.s+1}/${P0.steps.length}`:""}</small></div><span class="mut small">Total ${TB.total}</span></div>
     <div class="seg tbp">${Object.entries(TASBIH_PRESETS).map(([k,v])=>`<button class="${k===TB.p?"on":""}" onclick="tbStop();tasbih('${k}')">${TB_SHORT[k]}</button>`).join("")}</div>
     <div class="tbmain" onclick="tbTap()">
@@ -40,10 +40,10 @@ function tbDraw(){
       <p class="center small mut">Touche n'importe où pour compter${TB.mic?" · ou parle : le téléphone écoute":""}</p>
     </div>
     <div class="card tbhand"><div class="sp"><b>Sur tes doigts</b><small class="mut">main droite</small></div>
-      <div class="hand">${["Pouce","Index","Majeur","Annulaire","Auriculaire"].map((f,fi)=>`<div class="fing"><div class="phal">${[2,1,0].map(pi=>`<i class="${fi*3+pi===seg?"on":""}"></i>`).join("")}</div><small>${f}</small></div>`).join("")}</div>
-      <p class="small mut">« Comptez sur les phalanges : elles seront interrogées et on les fera parler. » (Abû Dâwûd 1501 ; at-Tirmidhî 3583). Le Prophète ﷺ comptait le tasbîḥ sur sa main droite (Abû Dâwûd 1502). L'app suit une méthode courante : une phalange par formule, du bas vers le haut, en commençant par le pouce (à droite, comme ta main droite vue de face).</p></div>
+      <div class="hand">${["Pouce","Index","Majeur","Annulaire","Auriculaire"].map((f,fi)=>`<div class="fing"><div class="phal">${(fi===0?[1,0]:[2,1,0]).map(pi=>{ const k = fi===0 ? pi : 2+(fi-1)*3+pi; return `<i data-k="${k}" class="${k===seg?"on":""}"></i>`; }).join("")}</div><small>${f}</small></div>`).join("")}</div>
+      <p class="small mut">« Comptez sur le bout des doigts : ils seront interrogés et on les fera parler. » (Abû Dâwûd 1501 ; at-Tirmidhî 3583 ; ḥasan selon al-Albânî). Le Prophète ﷺ comptait le tasbîḥ sur sa main droite (Abû Dâwûd 1502). Les savants précisent qu'aucune façon de compter n'est imposée : l'app propose une méthode courante, une phalange par formule (2 au pouce, 3 aux autres doigts), du bas vers le haut, en commençant par le pouce (à droite, comme ta main droite vue de face).</p></div>
     <div class="row center">
-      ${tbAudioUrl()?`<button class="btn ghost" onclick="tbListen()">${ic("speaker")} Écouter</button>`:""}
+      ${tbAudioUrl()?`<button class="btn ghost" onclick="tbListen()">${ic("speaker")} ${(TB.p==="priere" && TB.s<3) || TB.p==="coucher" ? "Écouter la séquence entière" : "Écouter"}</button>`:""}
       <button class="btn ${TB.mic?"red-t":"ghost"}" onclick="tbMic()">${ic("mic")} ${TB.mic?"Arrêter l'écoute":"Compter en écoutant"}</button>
       <button class="btn ghost" onclick="tbReset()">${ic("refresh")} Remettre à zéro</button></div>
     ${tbMicUI()}
@@ -59,7 +59,7 @@ function tbTap(){
   }
   const b = $("#tbn"); if(b) b.textContent = TB.n;
   const r = $(".tbring"); if(r){ r.style.setProperty("--p", (st[2]?TB.n/st[2]:(TB.n%33)/33)*100); r.classList.remove("tick"); void r.offsetWidth; r.classList.add("tick"); }
-  const seg = TB.n % 15; $$(".phal i").forEach((x,k)=>{ const fi=Math.floor(k/3), pi=2-(k%3); x.classList.toggle("on", fi*3+pi===seg); });
+  const seg = TB.n % 14; $$(".phal i").forEach(x=>x.classList.toggle("on", +x.dataset.k===seg));
 }
 function tbReset(){ TB.n = 0; TB.s = 0; tbDraw(); }
 function tbQuit(){ tbStop(); stopAudio(); TB = null; document.body.classList.remove("in-session"); go("douas"); }

@@ -27,10 +27,10 @@ const TJ_RULES = [
    how:"Ferme les lèvres doucement comme pour un م, garde le son dans le nez 2 temps, puis dis le ب."},
   {id:"mim", c:"gh", t:"Le mîm sâkin", ar:"الْمِيم السَّاكِنَة", sub:"م sans voyelle devant ب ou م", r:["ikhfaS","idghamS"],
    d:"Devant ب : ikhfâ' shafawî, le م est « caché » entre les lèvres, avec ghunna. Devant م : idghâm shafawî, les deux م se fondent, avec ghunna. Devant toutes les autres lettres, le م se prononce clairement (iẓhâr shafawî).",
-   how:"Les lèvres se touchent à peine, le son passe par le nez pendant 2 temps."},
-  {id:"madd", c:"md", t:"Madd long", ar:"الْمَدّ", sub:"Allonger la voyelle 4 à 6 temps",
-   d:"Le signe ٓ (madda) sur une lettre de prolongation (ا و ي) indique un madd long : la voyelle se tient 4 à 6 temps, au lieu de 2 pour une voyelle longue normale. C'est souvent le cas quand une hamza ou une shadda suit.",
-   how:"Tiens le son en comptant dans ta tête : « jâââ’a », « waḍ-ḍâââllîn »."},
+   how:"Devant ب, ferme doucement les lèvres sans appuyer et garde le son dans le nez 2 temps. Devant م, prononce un seul م doublé, avec ghunna de 2 temps. Devant les autres lettres, ferme les lèvres normalement, sans nasaliser."},
+  {id:"madd", c:"md", t:"Madd long", ar:"الْمَدّ", sub:"Allonger la voyelle 4, 5 ou 6 temps",
+   d:"Le signe ٓ (madda) sur une lettre de prolongation (ا و ي) indique un madd long : quand une hamza suit, on tient 4 ou 5 temps ; quand une shadda ou un soukoun permanent suit, 6 temps. Une voyelle longue normale dure 2 temps.",
+   how:"Tiens le son en comptant dans ta tête : « jâââ’a », « walaḍ-ḍâââllîn »."},
   {id:"muet", c:"sl", t:"Lettres non prononcées", ar:"حُرُوف لَا تُنْطَق", sub:"Alif de liaison, lâm solaire, petit cercle", r:["wasla","lam","muet"],
    d:"Certaines lettres s'écrivent sans se prononcer : l'alif de liaison (ٱ) au milieu de la phrase, le ل de « al- » devant une lettre solaire (la lettre suivante porte alors une shadda), et les lettres surmontées d'un petit cercle (۟).",
    how:"Saute-les en lisant : « bismi-llâh » (pas « bismi allâh »), « ash-shams » (pas « al-shams »)."},
@@ -65,7 +65,8 @@ function tajwidHTML(){
   const done = TJ_RULES.filter(L=>(S.tj||{})[L.id]>=6).length;
   return `<div class="card tjintro"><div class="sp"><b>Le tajwîd pas à pas</b><span class="pill">${done}/${TJ_RULES.length}</span></div>
     <p class="small mut">Le tajwîd, c'est l'art de bien prononcer le Coran. Chaque leçon : la règle, des exemples à écouter dans les sourates courtes, puis un petit quiz. Les couleurs sont celles du Coran de l'app (réglage dans Moi).</p>
-    <div class="tjleg">${TJ_LEGEND.map(([k,l])=>`<span class="tjc tj-${k}"><i></i>${l}</span>`).join("")}</div></div>
+    <div class="tjleg">${TJ_LEGEND.map(([k,l])=>`<span class="tjc tj-${k}"><i></i>${l}</span>`).join("")}</div>
+    <p class="small mut">${TJ_LIMITS}</p></div>
   <div class="slist">${TJ_RULES.map((L,k)=>{ const sc = (S.tj||{})[L.id]; return `<button class="srow ${sc>=6?"done":""}" onclick="tjLesson('${L.id}')"><span class="sn tjn tj-${L.c}">${k+1}</span><span class="grow"><b>${L.t} <span class="ar tjar">${L.ar}</span></b><small>${tjAr(L.sub)}</small></span>${sc!=null?`<span class="st3">${[0,1,2].map(j=>ic("star",j<(sc>=8?3:sc>=6?2:1)?"on":"")).join("")}</span>`:ic("chev")}</button>`; }).join("")}</div>
   <button class="btn wide" onclick="tjQuiz()">${ic("target")} Quiz sur toutes les règles</button>`;
 }
@@ -150,7 +151,7 @@ function tjEnd(){
   if(id){ S.tj = S.tj || {}; S.tj[id] = Math.max(S.tj[id]||0, ok); }
   addXP(ok>=6 ? 8 : 4); save(); if(ok>=7){ sfx("win"); confetti(); }
   $("#app").innerHTML = `<div class="done-screen"><div class="dn-big">${ok>=7?"🌟":ok>=5?"👍":"📖"}</div><h2>${ok} / ${Q.length}</h2>
-    <p class="mut">${ok>=7?"Excellent, cette règle est acquise.":ok>=5?"Bien ! Encore un petit tour pour la fixer.":"Relis la leçon et écoute les exemples, puis réessaie."}</p>
+    <p class="mut">${ok>=7?"Excellent, cette règle est acquise.":ok>=6?"Leçon validée ! Encore un petit tour pour bien la fixer.":ok>=5?"Bien ! Encore un petit tour pour la fixer.":"Relis la leçon et écoute les exemples, puis réessaie."}</p>
     <button class="btn wide" onclick="${id?`tjLesson('${id}')`:"learnTab('tajwid')"}">Continuer</button>
     <button class="btn ghost wide" onclick="tjQuiz(${id?`'${id}'`:""})">Recommencer</button></div>`;
   toTop();

@@ -3,29 +3,29 @@
    ============================================================ */
 
 /* Lettres : c = caractère, n = nom, t = translittération (MAJUSCULE = lettre lourde),
-   a = articulation, z = zone (0 lèvres … 5 gorge), h = indice visuel, sun = lettre solaire */
+   a = articulation, z = zone (index dans ZONES : 0 lèvres … 5 gorge, 6 côtés de la langue, 7 cavité), h = indice visuel, sun = lettre solaire */
 const LETTERS = [
-  ["ا","Alif","â","Voyelle longue « â » ou support du hamza. Bouche ouverte, son pur. Ne se lie jamais à la lettre suivante.",5,"Un simple trait vertical."],
+  ["ا","Alif","â","Voyelle longue « â » : le son sort librement de la bouche ouverte, sans point d'appui. Il sert aussi de support au hamza (coup de glotte, au fond de la gorge). Ne se lie jamais à la lettre suivante.",7,"Un simple trait vertical."],
   ["ب","Bâ'","b","Lèvres fermées puis ouvertes : « b ».",0,"Une barque avec 1 point EN DESSOUS."],
-  ["ت","Tâ'","t","Bout de la langue contre les dents du haut : « t » net et léger.",2,"Même barque, 2 points AU-DESSUS."],
+  ["ت","Tâ'","t","Bout de la langue contre la base des dents de devant du haut : « t » net et léger.",2,"Même barque, 2 points AU-DESSUS."],
   ["ث","Thâ'","th","Langue entre les dents, souffle doux, comme le « th » anglais de « think ».",1,"Même barque, 3 points au-dessus."],
   ["ج","Jîm","j","Milieu de la langue au palais : « dj » doux.",3,"Un crochet avec 1 point dans le creux."],
   ["ح","Ḥâ'","ḥ","« h » soufflé depuis le milieu de la gorge, comme pour embuer une vitre.",5,"Même crochet, AUCUN point."],
   ["خ","Khâ'","kh","Frottement en haut de la gorge, comme la « jota » espagnole.",5,"Même crochet, 1 point AU-DESSUS."],
-  ["د","Dâl","d","Bout de la langue aux gencives du haut : « d » léger. Ne se lie pas à la suivante.",2,"Petit crochet, aucun point."],
+  ["د","Dâl","d","Bout de la langue contre la base des dents de devant du haut : « d » léger. Ne se lie pas à la suivante.",2,"Petit crochet, aucun point."],
   ["ذ","Dhâl","dh","Comme le « th » anglais de « this » (avec la voix). Ne se lie pas.",1,"Le د avec 1 point au-dessus."],
-  ["ر","Râ'","r","« r » roulé : la langue vibre une fois. Ne se lie pas.",2,"Descend sous la ligne, aucun point."],
+  ["ر","Râ'","r","« r » battu : le bout de la langue frappe une seule fois derrière les dents du haut, sans rouler. Il est tantôt lourd, tantôt léger, selon sa voyelle ou celle de la lettre d'avant. Ne se lie pas.",2,"Descend sous la ligne, aucun point."],
   ["ز","Zây","z","Comme le « z » de zèbre. Ne se lie pas.",2,"Le ر avec 1 point au-dessus."],
   ["س","Sîn","s","Comme le « s » de sac.",2,"Trois petites « dents », aucun point."],
   ["ش","Shîn","sh","Comme le « ch » de chat.",3,"Trois dents + 3 points au-dessus."],
   ["ص","Ṣâd","S","« s » LOURD : l'arrière de la langue monte, la voix devient grave.",2,"Une boucle allongée + une petite dent."],
-  ["ض","Ḍâd","D","« d » LOURD : les côtés de la langue touchent les molaires.",2,"Le ص avec 1 point au-dessus."],
+  ["ض","Ḍâd","D","« d » LOURD : un côté de la langue (le plus souvent le gauche) s'appuie contre les molaires du haut.",6,"Le ص avec 1 point au-dessus."],
   ["ط","Ṭâ'","T","« t » LOURD : langue plaquée, voix grave.",2,"Une boucle + une barre verticale."],
-  ["ظ","Ẓâ'","DH","« dh » LOURD : comme ذ mais grave et plein.",1,"Le ط avec 1 point."],
+  ["ظ","Ẓâ'","DH","« dh » LOURD : comme ذ mais grave et plein.",1,"Le ط avec 1 point au-dessus."],
   ["ع","ʿAyn","ʿ","Gorge serrée, la voix vibre au milieu de la gorge. Se travaille surtout à l'oreille.",5,"Une « tête » ouverte, aucun point."],
   ["غ","Ghayn","gh","Comme un « r » grasseyé français (Paris).",5,"Le ع avec 1 point au-dessus."],
-  ["ف","Fâ'","f","Dents du haut posées sur la lèvre du bas.",1,"Une petite boucle + 1 point au-dessus."],
-  ["ق","Qâf","q","« k » prononcé tout au fond de la gorge, plus grave que ك.",4,"Boucle + 2 points, descend sous la ligne."],
+  ["ف","Fâ'","f","Bout des dents du haut posé sur l'intérieur de la lèvre du bas.",0,"Une petite boucle + 1 point au-dessus."],
+  ["ق","Qâf","q","« k » prononcé tout au fond de la langue, contre le fond du palais : plus grave que ك.",4,"Boucle + 2 points, descend sous la ligne."],
   ["ك","Kâf","k","« k » léger, prononcé plus en avant que ق.",4,"Grande forme anguleuse avec un petit signe dedans."],
   ["ل","Lâm","l","Comme le « l » français.",2,"Grand trait vertical qui se termine en crochet."],
   ["م","Mîm","m","Lèvres fermées : « m ».",0,"Petite boucle ronde avec une queue."],
@@ -36,22 +36,22 @@ const LETTERS = [
 ].map(([c,n,t,a,z,h],i)=>({i,c,n,t,a,z,h,sun:"تثدذرزسشصضطظلن".includes(c)}));
 
 const L = c => LETTERS.findIndex(l => l.c === c);
-const ZONES = ["Lèvres","Entre les dents","Bout de la langue / gencives","Milieu de la langue / palais","Fond de la langue","Gorge"];
+const ZONES = ["Lèvres","Entre les dents","Bout de la langue / gencives","Milieu de la langue / palais","Fond de la langue","Gorge","Côtés de la langue","Cavité (voyelles longues)"];
 const HEAVY = [13,14,15,16];                 // ص ض ط ظ
 const HEAVY7 = "خصضغطقظ";                    // lettres toujours lourdes (isti'lâ')
 const PAIRS_LH = [[2,15],[11,13],[7,14],[8,16]]; // légère / lourde
 const NOCONN = "ادذرزو";
-const SIMILAR = ["بتثني","جحخ","دذ","رز","سش","صض","طظ","عغ","فق","كل"];
+const SIMILAR = ["بتثني","جحخ","دذ","رز","سش","صض","طظ","عغ","فق"];
 const ZWJ = "‍";
 const formOf = (c,p) => p==='i'? c+ZWJ : p==='m'? ZWJ+c+ZWJ : p==='f'? ZWJ+c : c;
 const POS = {i:"début", m:"milieu", f:"fin", s:"seule"};
 
 const LETTER_GROUPS = [
-  ["ا ب ت ث","Alif, Bâ', Tâ', Thâ'","La première famille : une barque, des points qui changent tout."],
+  ["ا ب ت ث","Alif, Bâ', Tâ', Thâ'","Un simple trait (ا), puis une barque dont les points changent tout (ب ت ث)."],
   ["ج ح خ","Jîm, Ḥâ', Khâ'","Même corps, seul le point change."],
   ["د ذ ر ز","Dâl, Dhâl, Râ', Zây","Quatre lettres qui ne se lient jamais à gauche."],
-  ["س ش ص ض","Sîn, Shîn, Ṣâd, Ḍâd","Les « dents » et les premières lettres lourdes."],
-  ["ط ظ ع غ","Ṭâ', Ẓâ', ʿAyn, Ghayn","Deux lourdes et deux lettres de gorge."],
+  ["س ش ص ض","Sîn, Shîn, Ṣâd, Ḍâd","Les « dents », et deux lettres lourdes (ص ض)."],
+  ["ط ظ ع غ","Ṭâ', Ẓâ', ʿAyn, Ghayn","Deux lettres très lourdes (ط ظ) et deux lettres de gorge (ع غ) ; غ est lui aussi une lettre lourde."],
   ["ف ق ك ل","Fâ', Qâf, Kâf, Lâm","Deux « k » différents à bien distinguer."],
   ["م ن ه و ي","Mîm, Nûn, Hâ', Wâw, Yâ'","Les dernières lettres : bravo, l'alphabet est presque fini !"]
 ].map(([s,n,d])=>({ids:s.split(" ").map(L),n,d}));
@@ -61,8 +61,8 @@ const VOW = {
   fa:{n:"Fatha", m:"َ", t:"a",  d:"Petit trait AU-DESSUS : « a »."},
   ki:{n:"Kasra", m:"ِ", t:"i",  d:"Petit trait EN DESSOUS : « i »."},
   da:{n:"Damma", m:"ُ", t:"u",  d:"Petit « و » au-dessus : « u » (se prononce « ou »)."},
-  su:{n:"Soukoun",           d:"Petit rond : pas de voyelle, on s'arrête sur la lettre (ab)."},
-  sh:{n:"Shadda",            d:"Petit « w » : la lettre est doublée, on appuie (abba). Elle se combine avec une voyelle : fatha ou damma au-dessus d'elle, kasra juste en dessous."},
+  su:{n:"Soukoun",           d:"Pas de voyelle : on s'arrête sur la lettre (ab). Selon le livre, il s'écrit comme un petit rond (ْ) ou, dans le Mushaf de Médine, comme une petite tête de « ح » sans point (ۡ). Attention : dans le Mushaf de Médine, un petit rond posé sur ا, و ou ي veut dire au contraire que la lettre ne se prononce pas (ex. مِا۟ئَةٍ)."},
+  sh:{n:"Shadda",            d:"Petit « w » : la lettre est doublée, on appuie (abba). Elle se combine avec une voyelle : la fatha ou la damma se placent au-dessus de la shadda ; la kasra se place, selon le Mushaf ou la police, juste sous la shadda ou sous la lettre. Les deux se lisent pareil."},
   an:{n:"Tanwîn fatḥ", m:"ً", t:"an", d:"Deux traits au-dessus : « an » (souvent suivi d'un alif)."},
   in:{n:"Tanwîn kasr", m:"ٍ", t:"in", d:"Deux traits en dessous : « in »."},
   un:{n:"Tanwîn ḍamm", m:"ٌ", t:"un", d:"Double damma : « un ». Dans le Mushaf, la seconde damma est souvent écrite retournée et plus petite, collée à la première."},
@@ -84,11 +84,11 @@ const SPECIALS = [
   {g:"ء", ex:"جَآءَ", n:"Hamza", r:"Coup de glotte, comme entre « a » et « a » dans « la_amie ».", tr:"ʾ"},
   {g:"أ", ex:"أَحَدٌ", n:"Hamza sur alif", r:"Le alif porte un hamza : on prononce la voyelle nettement.", tr:"a / u"},
   {g:"إ", ex:"إِيَّاكَ", n:"Hamza sous alif", r:"Toujours avec kasra : « i ».", tr:"i"},
-  {g:"ة", ex:"لَيْلَةِ", n:"Tâ' marbûṭa", r:"Fin de mot féminine : « t » en liaison, « h » à l'arrêt.", tr:"t / h"},
-  {g:"ى", ex:"ٱلضُّحَىٰ", n:"Alif maqṣûra", r:"Un yâ' sans points en fin de mot : se lit « â ».", tr:"â"},
-  {g:"ٱ", ex:"ٱلْحَمْدُ", n:"Alif waṣla", r:"Alif avec petit ṣâd : on ne le prononce pas quand on enchaîne avec le mot d'avant.", tr:"(muet)"},
+  {g:"ة", ex:"لَيْلَةِ", n:"Tâ' marbûṭa", r:"En fin de mot (souvent la marque du féminin) : « t » quand on enchaîne, « h » quand on s'arrête dessus.", tr:"t / h"},
+  {g:"ى", ex:"ٱلضُّحَىٰ", n:"Alif maqṣûra", r:"Un yâ' sans points : après une fatha, il se lit « â » (ٱلضُّحَىٰ). Dans le Coran, il note aussi « î » après une kasra (فِى = fî).", tr:"â"},
+  {g:"ٱ", ex:"ٱلْحَمْدُ", n:"Alif waṣla", r:"Alif avec petit ṣâd : il est muet quand on enchaîne avec le mot d'avant. Si on commence la lecture par ce mot, on le prononce : « a » devant l'article ٱلْ (ٱلْحَمْدُ = al-ḥamdu), sinon « i » ou « u ».", tr:"(muet)"},
   {g:"مَٰ", ex:"مَٰلِكِ", n:"Alif suscrit", r:"Petit alif vertical au-dessus d'une lettre : « â » long.", tr:"â"},
-  {g:"آ", ex:"ٱلضَّآلِّينَ", n:"Madda", r:"Vague au-dessus : on allonge fortement (4 à 6 temps).", tr:"âââ"}
+  {g:"آ", ex:"ٱلضَّآلِّينَ", n:"Madda", r:"Vague (~) au-dessus d'une lettre de prolongation : on allonge plus que 2 temps. 4 ou 5 temps devant un hamza, 6 temps devant une lettre doublée ou sans voyelle (ٱلضَّآلِّينَ).", tr:"âââ"}
 ];
 
 /* Mots du Coran : ar, translittération, sens, [sourate, verset, mot] pour l'audio mot à mot */
@@ -106,7 +106,7 @@ const WORDS = [
   ["أَحَدٌ","aḥadun","Unique",112,1,4],
   ["ٱلْحَمْدُ","al-ḥamdu","la louange",1,2,1],
   ["ٱلْفَلَقِ","al-falaqi","l'aube naissante",113,1,4],
-  ["وَٱلْعَصْرِ","wal-ʿaṢri","par le Temps",103,1,1],
+  ["وَٱلْعَصْرِ","wal-ʿaSri","par le Temps",103,1,1],
   ["ٱلْكَوْثَرَ","al-kawthara","l'Abondance",108,1,3],
   ["ٱلْقَدْرِ","al-qadri","la Destinée",97,1,5],
   ["وَٱلْفَجْرِ","wal-fajri","par l'aube",89,1,1],
@@ -115,10 +115,10 @@ const WORDS = [
   ["ٱلرَّحْمَٰنِ","ar-raḥmâni","le Tout Miséricordieux",1,1,3],
   ["ٱلرَّحِيمِ","ar-raḥîmi","le Très Miséricordieux",1,1,4],
   ["ٱلدِّينِ","ad-dîni","la Rétribution",1,4,3],
-  ["ٱلصَّمَدُ","aṢ-Ṣamadu","le Seul imploré",112,2,2],
+  ["ٱلصَّمَدُ","aS-Samadu","le Seul imploré",112,2,2],
   ["وَٱلشَّمْسِ","wash-shamsi","par le soleil",91,1,1],
   ["وَٱلتِّينِ","wat-tîni","par le figuier",95,1,1],
-  ["وَٱلضُّحَىٰ","waḌ-Ḍuḥâ","par le jour montant",93,1,1],
+  ["وَٱلضُّحَىٰ","waD-Duḥâ","par le jour montant",93,1,1],
   ["بِسْمِ","bismi","au nom de",1,1,1],
   ["ٱللَّهِ","allâhi","Allah",1,1,2],
   ["لِلَّهِ","lillâhi","à Allah",1,2,2],
@@ -128,44 +128,46 @@ const WORDS = [
   ["نَعْبُدُ","naʿbudu","nous adorons",1,5,2],
   ["نَسْتَعِينُ","nastaʿînu","nous implorons le secours",1,5,4],
   ["ٱهْدِنَا","ihdinâ","guide-nous",1,6,1],
-  ["ٱلصِّرَٰطَ","aṢ-Ṣirâṭa","le chemin",1,6,2],
+  ["ٱلصِّرَٰطَ","aS-SirâTa","le chemin",1,6,2],
   ["ٱلَّذِينَ","alladhîna","ceux",1,7,2],
   ["أَنْعَمْتَ","anʿamta","Tu as comblé",1,7,3],
   ["عَلَيْهِمْ","ʿalayhim","sur eux",1,7,4],
   ["غَيْرِ","ghayri","non pas",1,7,5],
-  ["ٱلْمَغْضُوبِ","al-maghḌûbi","ceux qui ont encouru la colère",1,7,6],
+  ["ٱلْمَغْضُوبِ","al-maghDûbi","ceux qui ont encouru la colère",1,7,6],
   ["وَلَا","walâ","ni",1,7,8],
-  ["ٱلضَّآلِّينَ","aḌ-Ḍââllîna","les égarés",1,7,9],
+  ["ٱلضَّآلِّينَ","aD-Dâââllîna","les égarés",1,7,9],
   ["ٱللَّهُ","allâhu","Allah",112,1,3],
-  ["يَلِدْ","yalid","Il engendre",112,3,2],
-  ["يُولَدْ","yûlad","Il est engendré",112,3,4],
+  ["يَلِدْ","yalid","engendrer",112,3,2],
+  ["يُولَدْ","yûlad","être engendré",112,3,4],
   ["كُفُوًا","kufuwan","égal",112,4,4],
   ["أَعُوذُ","aʿûdhu","je cherche refuge",114,1,2],
   ["بِرَبِّ","birabbi","auprès du Seigneur",114,1,3],
   ["مَلِكِ","maliki","Roi",114,2,1],
   ["إِلَٰهِ","ilâhi","Dieu",114,3,1],
-  ["ٱقْرَأْ","iqraʾ","lis !",96,1,1]
+  ["ٱقْرَأْ","iqra'","lis !",96,1,1]
 ].map(([ar,tr,fr,s,a,w],k)=>({k,ar,tr,fr,s,a,w}));
 const W = ar => WORDS.findIndex(w=>w.ar===ar);
 
-/* Tajwîd : ex = [texte, explication, sourate, verset] */
+/* Tajwîd : ex = [texte, explication, sourate, verset, (règles qui s'appliquent aussi à cet exemple : exclues des mauvaises réponses du quiz)] */
 const TAJWID = [
-  {id:"izhar",t:"Iẓhâr (clarté)",d:"Nûn sâkina (نْ) ou tanwîn devant une lettre de gorge : ء هـ ع ح غ خ. Le « n » se prononce clairement, sans nasaliser.",ex:[["أَنْعَمْتَ","نْ devant ع",1,7]]},
-  {id:"ikhfa",t:"Ikhfâ' (dissimulation)",d:"Nûn sâkina ou tanwîn devant 15 lettres (ت ث ج د ذ ز س ش ص ض ط ظ ف ق ك) : le « n » est à moitié caché, avec une nasalisation de 2 temps.",ex:[["مِن شَرِّ","نْ devant ش",113,2]]},
-  {id:"idgham",t:"Idghâm avec ghunna",d:"Nûn sâkina ou tanwîn devant ي ن م و (mot « YaNMOU ») : le « n » se fond dans la lettre suivante, avec nasalisation.",ex:[["فَمَن يَعْمَلْ","نْ devant ي",99,7]]},
+  {id:"izhar",t:"Iẓhâr (clarté)",d:"Nûn sâkina (نْ) ou tanwîn devant une lettre de gorge : ء هـ ع ح غ خ. Le « n » se prononce clairement, sans nasaliser.",ex:[["أَنْعَمْتَ","نْ devant ع",1,7,["izharshafawi"]]]},
+  {id:"ikhfa",t:"Ikhfâ' (dissimulation)",d:"Nûn sâkina ou tanwîn devant 15 lettres (ت ث ج د ذ ز س ش ص ض ط ظ ف ق ك) : le « n » est à moitié caché, avec une nasalisation de 2 temps.",ex:[["مِن شَرِّ","نْ devant ش",113,2,["ra"]]]},
+  {id:"idgham",t:"Idghâm avec ghunna",d:"Nûn sâkina ou tanwîn en fin de mot devant ي ن م و au début du mot suivant (mot « YaNMOU ») : le « n » se fond dans la lettre suivante, avec nasalisation. Dans un même mot (دُنْيَا), pas d'idghâm : le « n » se prononce clairement.",ex:[["فَمَن يَعْمَلْ","نْ devant ي",99,7]]},
   {id:"idghamb",t:"Idghâm sans ghunna",d:"Nûn sâkina ou tanwîn devant ل ou ر : fusion complète, SANS nasalisation.",ex:[["هُدًى لِّلْمُتَّقِينَ","tanwîn devant ل",2,2]]},
-  {id:"iqlab",t:"Iqlâb (conversion)",d:"Nûn sâkina ou tanwîn devant ب : le « n » devient un « m » nasalisé (petit mîm écrit au-dessus).",ex:[["لَيُنۢبَذَنَّ","نْ devant ب",104,4]]},
-  {id:"ghunna",t:"Ghunna (nasalisation)",d:"Un nûn ou mîm avec shadda (نّ مّ) se prononce avec 2 temps de nasalisation, par le nez.",ex:[["ٱلنَّاسِ","نّ avec shadda",114,1],["إِنَّآ","نّ avec shadda",108,1]]},
-  {id:"ikhfashafawi",t:"Ikhfâ' shafawî (labial)",d:"Mîm sâkina (مْ) devant ب : le « m » est légèrement caché, lèvres à peine fermées, avec ghunna.",ex:[["تَرْمِيهِم بِحِجَارَةٍ","مْ devant ب",105,4]]},
-  {id:"qalqala",t:"Qalqala (rebond)",d:"Les lettres ق ط ب ج د (mot « QuṬB JaD ») avec soukoun ou à l'arrêt rebondissent : petit écho sonore.",ex:[["يَلِدْ","دْ avec soukoun",112,3],["ٱلْفَلَقِ","ق à l'arrêt",113,1]]},
-  {id:"heavy",t:"Lettres lourdes (isti'lâ')",d:"Les 7 lettres خ ص ض غ ط ق ظ (« KhuṢṢa ḌaGhṬin QiẒ ») se prononcent toujours lourdes, bouche pleine.",ex:[["ٱلصَّمَدُ","ص lourd",112,2],["خَلَقَ","خ et ق lourds",113,2]]},
-  {id:"madd_asli",t:"Madd naturel",d:"Alif après fatha, wâw après damma, yâ' après kasra, sans hamza ni soukoun après : on tient 2 temps.",ex:[["ٱلنَّاسِ","ا après fatha",114,1]]},
+  {id:"iqlab",t:"Iqlâb (conversion)",d:"Nûn sâkina ou tanwîn devant ب : le « n » devient un « m » nasalisé (petit mîm écrit au-dessus).",ex:[["لَيُنۢبَذَنَّ","نْ devant ب",104,4,["ghunna"]]]},
+  {id:"ghunna",t:"Ghunna (nasalisation)",d:"Un nûn ou mîm avec shadda (نّ مّ) se prononce avec 2 temps de nasalisation, par le nez.",ex:[["ٱلنَّاسِ","نّ avec shadda",114,1,["madd_asli","waqf"]],["إِنَّآ","نّ avec shadda",108,1]]},
+  {id:"ikhfashafawi",t:"Ikhfâ' shafawî (labial)",d:"Mîm sâkina (مْ) devant ب : le « m » est caché, les lèvres se ferment doucement sans appuyer (certains enseignants laissent une très légère ouverture), avec ghunna de 2 temps.",ex:[["تَرْمِيهِم بِحِجَارَةٍ","مْ devant ب",105,4,["ra"]]]},
+  {id:"idghamshafawi",t:"Idghâm shafawî (mîm + mîm)",d:"Mîm sâkina (مْ) devant un autre م : les deux م se fondent en un seul م avec shadda, avec une ghunna de 2 temps.",ex:[["أَطْعَمَهُم مِّن","مْ devant م",106,4,["ghunna","heavy"]]]},
+  {id:"izharshafawi",t:"Iẓhâr shafawî (labial)",d:"Mîm sâkina (مْ) devant toute lettre autre que ب et م : le « m » se prononce clairement, sans ghunna (attention surtout devant و et ف).",ex:[["عَلَيْهِمْ طَيْرًا","مْ devant ط",105,3,["heavy"]]]},
+  {id:"qalqala",t:"Qalqala (rebond)",d:"Les lettres ق ط ب ج د (mot « QuṬB JaD ») avec soukoun ou à l'arrêt rebondissent : petit écho sonore.",ex:[["يَلِدْ","دْ avec soukoun",112,3],["ٱلْفَلَقِ","ق à l'arrêt",113,1,["heavy","waqf"]]]},
+  {id:"heavy",t:"Lettres lourdes (isti'lâ')",d:"Les 7 lettres خ ص ض غ ط ق ظ (« KhuṢṢa ḌaGhṬin QiẒ ») se prononcent toujours lourdes, bouche pleine.",ex:[["ٱلصَّمَدُ","ص lourd",112,2,["qalqala","waqf"]],["خَلَقَ","خ et ق lourds",113,2,["qalqala","waqf"]]]},
+  {id:"madd_asli",t:"Madd naturel",d:"Alif après fatha, wâw après damma, yâ' après kasra, sans hamza ni soukoun après : on tient 2 temps.",ex:[["أَعُوذُ","و après damma",114,1]]},
   {id:"madd_muttasil",t:"Madd muttaṣil (lié)",d:"Lettre de madd suivie d'un hamza DANS LE MÊME mot : allongement obligatoire de 4 à 5 temps.",ex:[["جَآءَ","ا + ء dans le même mot",110,1]]},
   {id:"madd_munfasil",t:"Madd munfaṣil (séparé)",d:"Lettre de madd en fin de mot suivie d'un hamza au début du mot suivant : 4 à 5 temps.",ex:[["إِنَّآ أَعْطَيْنَٰكَ","ا puis ء au mot suivant",108,1]]},
-  {id:"madd_lazim",t:"Madd lâzim (nécessaire)",d:"Lettre de madd suivie d'une shadda ou d'un soukoun permanent : 6 temps.",ex:[["ٱلضَّآلِّينَ","ا devant لّ",1,7]]},
-  {id:"lam",t:"Le lâm d'« Allâh »",d:"Après fatha ou damma : « l » lourd (tafkhîm). Après kasra : « l » léger (tarqîq).",ex:[["هُوَ ٱللَّهُ","après damma : lourd",112,1],["بِسْمِ ٱللَّهِ","après kasra : léger",1,1]]},
-  {id:"ra",t:"Le râ' lourd ou léger",d:"Râ' avec fatha ou damma : lourd. Avec kasra : léger. Râ' sâkin après kasra : léger.",ex:[["رَبِّ","fatha : lourd",114,1],["وَفِرْعَوْنَ","sâkin après kasra : léger",89,10]]},
-  {id:"waqf",t:"L'arrêt (waqf)",d:"À l'arrêt on supprime la voyelle finale : أَحَدٌ → « aḥad ». Un tanwîn fatḥ devient « â ». La tâ' marbûṭa devient « h ».",ex:[["أَحَدٌ","à l'arrêt : aḥad",112,1]]}
+  {id:"madd_lazim",t:"Madd lâzim (nécessaire)",d:"Lettre de madd suivie d'une shadda ou d'un soukoun permanent : 6 temps.",ex:[["ٱلضَّآلِّينَ","ا devant لّ",1,7,["heavy"]]]},
+  {id:"lam",t:"Le lâm d'« Allâh »",d:"Au début de la lecture, ou après fatha ou damma : « l » lourd (tafkhîm). Après kasra : « l » léger (tarqîq).",ex:[["هُوَ ٱللَّهُ","après fatha : lourd",112,1],["نَصْرُ ٱللَّهِ","après damma : lourd",110,1,["ra","heavy"]],["بِسْمِ ٱللَّهِ","après kasra : léger",1,1]]},
+  {id:"ra",t:"Le râ' lourd ou léger",d:"Râ' avec fatha ou damma : lourd. Avec kasra : léger. Râ' sâkin : il suit la voyelle d'avant (après fatha ou damma : lourd ; après kasra : léger), sauf si une lettre lourde le suit dans le même mot (قِرْطَاسٍ) ou si la kasra vient d'un alif de liaison (ٱرْجِعِىٓ) : il est alors lourd.",ex:[["رَبِّ","fatha : lourd",114,1],["وَفِرْعَوْنَ","sâkin après kasra : léger",89,10]]},
+  {id:"waqf",t:"L'arrêt (waqf)",d:"À l'arrêt on supprime la voyelle finale : أَحَدٌ → « aḥad ». Un tanwîn fatḥ devient « â » (sauf sur la tâ' marbûṭa). La tâ' marbûṭa devient toujours « h ».",ex:[["أَحَدٌ","à l'arrêt : aḥad",112,1,["qalqala"]]]}
 ];
 const TJ = id => TAJWID.find(t=>t.id===id);
 
@@ -186,12 +188,12 @@ const RECITER_GROUPS = [
     ["Abdul_Basit_Mujawwad_128kbps","ʿAbd al-Bâsiṭ ʿAbd aṣ-Ṣamad · Mujawwad"],
     ["Mustafa_Ismail_48kbps","Muṣṭafâ Ismâʿîl"],
     ["Mohammad_al_Tablaway_128kbps","Muḥammad aṭ-Ṭablâwî"]]],
-  ["Imams de La Mecque et de Médine", [
+  ["Imams de La Mecque et de Médine (actuels et anciens)", [
     ["Hudhaify_128kbps","ʿAlî al-Ḥudhayfî (Médine)"],
-    ["Muhammad_Ayyoub_128kbps","Muḥammad Ayyûb (Médine)"],
-    ["Ibrahim_Akhdar_32kbps","Ibrâhîm al-Akhḍar (Médine)"],
+    ["Muhammad_Ayyoub_128kbps","Muḥammad Ayyûb (ancien imam de Médine)"],
+    ["Ibrahim_Akhdar_32kbps","Ibrâhîm al-Akhḍar (ancien imam de Médine)"],
     ["Abdurrahmaan_As-Sudais_192kbps","ʿAbd ar-Raḥmân as-Sudays (La Mecque)"],
-    ["Saood_ash-Shuraym_128kbps","Saʿûd ash-Shuraym (La Mecque)"],
+    ["Saood_ash-Shuraym_128kbps","Saʿûd ash-Shuraym (ancien imam de La Mecque)"],
     ["Maher_AlMuaiqly_64kbps","Mâhir al-Muʿayqlî (La Mecque)"]]],
   ["Autres récitants", [
     ["Abdullah_Basfar_192kbps","ʿAbd Allâh Baṣfar"],
@@ -199,6 +201,6 @@ const RECITER_GROUPS = [
     ["Alafasy_128kbps","Mishârî al-ʿAfâsî"],
     ["Ghamadi_40kbps","Saʿd al-Ghâmidî"]]]
 ];
-/* Lecture de Warsh ʿan Nâfiʿ (Maghreb) : récitants complets sur EveryAyah (numérotation des versets alignée sur Ḥafṣ) */
+/* Lecture de Warsh ʿan Nâfiʿ : le Mushaf de Warsh suit le compte médinois des versets ; ici le texte est découpé et numéroté comme Ḥafṣ (compte kûfî) pour garder la progression. Récitants complets sur EveryAyah. */
 const WARSH_RECITERS = [["warsh/warsh_ibrahim_aldosary_128kbps","Ibrâhîm ad-Dawsarî · Warsh"],["warsh/warsh_yassin_al_jazaery_64kbps","Yâsîn al-Jazâ'irî · Warsh"]];
 const RECITERS = [...RECITER_GROUPS.flatMap(g=>g[1]), ...WARSH_RECITERS];

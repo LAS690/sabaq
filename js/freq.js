@@ -22,7 +22,7 @@ async function freqView(){
     <div class="bar"><i style="width:${known}%"></i></div><p class="small mut">${known} mots maîtrisés · avec eux tu reconnais déjà ${Math.round(freqCover(known)*100)} % du texte</p></div>
   <div class="slist">${Array.from({length:FREQ.length/FREQ_G},(_,g)=>{ const b = freqBest(g), W = freqGroup(g), open = g===0 || freqBest(g-1)!=null;
     return `<button class="srow ${b>=8?"done":b!=null?"prog":""}" onclick="freqGroupView(${g})"><span class="sn">${g+1}</span><span class="grow"><b>Mots ${g*FREQ_G+1} à ${g*FREQ_G+W.length}</b><small class="ar">${W.slice(0,4).map(x=>x.ar).join(" · ")} …</small></span>${b!=null?`<span class="mut small">${b}/10</span>`:open?"":`<span class="mut small">${ic("lock")}</span>`}</button>`; }).join("")}</div>
-  <p class="foot" style="text-align:left">Comptage fait par l'app sur le texte du Coran : chaque forme écrite, en regroupant celles qui ne diffèrent que par و / ف collé au début, l'article ou un pronom. Les sens sont simplifiés pour débuter.</p>`;
+  <p class="foot" style="text-align:left">Comptage fait par l'app sur le texte du Coran : chaque forme écrite (sans les voyelles), en regroupant celles qui ne diffèrent que par و / ف collé au début, l'article ou un pronom. Quelques mots différents s'écrivent pareil sans voyelles (ex. مِن min / مَن man) : ils sont comptés ensemble et leurs sens sont indiqués. Les sens sont simplifiés pour débuter.</p>`;
   toTop();
 }
 async function freqGroupView(g){

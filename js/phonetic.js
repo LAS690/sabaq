@@ -1,7 +1,8 @@
 /* ============================================================
    Sabaq — lecture phonétique d'un verset (texte uthmani Tanzil)
    Conventions de l'app : â î û = voyelles longues, ʿ = ʿayn, ' = hamza,
-   ḥ = ḥâ', majuscules S D T DH = lettres lourdes. On lit comme le récitant :
+   ḥ = ḥâ', majuscules S D T DH = ص ض ط ظ (lettres emphatiques ; خ غ ق, lourdes
+   elles aussi, ne sont pas marquées). On lit comme le récitant :
    alif waṣla, lettres solaires, assimilations (idghâm), iqlâb, arrêt en fin de verset.
    Une aide pour débuter : la référence reste le texte arabe et l'oreille.
    ============================================================ */
@@ -23,12 +24,13 @@ const phHas = (c,k) => c && c.m.includes(PH[k]);
 const lengthen = (s, v) => s.endsWith(v) ? s.slice(0,-1)+{a:"â",i:"î",u:"û"}[v] : s;
 
 /* Un mot → {t, endN, firstShadda, firstLat, waslaStart, smallVowelEnd, taEnd} */
-function phWord(word, verseStart){
+function phWord(word, verseStart, verseEnd){
   const cl = phClusters(word);
   let o = "", prev = "", tanF = false, sun = false, waslaStart = false, artLam = false, smallEnd = false, taEnd = false;
   cl.forEach((c,k)=>{
     const b = c.b; smallEnd = false; taEnd = false;
-    if(phHas(c,"Z0") || phHas(c,"Z1")){ return; }                         // lettre muette
+    // ۟ : toujours muette ; ۠ (ex. أَنَا۠) : muette en liaison, prononcée à l'arrêt en fin de verset
+    if(phHas(c,"Z0") || (phHas(c,"Z1") && !verseEnd)){ return; }
     if(b === "ٱ"){
       if(o === "" && verseStart){ const n2 = cl[k+2]; o += cl[k+1]?.b === "ل" ? "a" : phHas(n2,"D") ? "u" : "i"; }
       if(o === "") waslaStart = true;
@@ -42,6 +44,8 @@ function phWord(word, verseStart){
     const dag = phHas(c,"DAG"), vowel = phHas(c,"F")?"a":phHas(c,"K")?"i":phHas(c,"D")?"u":"";
     const tan = phHas(c,"TF")?"an":phHas(c,"TK")?"in":phHas(c,"TD")?"un":"";
     const bare = !vowel && !tan && !phHas(c,"SUK") && !phHas(c,"SH");
+    // Consonne sans voyelle ni soukoun suivie d'une shadda : elle se fond dans la suivante (لِّلنَّاسِ → linnâsi, نَخْلُقكُّم → nakhlukkum)
+    if(bare && !dag && !/[اىويٱ]/.test(b) && PH_LAT[b] && phHas(cl[k+1],"SH")) return;
     // Lettres de prolongation
     if(b === "ا" || (b === "ى" && tanF && bare)){ if(tanF){ tanF=false; return; } if(prev==="a"){ o=lengthen(o,"a"); prev=""; } return; }
     if((b==="ى"||b==="و"||b==="ي") && bare){
@@ -53,7 +57,7 @@ function phWord(word, verseStart){
     // Consonne
     let lat = PH_LAT[b]; if(lat == null) return;
     if(lat === "'" && (o === "" || o.endsWith("-"))) lat = "";             // hamza en début de mot / après l'article
-    if(phHas(c,"SH")) lat = sun ? lat+"-"+lat : lat+lat;
+    if(phHas(c,"SH")) lat = sun ? lat+"-"+lat : (verseStart && k === 0) ? lat : lat+lat;   // shadda sur la 1re lettre du verset : pas de doublement
     else if(sun) lat = lat+"-"+lat;
     sun = false;
     o += lat + vowel + tan;
@@ -69,7 +73,7 @@ function phWord(word, verseStart){
   });
   if(/لله(م)?$/.test(stripMarks(word).replace(/^[وفبتل]?ا?/,"")) || /^ا?لله/.test(stripMarks(word)))
     o = o.replace(/l-lah|llah/, "llâh");
-  return {t:o, endN:/n$/.test(o) && (/[ً-ٍ]/.test(word) || [...word].reverse().find(ch=>/[ء-ي]/.test(ch))==="ن"), first:cl[0], waslaStart, smallEnd, taEnd, raw:word};
+  return {t:o, endN:/n$/.test(o) && (/[ً-ٍ]/.test(word) || [...word].reverse().find(ch=>/[ء-ي]/.test(ch))==="ن"), first:cl[0], lastC:cl[cl.length-1], waslaStart, smallEnd, taEnd, raw:word};
 }
 
 /* Phonétique d'un verset : tableau aligné sur tokens(verset) */
@@ -79,15 +83,20 @@ function phonetic(text, s, a){
     const m = PH_MUQ[stripMarks(words[0]||"")];
     if(m && (words[0].includes("ٓ") || words.length===1 || s===20)) { const rest = phonetic(words.slice(1).join(" "), 0, 99); return [m, ...rest]; }
   }
-  const W = words.map((w,k)=>phWord(w, k===0));
+  const W = words.map((w,k)=>phWord(w, k===0, k===words.length-1));
   for(let k=0;k<W.length;k++){
     const cur = W[k], nx = W[k+1];
     if(!nx) continue;
     if(nx.waslaStart) cur.t = cur.t.replace(/[âîû]$/, m=>({â:"a",î:"i",û:"u"})[m]);   // voyelle longue raccourcie devant waṣla
+    if(nx.waslaStart && /n$/.test(cur.t) && /[ًٌٍ]/.test(cur.raw)) cur.t += "i";         // tanwîn + waṣla : kasra de liaison (nûḥuni bnahû)
     if(cur.endN && nx.first?.b === "ب") cur.t = cur.t.slice(0,-1)+"m";                       // iqlâb entre deux mots
     // Assimilation (idghâm) : n final + lettre suivante avec shadda (ي ن م و ل ر)
     if(cur.endN && nx.first && /[ينمولر]/.test(nx.first.b) && phHas(nx.first,"SH")){
       const l = PH_LAT[nx.first.b]; cur.t = cur.t.slice(0,-1) + l; if(nx.t.startsWith(l+l)) nx.t = nx.t.slice(l.length);
+    } else if(nx.first && phHas(nx.first,"SH") && cur.lastC && !/[اىويٱ]/.test(cur.lastC.b) && PH_LAT[cur.lastC.b] && !/[ً-ْ]/.test(cur.lastC.m)){
+      // Consonne finale sans voyelle + lettre avec shadda : elle s'y fond (qat tabayyana, qur rabbi, rkam maʿanâ)
+      const l = PH_LAT[nx.first.b], p = PH_LAT[cur.lastC.b];
+      if(l && cur.t.endsWith(p)){ cur.t = cur.t.slice(0,-p.length)+l; if(nx.t.startsWith(l+l)) nx.t = nx.t.slice(l.length); }
     } else if(nx.first && phHas(nx.first,"SH")){                                               // même consonne qui se rejoint
       const l = PH_LAT[nx.first.b]; if(l && cur.t.endsWith(l) && nx.t.startsWith(l+l)) nx.t = nx.t.slice(l.length);
     }

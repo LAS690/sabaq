@@ -1,4 +1,7 @@
-"""Génère js/names-data.js : les 99 Noms d'Allah (liste d'at-Tirmidhî, n° 3507, ordre usuel).
+"""ATTENTION (v2.10) : js/names-data.js a été corrigé à la main après la relecture sourcée (champs fr, d, w, src) :
+reporter ces corrections ici avant de régénérer, sinon elles seront perdues.
+
+Génère js/names-data.js : les 99 Noms d'Allah (liste d'at-Tirmidhî, n° 3507, ordre usuel).
 
 Pour chaque nom : arabe, translittération, sens, explication courte, quand l'invoquer.
 Le script cherche ensuite le nom dans le texte du Coran (data/quran/*.json, Tanzil uthmani) pour donner

@@ -69,7 +69,7 @@ qui apparaît en haut quand on fait défiler, animation d'entrée des écrans, l
 
 ## Méthodes d'apprentissage utilisées
 
-- **Progression Qaida Nouraniya** : lettres → formes → voyelles → soukoun/shadda/tanwîn → madd → mots → tajwîd.
+- **Progression inspirée de la Qaida Nouraniya** : lettres → formes → voyelles → soukoun/shadda/tanwîn → madd → mots → tajwîd.
 - **Rappel actif** : on teste au lieu de relire ; vérification juste après chaque nouvelle lettre.
 - **Répétition espacée** : chaque élément revient à 1, 2, 4, 8, 16 puis 35 jours ; une erreur le fait revenir plus tôt.
 - **Entrelacement** : chaque leçon mélange deux éléments déjà vus ailleurs.
@@ -120,6 +120,9 @@ qui apparaît en haut quand on fait défiler, animation d'entrée des écrans, l
   lien vers la mosquée Mawaqit de l'utilisateur
 - [x] v2.2 : en ligne en https sur GitHub Pages (https://las690.github.io/sabaq/) ; vérification de la récitation au micro avec
   Tilawa (tilawa.dev, code MIT, modèle « lite » CC BY 4.0) dans « Réciter de mémoire » et les étapes « sans regarder » de la mémorisation
+- [x] v2.10 : relecture sourcée des 881 textes écrits par l'app (recherche puis contre-vérification) : 726 confirmés,
+  153 corrigés (points d'articulation, règles de tajwîd, références et jugements des hadiths, sens des mots fréquents,
+  99 Noms…), page publique « Sources et vérifications » (`relecture/sources.html`) et dossier réduit pour les enseignants
 - [x] v2.9 : rappels discrets (adhkâr du matin 8 h, du soir 21 h, coucher, séance, manzil : heures au choix, ajoutés à
   l'agenda du téléphone, le rappel ouvre la bonne séance) ; révision « manzil » (tout l'acquis relu par roulement en
   3 à 30 jours) ; tafsîr court repliable sous les versets (Résumé de l'Exégèse, al-Mukhtaṣar, via QuranEnc) ; douas apprises
@@ -150,7 +153,7 @@ qui apparaît en haut quand on fait défiler, animation d'entrée des écrans, l
   sans pause marquée ; vérification approximative des invocations par cœur ; audio de 52 invocations (Ḥiṣn al-Muslim) ;
   recherche globale (loupe) et recherche dans les invocations, catégories en tuiles ; tajwîd interactif (9 leçons,
   exemples de Juz ʿAmma, quiz) ; choix du style d'écriture du Mushaf (polices libres hébergées avec l'app)
-- [x] v2.0 : onglet « Douas » (93 invocations du Coran et de hadiths authentiques : matin, soir, réveil, coucher, prière,
+- [x] v2.0 : onglet « Douas » (93 invocations du Coran et de la Sunna, d'après La Citadelle du Musulman, avec la référence de chaque hadith : matin, soir, réveil, coucher, prière,
   maison, voyage, épreuves, Ramadan, invocations coraniques ; source + explication ; mode guidé avec compteur),
   tajwîd en couleur (ghunna, madd, qalqala, lettres muettes), mot à mot limité aux 9 récitants à synchro garantie,
   correction de l'écart en bas d'écran sur iPhone (mode app)
