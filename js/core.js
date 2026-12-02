@@ -151,23 +151,30 @@ function playWord(s,a,w,text){ stopAudio(); return playUrl(wordUrl(s,a,w), text)
 async function playRefs(refs, o={}){
   stopAudio(); const tk = audioToken; setPlaying(true);
   const loops = o.loops||1, rep = o.rep||1; let tries = 0;
+  // Les silences sont joués comme un fichier audio muet : sur iPhone, une attente JavaScript s'arrête écran verrouillé
+  const wait = ms => o.silent!==false && ms >= 60 && typeof playSilence==="function" ? playSilence(ms) : sleep(ms);
   for(let l=0;l<loops;l++){
-    for(let v=0; v<refs.length; v++){
+    for(let v = l ? 0 : (o.start||0); v<refs.length; v++){
       for(let r=0;r<rep;r++){
         if(tk!==audioToken) return false;
-        o.onVerse && o.onVerse(v);
+        o.onVerse && o.onVerse(v); o.onRep && o.onRep(v, r);
         await playUrl(verseUrl(refs[v][0],refs[v][1]), null, S.set.sp);
         if(tk!==audioToken) return false;
+        if(o.pauseX){            // mains libres : une pause proportionnelle au verset pour le répéter
+          const d = Math.max(1500, (AU.duration||2)*1000/(S.set.sp||1)) * o.pauseX;
+          o.onGap && o.onGap(v, true); await wait(d);
+          if(tk!==audioToken) return false; o.onGap && o.onGap(v, false);
+        }
         if(o.talqin){            // talqîn : un silence aussi long que le verset (+10 %) pour le répéter
           const d = Math.max(1500, (AU.duration||2)*1000/(S.set.sp||1));
           o.onGap && o.onGap(v, true);
           const res = o.listen ? await o.listen(v, refs[v], d, () => tk===audioToken) : null;     // talqîn + vérification au micro
-          if(!res) await sleep(o.listen ? 0 : d*1.1 + 400);
+          if(!res && !o.listen) await wait(d*1.1 + 400);
           if(tk!==audioToken) return false; o.onGap && o.onGap(v, false);
           if(res?.again && (tries = (tries||0) + 1) <= 2){ r--; continue; }    // le récitant relit le verset (2 fois au plus)
           tries = 0;
         }
-        await sleep(S.set.gap);
+        await wait(S.set.gap);
       }
     }
     if(tk!==audioToken) return false;

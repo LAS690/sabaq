@@ -113,6 +113,8 @@ async function passageView(key, legacyTab, keep){
       ${wbwOK()?cb("wbw","Mot à mot",`toggleWbw(this)`,S.set.wbw!==false?"on":""):""}
       ${isWarsh()?"":cb("mic","Réciter",`passageCheck('${key}')`)}
       ${cb("download","Hors-ligne",`downloadPassage('${key}')`,"","dlb")}
+      ${cb("car","Mains libres",`handsFree('${key}')`)}
+      ${cb("rec","Ma voix",`voiceMode('${key}',RESUME.key==='${key}'?Math.min(RESUME.v,P('${key}').refs.length-1):0)`)}
     </div>
     <div class="seg lmode">${[["simple","Écoute"],["talqin","Talqîn"],["rpt","Répétition"]].map(([m,l])=>`<button class="${lmode()===m?"on":""}" data-m="${m}" onclick="setLmode('${m}','${key}')">${l}</button>`).join("")}</div>
     <div id="talqhint" class="rptopt" ${lmode()==="talqin"?"":"hidden"}><p><b>Talqîn</b> : le récitant lit un verset, puis se tait le temps que tu le répètes à voix haute. C'est ainsi que le Prophète ﷺ a reçu le Coran de Jibrîl, et qu'on l'enseigne encore aux enfants.</p>

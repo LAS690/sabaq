@@ -22,15 +22,17 @@ function miniRender(){
     <button class="mi-b" onclick="miniSkip(1)" aria-label="Verset suivant">${ic("next")}</button>
     <button class="mi-b x" onclick="miniClose()" aria-label="Fermer">${ic("close")}</button>`;
 }
-function miniOpen(){ if(!NOW) return; haptic(); NOW.kind==="passage" ? passageView(NOW.key) : readMode(NOW.page); }
+function miniOpen(){ if(!NOW) return; haptic(); if(NOW.hf) return handsFree(NOW.key); NOW.kind==="passage" ? passageView(NOW.key) : readMode(NOW.page); }
 function miniToggle(){
   if(!NOW) return; haptic();
-  if(PLAYING) return stopAudio();
+  if(PLAYING) return stopAudio(), typeof hfDraw==="function" && hfDraw();
+  if(NOW.hf) return hfPlay(NOW.key, NOW.v||0);
   NOW.kind==="passage" ? playFrom(NOW.key, NOW.v||0) : readPlay(NOW.v||0);
 }
 function miniSkip(d){
   if(!NOW) return; haptic();
   const n = NOW.kind==="passage" ? P(NOW.key).refs.length : pageRefs(NOW.page).length, v = Math.max(0, Math.min(n-1, (NOW.v||0)+d));
+  if(NOW.hf){ HF.v = v; return hfPlay(NOW.key, v); }
   NOW.kind==="passage" ? playFrom(NOW.key, v) : readPlay(v);
 }
 function miniClose(){ stopAudio(); NOW = null; miniRender(); mediaMeta(); if(typeof hlVerse==="function" && CURPAGE) hlVerse(-1); }

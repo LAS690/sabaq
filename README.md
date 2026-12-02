@@ -120,6 +120,9 @@ qui apparaît en haut quand on fait défiler, animation d'entrée des écrans, l
   lien vers la mosquée Mawaqit de l'utilisateur
 - [x] v2.2 : en ligne en https sur GitHub Pages (https://las690.github.io/sabaq/) ; vérification de la récitation au micro avec
   Tilawa (tilawa.dev, code MIT, modèle « lite » CC BY 4.0) dans « Réciter de mémoire » et les étapes « sans regarder » de la mémorisation
+- [x] v2.5 : mode mains libres (trajets) : chaque verset × N, pause pour le répéter, passage en boucle, qui continue écran
+  verrouillé (les silences sont un vrai fichier audio muet) et se pilote depuis les écouteurs ; « Ma voix » : s'enregistrer
+  sur un verset, réécouter, comparer avec le récitant (formes d'onde à la même échelle, rythme), mots vérifiés par Tilawa
 - [x] v2.4 : Mushaf Warsh (texte du Complexe du Roi Fahd, 2 récitants, numérotation alignée sur Ḥafṣ) ; historique des
   erreurs au micro (mots soulignés, révision dédiée) ; talqîn + Tilawa (le récitant relit le verset tant qu'il n'est pas juste) ;
   les 100 mots les plus fréquents du Coran (44 % du texte, fiches + quiz) ; recherche à plusieurs mots ; audio des invocations
@@ -142,8 +145,8 @@ qui apparaît en haut quand on fait défiler, animation d'entrée des écrans, l
 - [ ] Syllabes avec voyelles enregistrées par un enseignant
 
 ### v2 — écouter et s'entendre
-- [ ] **Enregistrement de sa voix** et comparaison avec le récitant
-- [ ] Mode **écoute mains libres** (trajets) : verset × N, pause pour répéter
+- [x] **Enregistrement de sa voix** et comparaison avec le récitant
+- [x] Mode **écoute mains libres** (trajets) : verset × N, pause pour répéter
 - [x] Texte **colorisé tajwîd**
 - [x] Mode « mushaf » par pages de Médine
 - [x] Mushaf Warsh (lettres ف / ق orientales : police maghrébine à obtenir)
