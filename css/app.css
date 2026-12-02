@@ -739,3 +739,23 @@ body.playing #mini .mi-ic{animation:breathe 2.4s ease-in-out infinite}
 .rfr{direction:ltr;text-align:left;margin:22px 0 10px;padding-bottom:120px;padding-top:6px;border-top:.5px solid var(--sep)}.rfrv{margin:8px 0}.rfrv .vn{font-size:12px;color:var(--mut);font-weight:600}
 .rfr .fr{margin:2px 0 4px;opacity:.9}
 .sqfr{display:block;text-align:left;color:var(--mut);font-size:13px;line-height:1.45;margin-top:2px}
+
+/* v2.8 — invocations repliées, liste « Par cœur », audio du tasbîḥ */
+.card.dua{padding:0;overflow:hidden}
+.dhead{display:flex;align-items:center;gap:10px;width:100%;padding:14px 14px 13px 16px;background:none;border:0;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.dhead .grow{min-width:0}
+.dhead b{display:block;font-size:16px;letter-spacing:-.01em}
+.dhead small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--mut);font-size:13px;line-height:1.4;margin-top:3px;padding-bottom:1px}
+.dmeta{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.dchev{display:inline-flex;color:var(--mut);transition:transform .2s}.dchev .ic{width:16px;height:16px}
+.card.dua.open .dchev{transform:rotate(90deg)}
+.dbody{display:none;padding:0 16px 14px;border-top:.5px solid var(--sep)}
+.card.dua.open .dbody{display:block}
+.dtools{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 2px 4px}
+.dtools span{display:flex;gap:12px}
+.lnk{white-space:nowrap;background:none;border:0;padding:4px 0;color:var(--ac);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.dmrow{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;background:none;border:0;border-bottom:.5px solid var(--sep);text-align:left;color:inherit;font:inherit;cursor:pointer}
+.dmrow:last-child{border-bottom:0}
+.dmrow .grow{min-width:0}.dmrow b{display:block;font-size:15px}.dmrow small{color:var(--mut);font-size:12.5px}
+.tbplay{display:inline-flex;align-items:center;gap:6px}
+.tbfr{color:var(--mut);font-size:13.5px;line-height:1.45;margin:-10px auto 14px;max-width:32em;padding:0 8px}

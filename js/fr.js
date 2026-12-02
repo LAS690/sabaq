@@ -24,10 +24,18 @@ function frNote(b){ const n = b.closest(".fr")?.querySelector(".fnt"); if(n) n.h
 /* plusieurs versets à la suite (invocations du Coran) */
 const frJoin = refs => refs.map(r=>frPlain(r)).filter(Boolean).join(" ");
 const FR_SRC = "Traduction des sens : M. Hamidullah, éd. du Complexe du Roi Fahd";
-/* Invocation : traduction officielle si elle vient du Coran, sinon la traduction de l'invocation */
+/* Invocation : traduction validée — Hamidullah pour le Coran, « La Citadelle du Musulman » (éd. des deux Saintes Mosquées)
+   pour les invocations de la Sunna ; à défaut, le sens donné par l'app, signalé comme tel. */
+function duaFrText(it){
+  if(it.q && !it.sura){ const t = frJoin(it.q); return t ? {t, src:FR_SRC} : {t:it.fr, src:"", raw:true}; }
+  if(DUA_FR_Q[it.id]) return {t:DUA_FR_Q[it.id], src:FR_SRC};
+  const t = (it.ev && DUA_FR_E[it.id]) || DUA_FR[it.id];
+  if(t) return {t, src:DUA_FR_SRC};
+  return {t:it.fr, src:it.sura ? "" : "Sens donné par Sabaq (pas de traduction validée trouvée)", raw:true};
+}
 function duaFrHTML(it){
-  if(it.q && !it.sura && frOn()){ const t = frJoin(it.q); if(t) return `<p class="dfr">${esc(t)}</p><p class="frsrc">${FR_SRC}</p>`; }
-  return `<p class="dfr">${it.fr}</p>`;
+  const x = duaFrText(it);
+  return `<p class="dfr">${x.raw ? x.t : esc(x.t)}</p>${x.src?`<p class="frsrc">${x.src}</p>`:""}`;
 }
 async function frToggle(after){
   S.set.fr = !frOn(); save();

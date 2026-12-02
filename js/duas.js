@@ -13,7 +13,7 @@ function duaPh(txt){
 const duaCat = id => DUA_CATS.find(c=>c.id===id);
 const duaDone = id => !!(S.adhkar?.[today()]?.[id]);
 const duaText = it => it.q ? it.q.map((r,k)=>`${verseText(r)} <span class="vn">﴿${r[1]}﴾</span>`).join(" ") : (it.ar||"");
-async function duaLoad(cat){ const s = uniq(cat.items.flatMap(it=>(it.q||[]).map(r=>r[0]))); if(s.length) try{ await ensureSurahs(s); }catch(e){} }
+async function duaLoad(cat){ const s = uniq(cat.items.flatMap(it=>(it.q||[]).map(r=>r[0]))); if(s.length) try{ await ensureSurahs(s); await ensureFr(s); }catch(e){} }
 function duaNow(){
   const h = new Date().getHours();
   return h>=4 && h<12 ? "matin" : h>=15 && h<20 ? "soir" : h>=20 || h<4 ? "coucher" : (duaDone("matin") ? "soir" : "matin");
@@ -37,7 +37,7 @@ function duaFind(q){
   const ar = /[\u0621-\u064A]/.test(q), n = ar ? arNorm(q) : frNorm(q);
   const terms = ar ? [] : qTerms(q);
   return DUA_CATS.flatMap(c=>c.items.map((it,k)=>({c, it, k}))).filter(({c,it})=> ar ? arNorm(it.ar||it.m||"").includes(n)
-    : matchAll([it.t, it.fr, it.ex, it.src, c.t, c.sub].join(" "), terms));
+    : matchAll([it.t, it.fr, duaFrText(it).t, it.ex, it.src, c.t, c.sub].join(" "), terms));
 }
 function duaSearchDraw(){
   const r = duaFind(duaQuery), box = $("#dsearch"), cats = $("#dcats"); if(!box) return;
@@ -45,7 +45,7 @@ function duaSearchDraw(){
   box.innerHTML = !duaQuery.trim() ? "" : r.length ? `<div class="slist">${r.slice(0,40).map(({c,it,k})=>`<button class="srow" onclick="duaOpen('${c.id}',${k})"><span class="sn dcat">${c.e}</span><span class="grow"><b>${it.t}</b><small>${c.t}${it.n>1?` · × ${it.n}`:""}</small></span></button>`).join("")}</div>`
     : `<p class="mut center">Aucune invocation trouvée.</p>`;
 }
-async function duaOpen(cat, k){ await duaList(cat); const e = $("#dua"+k); if(e){ e.scrollIntoView({block:"center"}); e.classList.add("flash"); } }
+async function duaOpen(cat, k){ await duaList(cat); const e = $("#dua"+k); if(e){ e.classList.add("open"); e.scrollIntoView({block:"center"}); e.classList.add("flash"); } }
 
 /* ---------- Onglet ---------- */
 function duasView(){
@@ -56,13 +56,13 @@ function duasView(){
     <button class="btn wide light" onclick="duaSession('${now.id}')">${done?ic("refresh")+" Relire":ic("play")+" Commencer"} · ${now.items.length} invocations</button></div></div>
   <div class="duagrid">
     <button class="card dtile" onclick="tasbih()"><span class="tileic" style="--t:#30b0c7">${ic("spark")}</span><b>Tasbîḥ</b><small>Compter sur les doigts, en touchant ou en parlant</small></button>
-    <button class="card dtile" onclick="${dmDue().length?"dmReview()":"toast('Choisis une invocation puis « Mémoriser »')"}"><span class="tileic" style="--t:#af52de">${ic("brain")}</span><b>Par cœur</b><small>${dmCount()} apprise${dmCount()>1?"s":""}${dmDue().length?` · <b class="warn">${dmDue().length} à réviser</b>`:""}</small></button>
+    <button class="card dtile" onclick="dmList()"><span class="tileic" style="--t:#af52de">${ic("brain")}</span><b>Par cœur</b><small>${dmCount()} apprise${dmCount()>1?"s":""}${dmDue().length?` · <b class="warn">${dmDue().length} à réviser</b>`:""}</small></button>
   </div>
   <input class="search" type="search" placeholder="Rechercher : pluie, voyage, colère, sommeil…" value="${esc(duaQuery)}" oninput="duaQuery=this.value;duaSearchDraw()">
   <div id="dsearch"></div>
   <div id="dcats"><h3 class="sec">Par moment</h3>
   <div class="dcgrid">${DUA_CATS.map(c=>`<button class="card dcg" onclick="duaList('${c.id}')"><span class="dce">${c.e}</span><b>${c.t}</b><small>${c.items.length} invocation${c.items.length>1?"s":""}${duaDone(c.id)?` · <span class="okc">${ic("check")} fait</span>`:""}</small></button>`).join("")}</div></div>
-  <p class="foot" style="text-align:left">Audio : enregistrements de « Ḥiṣn al-Muslim » (hisnmuslim.com) pour les invocations dont le texte correspond, et récitant choisi pour celles du Coran. Invocations du Coran et de hadiths authentiques, avec leur source (recueils de hadiths, numérotation usuelle), dans l'esprit du recueil « Ḥiṣn al-Muslim ». Les traductions et explications sont faites pour comprendre : en cas de doute, demande à une personne de science.</p>`;
+  <p class="foot" style="text-align:left">Audio : enregistrements de « Ḥiṣn al-Muslim » (hisnmuslim.com) pour les invocations dont le texte correspond, et récitant choisi pour celles du Coran. Invocations du Coran et de hadiths authentiques, avec leur source (recueils de hadiths, numérotation usuelle), dans l'esprit du recueil « Ḥiṣn al-Muslim ». Traductions : Hamidullah (éd. du Complexe du Roi Fahd) pour le Coran, « La Citadelle du Musulman » (éd. Message des deux Saintes Mosquées) pour les invocations. Les explications sont faites pour comprendre : en cas de doute, demande à une personne de science.</p>`;
 }
 
 /* ---------- Une catégorie ---------- */
@@ -73,19 +73,27 @@ async function duaList(id){
   $("#app").innerHTML = `${back("go('douas')","Invocations")}${largeTitle(c.t, c.sub)}
   ${c.intro?`<div class="info">${c.intro}</div>`:""}
   <button class="btn wide" onclick="duaSession('${id}')">${ic("play")} Réciter dans l'ordre, avec compteur</button>
+  <div class="dtools"><small class="mut">Touche pour déplier</small><span><button class="lnk" onclick="duaFold(true)">Tout déplier</button><button class="lnk" onclick="duaFold(false)">Replier</button></span></div>
   ${c.items.map((it,k)=>duaCard(it, k)).join("")}`;
   toTop();
 }
+/* Carte repliée : titre + une ligne de description ; on la déplie pour l'arabe, la traduction, l'audio et les boutons */
+const duaDesc = it => { const t = (it.ex || duaFrText(it).t || "").replace(/<[^>]+>/g, ""); return t.length > 110 ? t.slice(0, t.lastIndexOf(" ", 105)) + "…" : t; };
+function duaToggle(k){ const e = $("#dua"+k); if(!e) return; e.classList.toggle("open"); e.querySelector(".dhead")?.setAttribute("aria-expanded", e.classList.contains("open")); haptic(); }
+function duaFold(open){ $$(".card.dua").forEach(e=>{ e.classList.toggle("open", open); e.querySelector(".dhead")?.setAttribute("aria-expanded", open); }); }
 function duaCard(it, k){
   const ar = duaText(it);
   const key = duaCurCat + "." + it.id;
-  return `<div class="card dua" id="dua${k}"><div class="sp"><b>${it.t}</b><span>${dmBadge(key)} ${it.n>1?`<span class="pill">× ${it.n}</span>`:""}</span></div>
+  return `<div class="card dua" id="dua${k}">
+    <button class="dhead" onclick="duaToggle(${k})" aria-expanded="false"><span class="grow"><b>${it.t}</b><small>${esc(duaDesc(it))}</small></span>
+      <span class="dmeta">${dmBadge(key)}${it.n>1?`<span class="pill">× ${it.n}</span>`:""}<span class="dchev">${ic("chev")}</span></span></button>
+    <div class="dbody">
     ${it.sura ? `<button class="btn ghost" style="margin-top:10px" onclick="passageView('S${it.sura}')">${ic("quran")} Lire la sourate ${SUR(it.sura).name}</button>` : `<div class="dar ar">${ar}</div>
     ${S.set.phon && !it.q ? `<div class="ph">${duaPh(it.ar)}</div>` : ""}`}
     ${duaFrHTML(it)}
     <div class="dsrc"><span>${ic("text")} ${it.src}</span><span class="dbtns">${it.q?`<button class="btn ghost icon" onclick="duaCheckQ(${k})" aria-label="Réciter au micro">${ic("mic")}</button><button class="btn ghost icon" onclick="playRefs(${JSON.stringify(it.q)})" aria-label="Écouter">${ic("play")}</button>`:duaAudioUrl(it, duaCurCat)?`<button class="btn ghost icon" onclick="duaPlay('${duaAudioUrl(it, duaCurCat)}')" aria-label="Écouter">${ic("play")}</button>`:""}</span></div>
     ${it.ex?`<p class="dex">${it.ex}</p>`:""}
-    ${it.sura?"":`<button class="btn ghost sm dmb" onclick="duaMemo('${key}')">${ic("brain")} ${dmState(key)?.b>=0?"Réviser par cœur":dmState(key)?"Continuer à mémoriser":"Mémoriser"}</button>`}</div>`;
+    ${it.sura?"":`<button class="btn ghost sm dmb" onclick="duaMemo('${key}')">${ic("brain")} ${dmState(key)?.b>=0?"Réviser par cœur":dmState(key)?"Continuer à mémoriser":"Mémoriser"}</button>`}</div></div>`;
 }
 
 /* ---------- Mode guidé : une invocation à la fois, on touche pour compter ---------- */

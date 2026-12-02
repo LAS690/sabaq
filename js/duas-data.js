@@ -55,7 +55,7 @@ const MORNING_EVENING = [
   {id:"salat", t:"Prière sur le Prophète ﷺ", ar:"اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَىٰ نَبِيِّنَا مُحَمَّدٍ", n:10,
    fr:"Ô Allah, prie sur notre Prophète Muḥammad et salue-le.", src:"Muslim 408 (mérite de la prière sur le Prophète)", ex:"« Celui qui prie sur moi une fois, Allah prie sur lui dix fois. » Le nombre de 10 fois matin et soir vient d'un hadith rapporté par aṭ-Ṭabarânî, dont l'authenticité est discutée : la prière sur le Prophète ﷺ reste recommandée à tout moment."},
 ];
-const dme = (when) => MORNING_EVENING.filter(x=>!x.only || x.only===when).map(x=>Object.assign({}, x, {ar: x.ar || (when==="m" ? x.m : x.e) || x.ar}));
+const dme = (when) => MORNING_EVENING.filter(x=>!x.only || x.only===when).map(x=>Object.assign({}, x, {ar: x.ar || (when==="m" ? x.m : x.e) || x.ar, ev: when==="e"}));
 
 const DUA_CATS = [
  {id:"matin", t:"Matin", e:"🌅", sub:"Après l'aube (Fajr) jusqu'au lever du soleil, ou dans la matinée",

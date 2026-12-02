@@ -26,7 +26,7 @@ function dmDraw(){
       <p class="dmlvl">${DMX.mode==="review" ? "Récite de mémoire, puis vérifie" : `Étape ${L+1} / 5 · ${DM_LVL[L]}`}</p>
       <div class="dar ar dmtext">${W.map((w,i)=>dmHidden(i,L) && !DMX.shown.has(i) ? `<span class="dmw" onclick="DMX.shown.add(${i});dmDraw()">${w}</span>` : `<span>${w}</span>`).join(" ")}</div>
       ${L<4 || DMX.shown.size ? "" : ""}
-      <p class="dfr">${L<3 ? it.fr : ""}</p>
+      <p class="dfr">${L<3 ? esc(duaFrText(it).t) : ""}</p>
       <p class="center small mut">Touche un mot caché pour le voir.${it.n>1?` · À dire ${it.n} fois`:""}</p>
       ${it.q?`<div class="row center"><button class="btn ghost sm" onclick="playRefs(${JSON.stringify(it.q)})">${ic("speaker")} Écouter</button></div>`:duaAudioUrl(it, DMX.key.split(".")[0])?`<div class="row center"><button class="btn ghost sm" onclick="duaPlay('${duaAudioUrl(it, DMX.key.split(".")[0])}')">${ic("speaker")} Écouter</button></div>`:""}
     </div>
@@ -60,9 +60,25 @@ function dmDone(h, p){
   $("#app").innerHTML = `<div class="done-screen"><div class="dn-big">🤲</div><h2>${h}</h2><p class="mut">${p}</p>
     <button class="btn wide" onclick="duaList('${key.split(".")[0]}')">Continuer</button></div>`;
 }
-function dmQuit(){ stopAudio(); const key = DMX?.key; DMX = null; document.body.classList.remove("in-session"); key ? duaList(key.split(".")[0]) : go("douas"); }
+function dmQuit(){ stopAudio(); const key = DMX?.key, from = DMX?.mode; DMX = null; document.body.classList.remove("in-session"); from==="review" ? dmList() : key ? duaList(key.split(".")[0]) : go("douas"); }
 function dmReview(){ const k = dmDue()[0]; if(!k) return toast("Aucune invocation à réviser aujourd'hui"); duaMemo(k, "review"); }
 const dmBadge = key => { const st = dmState(key); return !st ? "" : st.lvl>=4 && st.b>=0 ? `<span class="pill ok-p">${ic("check")} Apprise</span>` : `<span class="pill">Étape ${(st.lvl||0)+1}/5</span>`; };
+/* Écran « Par cœur » : les invocations apprises et en cours, avec la prochaine révision */
+function dmList(){
+  setTab("douas");
+  const all = Object.entries(S.duaMem||{}).map(([key,st])=>({key, st, d:duaByKey(key)})).filter(x=>x.d);
+  const learned = all.filter(x=>x.st.b>=0).sort((a,b)=>(a.st.due||"").localeCompare(b.st.due||""));
+  const prog = all.filter(x=>!(x.st.b>=0));
+  const due = dmDue();
+  const row = x => { const lr = x.st.b>=0, isDue = lr && x.st.due<=today();
+    return `<button class="dmrow" onclick="duaMemo('${x.key}','${lr?"review":"learn"}')"><span class="sn dcat">${x.d.c.e}</span><span class="grow"><b>${x.d.it.t}</b><small>${x.d.c.t} · ${lr ? (isDue ? `<b class="warn">à réviser aujourd'hui</b>` : `prochaine révision ${dueLabel(x.st.due)}`) : `étape ${(x.st.lvl||0)+1} / 5`}</small></span>${ic("chev")}</button>`; };
+  $("#app").innerHTML = `${back("go('douas')","Invocations")}${largeTitle("Par cœur", `${learned.length} apprise${learned.length>1?"s":""}${prog.length?` · ${prog.length} en cours`:""}`)}
+  ${due.length ? `<button class="btn wide" onclick="dmReview()">${ic("brain")} Réviser maintenant · ${due.length}</button>` : learned.length ? `<div class="info">${ic("check")} Rien à réviser aujourd'hui. Les révisions reviennent de plus en plus espacées (1, 3, 7, 16, 35 jours…).</div>` : ""}
+  ${learned.length ? `<h3 class="sec">Apprises</h3><div class="card" style="padding:0">${learned.map(row).join("")}</div>` : ""}
+  ${prog.length ? `<h3 class="sec">En cours</h3><div class="card" style="padding:0">${prog.map(row).join("")}</div>` : ""}
+  ${all.length ? "" : `<div class="empty"><p class="mut center">Aucune invocation apprise pour l'instant.<br>Ouvre une invocation puis touche « Mémoriser ».</p><button class="btn wide" onclick="duaList('${duaNow()}')">${ic("play")} Choisir une invocation</button></div>`}`;
+  toTop();
+}
 const dmCount = () => Object.values(S.duaMem||{}).filter(v=>v.b>=0).length;
 
 /* Réciter au micro : Tilawa pour les invocations du Coran, reconnaissance vocale du téléphone pour les autres (approximatif) */

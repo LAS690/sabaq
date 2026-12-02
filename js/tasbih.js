@@ -9,9 +9,18 @@ const TASBIH_PRESETS = {
   coucher: {t:"Avant de dormir", steps:[["سُبْحَانَ اللَّهِ","subḥâna-llâh",33],["الْحَمْدُ لِلَّهِ","al-ḥamdu lillâh",33],["اللَّهُ أَكْبَرُ","allâhu akbar",34]], src:"al-Bukhârî 3113 ; Muslim 2727"},
   subhan:  {t:"Subḥâna-llâhi wa bi-ḥamdih", steps:[["سُبْحَانَ اللَّهِ وَبِحَمْدِهِ","subḥâna-llâhi wa bi-ḥamdih",100]], src:"Muslim 2692"},
   istighfar:{t:"Astaghfirullâh", steps:[["أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ","astaghfiru-llâha wa atûbu ilayh",100]], src:"Muslim 2702"},
-  salat:   {t:"Prière sur le Prophète ﷺ", steps:[["اللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ","allâhumma ṣalli ʿalâ muḥammad",100]], src:"Muslim 408"},
+  salat:   {t:"Prière sur le Prophète ﷺ", steps:[["اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَىٰ نَبِيِّنَا مُحَمَّدٍ","allâhumma ṣalli wa sallim ʿalâ nabiyyinâ muḥammad",100]], src:"Muslim 408 (mérite) ; formule de Ḥiṣn al-Muslim"},
   libre:   {t:"Libre", steps:[["ذِكْرُ اللَّهِ","dhikr libre",0]], src:""},
 };
+/* Audio : enregistrements de Ḥiṣn al-Muslim (même voix que les invocations), un par formule */
+const TB_AUDIO = {priere:[69,69,69,93], coucher:[106,106,106], subhan:[91], istighfar:[96], salat:[98]};
+/* Sens : « La Citadelle du Musulman » (éd. Message des deux Saintes Mosquées) */
+const TB_FR = {"سُبْحَانَ اللَّهِ":"Gloire et Pureté à Allah", "الْحَمْدُ لِلَّهِ":"Louange à Allah", "اللَّهُ أَكْبَرُ":"Allah est le Plus Grand",
+  "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ":"Gloire et Pureté à Allah que je loue", "أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ":"J’implore le pardon d’Allah et je me repens à Lui",
+  "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَىٰ نَبِيِّنَا مُحَمَّدٍ":"Ô Allah ! Prie sur notre Prophète Muhammad et salue-le"};
+const tbFr = ar => TB_FR[ar] || (ar.startsWith("لَا إِلَٰهَ") ? "Il n’y a aucune divinité [digne d’adoration] excepté Allah, Seul, sans associé. La Royauté Lui appartient et la louange Lui revient. Et Il est Omnipotent sur toute chose." : "");
+const tbAudioUrl = () => { const id = TB_AUDIO[TB.p]?.[TB.s]; return id && S.set.duaAudio!==false ? `https://www.hisnmuslim.com/audio/ar/${id}.mp3` : null; };
+function tbListen(){ if(TB.mic){ tbStop(); tbDraw(); } const u = tbAudioUrl(); if(u) duaPlay(u); }
 const TB_SHORT = {priere:"Prière", coucher:"Coucher", subhan:"Subḥân", istighfar:"Istighfâr", salat:"Ṣalât ﷺ", libre:"Libre"};
 let TB = null;
 function tasbih(preset){
@@ -26,7 +35,7 @@ function tbDraw(){
   $("#app").innerHTML = `<div class="session tbs"><div class="stop"><button class="x" onclick="tbQuit()" aria-label="Quitter">${ic("close")}</button><div class="grow"><small>Tasbîḥ · ${P0.t}${P0.steps.length>1?` · ${TB.s+1}/${P0.steps.length}`:""}</small></div><span class="mut small">Total ${TB.total}</span></div>
     <div class="seg tbp">${Object.entries(TASBIH_PRESETS).map(([k,v])=>`<button class="${k===TB.p?"on":""}" onclick="tbStop();tasbih('${k}')">${TB_SHORT[k]}</button>`).join("")}</div>
     <div class="tbmain" onclick="tbTap()">
-      <div class="tbar ar">${st[0]}</div><div class="tbtr">${st[1]}</div>
+      <div class="tbar ar">${st[0]}</div><div class="tbtr">${st[1]}</div>${tbFr(st[0])?`<div class="tbfr">${tbFr(st[0])}</div>`:""}
       <div class="tbring" style="--p:${pct*100}"><span><b id="tbn">${TB.n}</b><small>${goal?`/ ${goal}`:"&nbsp;"}</small></span></div>
       <p class="center small mut">Touche n'importe où pour compter${TB.mic?" · ou parle : le téléphone écoute":""}</p>
     </div>
@@ -34,6 +43,7 @@ function tbDraw(){
       <div class="hand">${["Pouce","Index","Majeur","Annulaire","Auriculaire"].map((f,fi)=>`<div class="fing"><div class="phal">${[2,1,0].map(pi=>`<i class="${fi*3+pi===seg?"on":""}"></i>`).join("")}</div><small>${f}</small></div>`).join("")}</div>
       <p class="small mut">« Comptez sur les phalanges : elles seront interrogées et on les fera parler. » (Abû Dâwûd 1501 ; at-Tirmidhî 3583). Le Prophète ﷺ comptait le tasbîḥ sur sa main droite (Abû Dâwûd 1502). L'app suit une méthode courante : une phalange par formule, du bas vers le haut, en commençant par le pouce (à droite, comme ta main droite vue de face).</p></div>
     <div class="row center">
+      ${tbAudioUrl()?`<button class="btn ghost" onclick="tbListen()">${ic("speaker")} Écouter</button>`:""}
       <button class="btn ${TB.mic?"red-t":"ghost"}" onclick="tbMic()">${ic("mic")} ${TB.mic?"Arrêter l'écoute":"Compter en écoutant"}</button>
       <button class="btn ghost" onclick="tbReset()">${ic("refresh")} Remettre à zéro</button></div>
     ${tbMicUI()}
@@ -52,7 +62,7 @@ function tbTap(){
   const seg = TB.n % 15; $$(".phal i").forEach((x,k)=>{ const fi=Math.floor(k/3), pi=2-(k%3); x.classList.toggle("on", fi*3+pi===seg); });
 }
 function tbReset(){ TB.n = 0; TB.s = 0; tbDraw(); }
-function tbQuit(){ tbStop(); TB = null; document.body.classList.remove("in-session"); go("douas"); }
+function tbQuit(){ tbStop(); stopAudio(); TB = null; document.body.classList.remove("in-session"); go("douas"); }
 
 /* ---- Compter en écoutant ----
    1. « Mots » : la reconnaissance vocale du téléphone écrit ce qu'on dit, et on compte la formule attendue
@@ -69,6 +79,7 @@ function tbMicUI(){
 }
 async function tbMic(){
   if(TB.mic) { tbStop(); return tbDraw(); }
+  stopAudio();
   if(!window.isSecureContext || !navigator.mediaDevices?.getUserMedia)
     return toast("Le micro n'est disponible qu'en connexion sécurisée (https). Ouvre l'app depuis son adresse https pour utiliser l'écoute.");
   if(tbWordMode()){

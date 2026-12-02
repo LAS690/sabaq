@@ -120,6 +120,10 @@ qui apparaît en haut quand on fait défiler, animation d'entrée des écrans, l
   lien vers la mosquée Mawaqit de l'utilisateur
 - [x] v2.2 : en ligne en https sur GitHub Pages (https://las690.github.io/sabaq/) ; vérification de la récitation au micro avec
   Tilawa (tilawa.dev, code MIT, modèle « lite » CC BY 4.0) dans « Réciter de mémoire » et les étapes « sans regarder » de la mémorisation
+- [x] v2.8 : invocations traduites d'après « La Citadelle du Musulman » (traduction officielle de Ḥiṣn al-Muslim publiée
+  par la Présidence des deux Saintes Mosquées), versions du matin et du soir distinctes, source affichée ; invocations
+  repliées (titre + description, on déplie pour l'arabe, la traduction et l'audio ; « tout déplier ») ; écran « Par cœur »
+  avec les invocations apprises, en cours et à réviser ; tasbîḥ : audio humain pour chaque formule et sens en français
 - [x] v2.7 : traduction française des sens du Coran (M. Hamidullah, édition du Complexe du Roi Fahd, via QuranEnc) sous
   les versets, dans le Mushaf plein écran, le verset du jour, les invocations coraniques, les 99 Noms, la recherche, les
   modes mains libres et « Ma voix » (notes consultables, désactivable) ; chaque nouvelle question s'affiche en haut de
@@ -178,6 +182,10 @@ Le https est nécessaire pour le micro (vérification de la récitation, tasbî�
 ## Crédits
 - Traduction française des sens du Coran : Muhammad Hamidullah, édition revue par le Complexe du Roi Fahd, publiée par
   QuranEnc.com (Encyclopédie du noble Coran) ; données dans `data/fr/`, générées par `scripts/build_fr.py`.
+- Traduction française des invocations : « La Citadelle du Musulman, issue des invocations du Coran et de la Tradition
+  Prophétique » (Ḥiṣn al-Muslim, Saʿîd al-Qaḥṭânî), éd. Message des deux Saintes Mosquées (risala.prh.gov.sa), diffusée
+  par IslamHouse ; textes dans `js/duas-fr.js`. Deux invocations absentes du recueil (Laylat al-Qadr, salutation)
+  gardent le sens donné par l'app, signalé comme tel.
 
 - Texte du Coran : Tanzil (texte uthmani). Récitations : EveryAyah.com ; mot à mot et horodatage : Quran.com.
 - Nom des lettres : Wikipédia arabe (GFDL), voir `audio/CREDITS.md`.
