@@ -110,10 +110,10 @@ function setKid(on){ S.set.kid = on; save(); applySettings(); haptic(); toast(on
 const QC_ID = {Abdul_Basit_Mujawwad_128kbps:1, Abdul_Basit_Murattal_192kbps:2, "Abdurrahmaan_As-Sudais_192kbps":3,
   Alafasy_128kbps:7, Minshawy_Mujawwad_192kbps:8, Minshawy_Murattal_128kbps:9, "Saood_ash-Shuraym_128kbps":10, Mohammad_al_Tablaway_128kbps:11, Husary_Muallim_128kbps:12};
 const SEG = {};
-const wbwOK = (rec=S.set.rec) => !!QC_ID[rec];
+const wbwOK = (rec=curRec()) => !isWarsh() && !!QC_ID[rec];
 const segUrl = (id, s) => `https://api.quran.com/api/v4/recitations/${id}/by_chapter/${s}?fields=segments&per_page=300`;
 async function segsFor(s){
-  const id = QC_ID[S.set.rec]; if(!id) return null;
+  const id = !isWarsh() && QC_ID[S.set.rec]; if(!id) return null;
   const k = id+":"+s; if(SEG[k]) return SEG[k];
   try{
     const url = segUrl(id, s); let r = null, c = null;

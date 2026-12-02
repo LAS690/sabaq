@@ -199,4 +199,6 @@ const RECITER_GROUPS = [
     ["Alafasy_128kbps","Mishârî al-ʿAfâsî"],
     ["Ghamadi_40kbps","Saʿd al-Ghâmidî"]]]
 ];
-const RECITERS = RECITER_GROUPS.flatMap(g=>g[1]);
+/* Lecture de Warsh ʿan Nâfiʿ (Maghreb) : récitants complets sur EveryAyah (numérotation des versets alignée sur Ḥafṣ) */
+const WARSH_RECITERS = [["warsh/warsh_ibrahim_aldosary_128kbps","Ibrâhîm ad-Dawsarî · Warsh"],["warsh/warsh_yassin_al_jazaery_64kbps","Yâsîn al-Jazâ'irî · Warsh"]];
+const RECITERS = [...RECITER_GROUPS.flatMap(g=>g[1]), ...WARSH_RECITERS];

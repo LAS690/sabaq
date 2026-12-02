@@ -5,6 +5,10 @@
    ============================================================ */
 const frNorm = s => (s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[ʿʾ'’\-]/g,"").replace(/\s+/g," ");
 let SQ = "";
+/* Mots de la requête : tous doivent se retrouver (« invocation pluie » = pluie) ; les mots outils et les noms de rubrique sont ignorés */
+const STOPW = new Set("le la les l de des du d un une et a au aux en pour quand sur dans ou avec qui que quoi je j me mon ma mes invocation dou doua douaa dua duaa du'a adhkar dhikr sourate surah verset".split(" "));
+const qTerms = q => frNorm(q).split(/[\s,;.!?]+/).map(t=>t.length>3 ? t.replace(/s$/,"") : t).filter(t=>t && !STOPW.has(t));
+const matchAll = (text, terms) => { const t = frNorm(text); return terms.length>0 && terms.every(x=>t.includes(x)); };
 function searchOpen(){
   stopAudio(); document.body.classList.remove("in-session");
   $("#app").innerHTML = `<div class="srchtop"><input id="sq" class="search big" type="search" placeholder="Sourate, invocation, nom d'Allah, lettre, règle…" value="${esc(SQ)}" oninput="SQ=this.value;searchDraw()" autocomplete="off"><button class="btn ghost sm" onclick="go(curTab)">Fermer</button></div>
@@ -14,7 +18,7 @@ function searchOpen(){
 function searchResults(q){
   const R = [], n = frNorm(q.trim()), ar = /[ء-ي]/.test(q), an = ar ? arNorm(q) : "";
   if(!n) return R;
-  const has = (...f) => frNorm(f.join(" ")).includes(n);
+  const terms = qTerms(q), has = (...f) => matchAll(f.join(" "), terms);
   // Référence « sourate:verset » ou page du Mushaf
   let m = n.match(/^(\d{1,3})\s*[:.]\s*(\d{1,3})$/);
   if(m && SUR(+m[1]) && +m[2] <= SUR(+m[1]).v){ const s = +m[1], a = +m[2], key = SURAH_PARTS[s].find(k=>P(k).refs.some(r=>r[1]===a));
@@ -35,7 +39,10 @@ function searchResults(q){
    ["revision repetition espacee","Révisions du jour","S'entraîner","learnTab('train')","refresh"],
    ["alphabet lettres","L'alphabet","Les 28 lettres","learnTab('alpha')","text"],
    ["tracer ecrire dessiner","Tracer les lettres","Écrire avec le doigt","traceLetter(0)","pen"]]
-    .forEach(([k,t,s,fn,icn])=>{ if(n.length>=3 && (frNorm(k+" "+t).includes(n))) R.push(["Raccourcis", t, s, fn, icn]); });
+    .forEach(([k,t,s,fn,icn])=>{ if(n.length>=3 && matchAll(k+" "+t, terms)) R.push(["Raccourcis", t, s, fn, icn]); });
+  if(matchAll("frequent mots vocabulaire 100 cent", terms)) R.push(["Raccourcis", "Les 100 mots les plus fréquents", "Vocabulaire du Coran", "freqView()", "quran"]);
+  FREQ.forEach(x=>{ if(terms.length && matchAll(x.fr, terms) || (ar && arNorm(x.ar)===an)) R.push(["Vocabulaire", `${x.ar} · ${x.fr}`, `${x.n} fois dans le Coran`, `playWord(${x.ref.join(",")})`, "speaker"]); });
+  if(matchAll("erreur micro faute", terms) && errWordCount()) R.push(["Raccourcis", "Mes erreurs au micro", `${errWordCount()} mots à retravailler`, "errReview()", "target"]);
   return R;
 }
 function searchDraw(){
@@ -68,11 +75,15 @@ const MUSHAFS = [
   ["sys", "Police du téléphone", "L'écriture arabe par défaut de l'appareil"],
 ];
 function setMushaf(k){ S.set.mushaf = k; save(); applySettings(); }
-function mushafPick(){
-  setTab("me");
-  const sample = verseText([1,2]) || "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ";
-  $("#app").innerHTML = `${back("go('me')","Moi")}${largeTitle("Mushaf", "Style d'écriture du Coran")}
-  <p class="small mut">Le texte reste celui du Mushaf de Médine (lecture de Ḥafṣ ʿan ʿÂṣim, écriture ʿuthmânî) : seul le style des lettres change. Il s'applique partout dans l'app.</p>
+async function setRiwaya(k){ S.set.riwaya = k; save(); stopAudio(); if(k==="warsh") await ensureSurahs([1]); await mushafPick(); toast(k==="warsh" ? "Lecture de Warsh : texte et récitant de Warsh dans tout le Coran" : "Lecture de Ḥafṣ"); }
+async function mushafPick(){
+  setTab("me"); await ensureSurahs([1]);
+  const sample = verseShow([1,2]) || "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ";
+  $("#app").innerHTML = `${back("go('me')","Moi")}${largeTitle("Mushaf", "Lecture et style d'écriture")}
+  <h3 class="sec">Lecture (riwâya)</h3>
+  <div class="seg">${[["hafs","Ḥafṣ ʿan ʿÂṣim"],["warsh","Warsh ʿan Nâfiʿ"]].map(([k,l])=>`<button class="${(isWarsh()?"warsh":"hafs")===k?"on":""}" onclick="setRiwaya('${k}')">${l}</button>`).join("")}</div>
+  <p class="small mut">${isWarsh() ? "<b>Warsh</b> : la lecture du Maghreb et d'une grande partie de l'Afrique. Texte du Complexe du Roi Fahd, récitants de Warsh. La numérotation des versets suit celle de Ḥafṣ pour garder ta progression ; le tajwîd en couleur, la phonétique, le mot à mot et la vérification au micro restent réservés à Ḥafṣ. Les lettres ف et ق gardent leur forme orientale (la forme maghrébine demande une police que nous n'avons pas encore le droit de distribuer)." : "<b>Ḥafṣ</b> : la lecture la plus répandue dans le monde, celle du Mushaf de Médine. Toutes les fonctions de l'app sont disponibles."}</p>
+  <h3 class="sec">Style d'écriture</h3>
   ${MUSHAFS.map(([k,t,d])=>`<button class="card mshf ${(S.set.mushaf||"amiri")===k?"on":""}" onclick="setMushaf('${k}');mushafPick()" data-m="${k}"><div class="sp"><b>${t}</b>${(S.set.mushaf||"amiri")===k?`<span class="pill ok-p">${ic("check")} Choisi</span>`:""}</div>
     <div class="ar mprev">${sample}</div><small class="mut">${d}</small></button>`).join("")}
   <p class="foot" style="text-align:left">Polices libres (licence SIL OFL) : Amiri Quran (Khaled Hosny), Scheherazade New (SIL), Noto Naskh Arabic (Google). Les Mushaf Warsh (Maghreb) et IndoPak utilisent un autre texte et une autre numérotation des versets : ils demandent un travail à part.</p>`;

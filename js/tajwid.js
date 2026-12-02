@@ -56,12 +56,13 @@ function tajAnalyze(text){
 function tajTokens(text){
   return tajAnalyze(text).map(cl=>cl.map(c=>c.c ? `<span class="tj-${c.c}">${c.b}${c.m}</span>` : c.b+c.m).join(""));
 }
-const tajOn = () => S.set.tajwid !== false;
+const tajOn = () => S.set.tajwid !== false && !isWarsh();      // règles de Ḥafṣ
 const TJ_LEGEND = [["gh","Ghunna","Nasaliser : le son passe par le nez, 2 temps (نّ مّ, ikhfâ', idghâm avec ghunna, iqlâb)."],
   ["md","Madd long","Prolonger la voyelle 4 à 6 temps (signe ٓ au-dessus de la lettre)."],
   ["ql","Qalqala","Petit rebond sur ق ط ب ج د quand elles n'ont pas de voyelle ou à l'arrêt."],
   ["sl","Non prononcé","Lettre écrite mais muette : alif de liaison, lâm solaire, idghâm sans ghunna (ن devant ل ou ر)."]];
 function tajBar(rerender){
+  if(isWarsh()) return `<p class="small mut warshnote">Lecture de Warsh : le tajwîd en couleur, la phonétique, le mot à mot et la vérification au micro suivent les règles de Ḥafṣ, ils sont donc masqués.</p>`;
   return `<div class="tjbar"><label class="tjsw"><span>Tajwîd en couleur</span><input type="checkbox" ${tajOn()?"checked":""} onchange="S.set.tajwid=this.checked;save();${rerender}"></label>
     ${tajOn()?`<div class="tjleg">${TJ_LEGEND.map(([k,l,d])=>`<button class="tjc tj-${k}" onclick="tajInfo('${k}')"><i></i>${l}</button>`).join("")}</div>`:""}</div>`;
 }

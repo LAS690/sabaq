@@ -117,15 +117,15 @@ const GEN = {
     const start = j => { const w=t[j].split(" "); return w.slice(0,5).join(" ")+(w.length>5?" …":""); };
     return {prompt:`<p class="q">Quel verset vient juste après ?</p><div class="verse ar">${t[i]} <span class="vn">﴿${R[i][1]}﴾</span></div>`, play:()=>playRefs([R[i]]), silent:1,
       opts:shuffle([i+1,...o]).map(j=>({h:`<span class="ar">${start(j)}</span>`,ok:j===i+1})), explain:`<div class="verse ar">${t[i+1]} <span class="vn">﴿${R[i+1][1]}﴾</span></div><div class="ph">${versePhon(R[i+1]).join(" ")}</div>`}; },
-  hgap({key,i}){ const R=P(key).refs, txt=verseText(R[i]); const tk=txt.split(" "); const idx=tk.map((x,j)=>j).filter(j=>AR_BASE.test(tk[j]) && stripMarks(tk[j]).length>1);
-    const g = pick(idx.length?idx:[0]); const all = uniq(R.flatMap(r=>verseText(r).split(" ")).filter(x=>AR_BASE.test(x) && stripMarks(x)!==stripMarks(tk[g])));
+  hgap({key,i}){ const R=P(key).refs, txt=verseShow(R[i]); const tk=txt.split(" "); const idx=tk.map((x,j)=>j).filter(j=>AR_BASE.test(tk[j]) && stripMarks(tk[j]).length>1);
+    const g = pick(idx.length?idx:[0]); const all = uniq(R.flatMap(r=>verseShow(r).split(" ")).filter(x=>AR_BASE.test(x) && stripMarks(x)!==stripMarks(tk[g])));
     const extra = all.length>=3 ? [] : shuffle(WORDS.map(w=>w.ar)).slice(0,3);
     const shown = tk.map((x,j)=>j===g?`<span class="gap">＿＿</span>`:x).join(" ");
     return {prompt:`<p class="q">Complète le verset</p><div class="verse ar">${shown} <span class="vn">﴿${R[i][1]}﴾</span></div>`, play:()=>playRefs([R[i]]), silent:1,
       opts:shuffle([tk[g],...shuffle(all.concat(extra)).slice(0,3)]).map(x=>({h:x,ok:x===tk[g],ar:1})), explain:`<div class="verse ar">${txt}</div><div class="ph">${versePhon(R[i]).join(" ")}</div>`}; },
   horder({key,i}){ const R=P(key).refs; const len=Math.min(4,R.length-i); const vs=Array.from({length:len},(_,j)=>i+j);
-    return {kind:"order", prompt:`<p class="q">Remets les versets dans l'ordre</p>`, items:vs.map(j=>({k:j,n:R[j][1],h:verseText(R[j])})), explain:""}; },
-  hself({key,i}){ const R=P(key).refs, txt=verseText(R[i]); const first=txt.split(" ").slice(0,2).join(" ");
+    return {kind:"order", prompt:`<p class="q">Remets les versets dans l'ordre</p>`, items:vs.map(j=>({k:j,n:R[j][1],h:verseShow(R[j])})), explain:""}; },
+  hself({key,i}){ const R=P(key).refs, txt=verseShow(R[i]); const first=txt.split(" ").slice(0,2).join(" ");
     return {kind:"self", refs:[R[i]], prompt:`<p class="q">Récite le verset ${R[i][1]} à voix haute, puis vérifie</p><div class="verse ar">${first} <span class="dim">…</span></div>`,
       reveal:`<div class="verse ar">${txt} <span class="vn">﴿${R[i][1]}﴾</span></div><div class="ph">${versePhon(R[i]).join(" ")}</div>`, play:()=>playRefs([R[i]]), silent:1, explain:""}; }
 };

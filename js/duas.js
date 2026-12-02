@@ -21,7 +21,7 @@ function duaNow(){
 
 /* ---------- Audio (Ḥiṣn al-Muslim, voir duas-audio.js) ---------- */
 function duaAudioUrl(it, cat){
-  if(it.q || it.sura) return null; const id = DUA_AUDIO[it.id]; if(!id) return null;
+  if(it.q || it.sura || S.set.duaAudio===false) return null; const id = DUA_AUDIO[it.id]; if(!id) return null;
   if(DUA_AUDIO_MORNING.has(it.id) && cat==="soir") return null;          // enregistrement du matin seulement
   return `https://www.hisnmuslim.com/audio/ar/${id}.mp3`;
 }
@@ -35,8 +35,9 @@ let duaQuery = "";
 function duaFind(q){
   q = q.trim(); if(q.length < 2) return [];
   const ar = /[\u0621-\u064A]/.test(q), n = ar ? arNorm(q) : frNorm(q);
+  const terms = ar ? [] : qTerms(q);
   return DUA_CATS.flatMap(c=>c.items.map((it,k)=>({c, it, k}))).filter(({c,it})=> ar ? arNorm(it.ar||it.m||"").includes(n)
-    : frNorm([it.t, it.fr, it.ex, it.src, c.t, c.sub].join(" ")).includes(n));
+    : matchAll([it.t, it.fr, it.ex, it.src, c.t, c.sub].join(" "), terms));
 }
 function duaSearchDraw(){
   const r = duaFind(duaQuery), box = $("#dsearch"), cats = $("#dcats"); if(!box) return;

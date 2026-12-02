@@ -31,6 +31,7 @@ function quranView(){
       <p>1. <b>Choisis</b> une sourate dans la liste (ou prends la suggestion).<br>2. <b>Mémorise-la</b> pas à pas : écouter, lire, réciter sans regarder, par petits blocs de versets.<br>3. Une fois apprise, l'app te la fait <b>réciter de mémoire</b> le lendemain, puis à intervalles de plus en plus longs (2 j, 5 j, 12 j…). C'est la méthode des écoles coraniques : le nouveau (<i>sabaq</i>), le récent (<i>sabqi</i>) et l'ancien (<i>manzil</i>).</p></details>
   </div>
   ${readCardHTML()}
+  ${errWordCount() ? `<button class="card errcard" onclick="errReview()"><span class="tileic" style="--t:#ff9500">${ic("target")}</span><span class="grow"><b>Mes erreurs au micro</b><small>${errWordCount()} mot${errWordCount()>1?"s":""} à retravailler dans ${errRefs().length} verset${errRefs().length>1?"s":""}</small></span></button>` : ""}
   ${due.length?`<h3 class="sec">À réciter aujourd'hui</h3><div class="card tasks">${due.map(k=>row(k, "Révision de mémoire", "Réciter", `reciteMode('${k}')`, tile("refresh","#ff9500"))).join("")}</div>`:""}
   <h3 class="sec">En cours</h3>
   <div class="card tasks">${prog.length ? prog.map(k=>row(k, `étape ${planDone(k)+1} sur ${hifzPlan(k).length}`, "Continuer", `memoMode('${k}')`, tile("brain","#af52de"))).join("")
@@ -103,24 +104,26 @@ async function passageView(key, legacyTab, keep){
   $("#app").innerHTML = `${back(`stopAudio();${parentOf(key)}`, key[0]==="R"?"Juz "+p.juz:parts?SUR(+key.slice(1).split(".")[0]).name:"Coran")}
   <div class="shead"><div><h2>${p.title}</h2><small class="mut">${p.sub}${/versets? \d|\d+ versets?/.test(p.sub)?"":` · ${p.refs.length} verset${p.refs.length>1?"s":""}`}</small></div>${key[0]==="S"?`<span class="ar sname">${SUR(p.refs[0][0]).ar.replace("سُورَةُ ","")}</span>`:""}</div>
   <div class="card">${main}</div>
+  ${!isWarsh() && errWordCount(p.refs) ? `<button class="card errcard" onclick="errReview('${key}')"><span class="tileic" style="--t:#ff9500">${ic("target")}</span><span class="grow"><b>${errWordCount(p.refs)} mot${errWordCount(p.refs)>1?"s":""} à retravailler</b><small>Tes erreurs au micro, soulignées en orange dans le texte</small></span></button>` : ""}
   <div class="card player">
     <div class="ctrls">
       ${cb(PLAYING&&NOW?.key===key?"pause":"play",PLAYING&&NOW?.key===key?"Pause":"Écouter",`togglePlay('${key}')`,"main","pbtn")}
-      ${cb("text","Phonétique",`S.set.phon=!S.set.phon;save();passageView('${key}',null,true)`,S.set.phon?"on":"")}
+      ${isWarsh()?"":cb("text","Phonétique",`S.set.phon=!S.set.phon;save();passageView('${key}',null,true)`,S.set.phon?"on":"")}
       ${cb(hideRead?"eyeoff":"eye","Cacher",`hideRead=!hideRead;passageView('${key}',null,true)`,hideRead?"on":"")}
       ${wbwOK()?cb("wbw","Mot à mot",`toggleWbw(this)`,S.set.wbw!==false?"on":""):""}
-      ${cb("mic","Réciter",`passageCheck('${key}')`)}
+      ${isWarsh()?"":cb("mic","Réciter",`passageCheck('${key}')`)}
       ${cb("download","Hors-ligne",`downloadPassage('${key}')`,"","dlb")}
     </div>
     <div class="seg lmode">${[["simple","Écoute"],["talqin","Talqîn"],["rpt","Répétition"]].map(([m,l])=>`<button class="${lmode()===m?"on":""}" data-m="${m}" onclick="setLmode('${m}','${key}')">${l}</button>`).join("")}</div>
-    <p id="talqhint" class="rptopt" ${lmode()==="talqin"?"":"hidden"}><b>Talqîn</b> : le récitant lit un verset, puis se tait le temps que tu le répètes à voix haute. C'est ainsi que le Prophète ﷺ a reçu le Coran de Jibrîl, et qu'on l'enseigne encore aux enfants.</p>
+    <div id="talqhint" class="rptopt" ${lmode()==="talqin"?"":"hidden"}><p><b>Talqîn</b> : le récitant lit un verset, puis se tait le temps que tu le répètes à voix haute. C'est ainsi que le Prophète ﷺ a reçu le Coran de Jibrîl, et qu'on l'enseigne encore aux enfants.</p>
+      ${window.isSecureContext && !isWarsh()?`<label class="tqsw"><span>${ic("mic")} Vérifier ma répétition au micro<small>Tilawa écoute pendant le silence : verset juste, on continue ; sinon le récitant le relit.</small></span><input type="checkbox" ${S.set.talqMic?"checked":""} onchange="S.set.talqMic=this.checked;save();if(!this.checked)tqMicClose();if(PLAYING&&NOW?.key==='${key}'){tqPrepare();playFrom('${key}',NOW.v||0)}"></label>`:""}</div>
     <div id="rptopt" class="rptopt" ${lmode()==="rpt"?"":"hidden"}>Répéter chaque verset <select onchange="S.set.rpt=+this.value;save()">${[2,3,5,7,10].map(x=>`<option ${x===S.set.rpt?"selected":""}>${x}</option>`).join("")}</select> fois, puis le tout <select onchange="S.set.loops=+this.value;save()">${[1,2,3,5,10].map(x=>`<option ${x===S.set.loops?"selected":""}>${x}</option>`).join("")}</select> fois</div>
     <div class="group inset">
       <label class="set"><span>Récitant</span><select onchange="changeReciter(this.value,'${key}')">${reciterOptions()}</select></label>
       <button class="set link" onclick="readMode(pageOf(P('${key}').refs[0]))"><span>${ic("expand")} Lire en plein écran (Mushaf)</span></button>
-      <button class="set link" onclick="mushafPick()"><span>${ic("text")} Style d'écriture : ${MUSHAFS.find(m=>m[0]===(S.set.mushaf||"amiri"))[1]}</span></button>
+      <button class="set link" onclick="mushafPick()"><span>${ic("text")} Mushaf : ${isWarsh()?"Warsh":"Ḥafṣ"} · ${MUSHAFS.find(m=>m[0]===(S.set.mushaf||"amiri"))[1]}</span></button>
     </div>
-    <p class="small mut">Touche un <b>mot</b> pour l'entendre seul, un <b>verset</b> pour l'écouter${hideRead?" et le dévoiler":""}. <b>Réciter</b> : lis à voix haute${hideRead?" (ou récite de mémoire)":""}, Tilawa suit chaque mot et signale les erreurs.</p>
+    <p class="small mut">${isWarsh()?`Touche un <b>verset</b> pour l'écouter${hideRead?" et le dévoiler":""}.</p><p hidden>`:""}Touche un <b>mot</b> pour l'entendre seul, un <b>verset</b> pour l'écouter${hideRead?" et le dévoiler":""}. <b>Réciter</b> : lis à voix haute${hideRead?" (ou récite de mémoire)":""}, Tilawa suit chaque mot et signale les erreurs.</p>
   </div>
   ${tajBar(`passageView('${key}',null,true)`)}
   <div class="verses">${versesHTML(key,{hide:hideRead, click:i=>`playFrom('${key}',${i},true)`})}</div>
@@ -133,7 +136,8 @@ async function passageView(key, legacyTab, keep){
    Le mode « Répéter » (répétition de chaque verset + boucles) sert à mémoriser. */
 let RESUME = {key:null, v:0};
 function togglePlay(key){
-  if(PLAYING && NOW?.key===key){ stopAudio(); return; }
+  if(!(PLAYING && NOW?.key===key)) tqPrepare();
+  if(PLAYING && NOW?.key===key){ stopAudio(); tqMicClose(); return; }
   const n = P(key).refs.length;
   playFrom(key, RESUME.key===key && RESUME.v < n ? RESUME.v : 0);
 }
@@ -141,8 +145,9 @@ function playFrom(key, start, single){
   const refs = P(key).refs, m = lmode(), on = m==="rpt";
   const list = single ? [refs[start]] : refs.slice(start);
   const here = () => CURPAGE===key;                       // on ne surligne que si la page affichée est celle qui joue
-  playRefs(list, {rep: on ? S.set.rpt : 1, loops: on && !single ? S.set.loops : 1, talqin: m==="talqin", onGap:(v,g)=>talqinGap(here() ? $("#v"+(start+v)) : null, g), onVerse: v=>{
-    if(v<0){ if(here()) hlVerse(-1); if(m==="talqin" && !single) stat("talqin"); RESUME = {key, v: single ? start+1 : 0}; nowVerse(RESUME.v>=refs.length?0:RESUME.v); return; }
+  playRefs(list, {rep: on ? S.set.rpt : 1, loops: on && !single ? S.set.loops : 1, talqin: m==="talqin", onGap:(v,g)=>talqinGap(here() ? $("#v"+(start+v)) : null, g),
+    listen: tqOn() ? (v, ref, d, alive) => tqListen(ref, d, here() ? $("#v"+(start+v)) : null, alive) : null, onVerse: v=>{
+    if(v<0){ if(here()) hlVerse(-1); if(m==="talqin" && !single) stat("talqin"); tqMicClose(); RESUME = {key, v: single ? start+1 : 0}; nowVerse(RESUME.v>=refs.length?0:RESUME.v); return; }
     RESUME = {key, v:start+v}; nowVerse(start+v); if(here()){ hlVerse(start+v); wordFollow(refs[start+v], $("#v"+(start+v))); }
   }});
   nowSet({kind:"passage", key, v:start});
@@ -157,7 +162,7 @@ function setLmode(m, key){
 }
 function toggleWbw(b){ S.set.wbw = S.set.wbw===false; save(); haptic(); b.classList.toggle("on", S.set.wbw); if(S.set.wbw===false) wordFollow(null); toast(S.set.wbw ? "Mot à mot : chaque mot s'allume pendant la récitation" : "Mot à mot désactivé"); }
 function changeReciter(v, key){
-  const was = PLAYING; S.set.rec = v; save(); stopAudio();
+  const was = PLAYING; setRec(v); stopAudio();
   passageView(key, null, true);                                  // réaffiche le lecteur (bouton mot à mot selon le récitant)
   toast(recName(v).split(" · ")[0] + (wbwOK(v) ? " · mot à mot disponible" : ""));
   if(was) togglePlay(key);
@@ -171,11 +176,11 @@ async function loadPassage(key){
 function versesHTML(key, o={}){
   const p = P(key);
   return p.refs.map((r,i)=>{
-    const head = r[1]===1 ? `<div class="surhead"><b>${SUR(r[0]).name}</b><span class="ar">${SUR(r[0]).ar}</span></div>${r[0]!==1&&r[0]!==9?`<div class="basmala ar">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>`:""}` : "";
-    const txt = verseText(r);
+    const head = r[1]===1 ? `<div class="surhead"><b>${SUR(r[0]).name}</b><span class="ar">${SUR(r[0]).ar}</span></div>${r[0]!==1&&r[0]!==9?`<div class="basmala ar">${basmalaShow()}</div>`:""}` : "";
+    const txt = verseShow(r), W = isWarsh(), er = !W && o.mask==null ? errOf(r) : null;
     const shown = o.mask==null && tajOn() ? tajTokens(txt) : null;
-    const body = o.mask!=null ? maskVerse(txt, o.mask) : tokens(txt).map((w,j)=>`<span class="tw" onclick="event.stopPropagation();playWord(${r[0]},${r[1]},${j+1},'${w}')">${shown?shown[j]:w}</span>`).join(" ");
-    const ph = (o.phon ?? S.set.phon) ? `<div class="ph">${versePhon(r).join(" ")}</div>` : "";
+    const body = o.mask!=null ? maskVerse(txt, o.mask) : tokens(txt).map((w,j)=>`<span class="tw${er?.[j+1]?" errw":""}" ${W?"":`onclick="event.stopPropagation();playWord(${r[0]},${r[1]},${j+1},'${w}')"`}>${shown?shown[j]:w}</span>`).join(" ");
+    const ph = (o.phon ?? S.set.phon) && !W ? `<div class="ph">${versePhon(r).join(" ")}</div>` : "";
     return `${head}<div id="v${i}" class="verse-w ${o.hide?"masked":""}" ${o.click?`onclick="this.classList.remove('masked');${o.click(i)}"`:""}><div class="verse ar">${body} <span class="vn">﴿${r[1]}﴾</span></div>${ph}</div>`;
   }).join("");
 }

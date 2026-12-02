@@ -5,7 +5,7 @@
 const TABS = [["today","today","Aujourd'hui"],["learn","learn","Apprendre"],["quran","quran","Coran"],["douas","dua","Douas"],["me","me","Moi"]];
 let curTab = "today", learnSub = "path";
 function go(t, sub){
-  if(!NOW) stopAudio(); CURPAGE = null; if(SES){ endSessionUI(); SES=null; }
+  if(!NOW) stopAudio(); if(typeof tqMicClose==="function") tqMicClose(); CURPAGE = null; if(SES){ endSessionUI(); SES=null; }
   document.body.classList.remove("in-session");
   if(t==="home") t = "today";                       // compatibilité
   curTab = t; if(sub) learnSub = sub; renderNav();
@@ -76,6 +76,7 @@ function todayView(){
   { const h = new Date().getHours(), d = h<12 ? "matin" : h>=15 ? "soir" : null;      // adhkâr du matin / du soir
     if(d){ const c = duaCat(d); tasks += task("🤲", `Adhkâr du ${c.t.toLowerCase()}`, duaDone(d) ? "Faits aujourd'hui" : `${c.items.length} invocations · quelques minutes`, duaDone(d)?"Relire":"Commencer", `duaSession('${d}')`, duaDone(d)); } }
   { const dd = dmDue().length; if(dd) tasks += task("🤲", "Invocations par cœur", `${dd} à réciter de mémoire`, "Réciter", "dmReview()", false); }
+  { const ew = errWordCount(); if(ew) tasks += task("🎯", "Mes erreurs au micro", `${ew} mot${ew>1?"s":""} à retravailler`, "Revoir", "errReview()", false); }
   if(S.read.goal){ const n = readToday(); tasks += task("📖", "Lecture du Coran", n>=S.read.goal ? `${n} page${n>1?"s":""} lue${n>1?"s":""} aujourd'hui · objectif atteint` : `${n}/${S.read.goal} page${S.read.goal>1?"s":""} aujourd'hui${S.readPage?` · reprendre p. ${S.readPage}`:""}`, n>=S.read.goal?"Continuer":"Lire", "readMode()", n>=S.read.goal); }
   if(dueQ.length) tasks += task("📖", "Réciter de mémoire", `${dueQ.length} passage${dueQ.length>1?"s":""} : ${dueQ.slice(0,3).map(k=>P(k).title).join(", ")}${dueQ.length>3?"…":""}`, "Réciter", `reciteMode('${dueQ[0]}')`, false);
   else if(memCount()) tasks += task("📖", "Réciter de mémoire", "Aucune récitation prévue aujourd'hui", "", "", true);
@@ -172,6 +173,7 @@ function trainHTML(){
   return `<div class="card center"><div class="bignum">${due.length}</div><p class="mut">élément${due.length>1?"s":""} à revoir aujourd'hui (répétition espacée)</p>
     <button class="btn wide" ${due.length?"":"disabled"} onclick="startReview()">${due.length?"Lancer la révision":"Tout est à jour ✔"}</button></div>
   ${weak.length?`<div class="card"><h3>Tes points faibles</h3><div class="weak">${weak.map(id=>{const x=itemInfo(id);return `<span><b class="ar">${x.ar}</b><small>${x.fr}</small></span>`}).join("")}</div><button class="btn ghost sm" onclick="startSession({title:'Points faibles',queue:buildReviewQueue(weakItems(12).filter(id=>S.srs[id].b<3)),after:here()})">${ic("target")} Travailler mes points faibles</button></div>`:""}
+  <button class="card fqcard" onclick="freqView()"><span class="tileic" style="--t:#0a9f72">${ic("quran")}</span><span class="grow"><b>Les 100 mots les plus fréquents</b><small>${Math.round(FREQ_COVER*100)} % du texte du Coran · ${freqKnown()} mots maîtrisés</small></span></button>
   <div class="card"><h3>Mes confusions</h3><p class="small mut">Les lettres que tu mélanges le plus. Touche une paire pour t'entraîner à les distinguer.</p>${confHTML()}</div>
   <h3 class="sec">Choisir ce que je travaille</h3>
   ${sec("L","🔤 Des lettres précises","Reconnaître, écouter, formes", `
@@ -239,10 +241,11 @@ function meView(){
 
   <h3 class="sec">Récitation</h3>
   <div class="group">
-    ${set("Récitant", `<select onchange="S.set.rec=this.value;save()">${recOpts}</select>`)}
+    ${set("Récitant", `<select onchange="setRec(this.value)">${recOpts}</select>`)}
     <button class="set link" onclick="mushafPick()"><span>Mushaf (style d'écriture)</span><span class="mut">${MUSHAFS.find(m=>m[0]===(S.set.mushaf||"amiri"))[1]}</span></button>
     ${set("Vitesse", `<select onchange="S.set.sp=+this.value;save()">${opt([[.75,"0,75×"],[.9,"0,9×"],[1,"1×"],[1.15,"1,15×"]],S.set.sp)}</select>`)}
     ${set("Pause entre versets", `<select onchange="S.set.gap=+this.value;save()">${opt([[0,"Aucune"],[700,"0,7 s"],[1500,"1,5 s"],[3000,"3 s"]],S.set.gap)}</select>`)}
+    ${set("Audio des invocations (Ḥiṣn al-Muslim)", `<input type="checkbox" ${S.set.duaAudio!==false?"checked":""} onchange="S.set.duaAudio=this.checked;save()">`)}
     ${set("Phonétique sous les versets", `<input type="checkbox" ${S.set.phon?"checked":""} onchange="S.set.phon=this.checked;save()">`)}
   </div>
   <p class="foot" style="text-align:left">En tête de liste : les maîtres du tajwîd (al-Ḥuṣarî, al-Minshâwî, ʿAbd al-Bâsiṭ…), références de la récitation Ḥafṣ ʿan ʿÂṣim. La version « Muʿallim » est la plus lente, faite pour apprendre.</p>

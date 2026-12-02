@@ -74,8 +74,8 @@ addEventListener("DOMContentLoaded", ()=>{
 });
 
 /* Liste des récitants (groupés) pour un <select> */
-const reciterOptions = (val=S.set.rec) => RECITER_GROUPS.map(([g,list])=>`<optgroup label="${g}">${list.map(([v,l])=>`<option value="${v}" ${v===val?"selected":""}>${l}${typeof wbwOK==="function" && wbwOK(v)?" · mot à mot":""}</option>`).join("")}</optgroup>`).join("");
-const recName = (v=S.set.rec) => (RECITERS.find(r=>r[0]===v)||[,v])[1];
+const reciterOptions = (val=curRec()) => (isWarsh() ? [["Lecture de Warsh", WARSH_RECITERS]] : RECITER_GROUPS).map(([g,list])=>`<optgroup label="${g}">${list.map(([v,l])=>`<option value="${v}" ${v===val?"selected":""}>${l}${typeof wbwOK==="function" && wbwOK(v)?" · mot à mot":""}</option>`).join("")}</optgroup>`).join("");
+const recName = (v=curRec()) => (RECITERS.find(r=>r[0]===v)||[,v])[1];
 
 /* Écart en bas de l'écran (iOS, app installée) : on le mesure et on le compense */
 function fixGap(){

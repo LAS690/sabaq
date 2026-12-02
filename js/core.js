@@ -139,13 +139,18 @@ async function cachedCount(urls){
 /* Nom de la lettre, prononcé par un locuteur arabophone (Lingua Libre, voir audio/CREDITS.md) */
 const letterUrl = i => `audio/letters/${i+1}.wav`;   // une seule voix pour les 28 lettres (voir audio/CREDITS.md)
 function playLetter(i){ stopAudio(); return playUrl(letterUrl(i)); }
-const verseUrl = (s,a) => `https://everyayah.com/data/${S.set.rec}/${pad3(s)}${pad3(a)}.mp3`;
+/* Riwâya : Ḥafṣ (par défaut) ou Warsh. En Warsh : texte, récitant et affichage changent ; le micro, le tajwîd en couleur,
+   la phonétique et le mot à mot restent propres à Ḥafṣ et sont masqués. */
+const isWarsh = () => S.set.riwaya === "warsh";
+const curRec = () => isWarsh() ? (S.set.recW || WARSH_RECITERS[0][0]) : S.set.rec;
+function setRec(v){ if(isWarsh()) S.set.recW = v; else S.set.rec = v; save(); }
+const verseUrl = (s,a) => `https://everyayah.com/data/${curRec()}/${pad3(s)}${pad3(a)}.mp3`;
 const wordUrl  = (s,a,w) => `https://audio.qurancdn.com/wbw/${pad3(s)}_${pad3(a)}_${pad3(w)}.mp3`;
 function playWord(s,a,w,text){ stopAudio(); return playUrl(wordUrl(s,a,w), text); }
 /* Joue une liste de versets [[sourate, verset], …] ; onVerse reçoit l'index dans la liste */
 async function playRefs(refs, o={}){
   stopAudio(); const tk = audioToken; setPlaying(true);
-  const loops = o.loops||1, rep = o.rep||1;
+  const loops = o.loops||1, rep = o.rep||1; let tries = 0;
   for(let l=0;l<loops;l++){
     for(let v=0; v<refs.length; v++){
       for(let r=0;r<rep;r++){
@@ -155,8 +160,12 @@ async function playRefs(refs, o={}){
         if(tk!==audioToken) return false;
         if(o.talqin){            // talqîn : un silence aussi long que le verset (+10 %) pour le répéter
           const d = Math.max(1500, (AU.duration||2)*1000/(S.set.sp||1));
-          o.onGap && o.onGap(v, true); await sleep(d*1.1 + 400);
+          o.onGap && o.onGap(v, true);
+          const res = o.listen ? await o.listen(v, refs[v], d, () => tk===audioToken) : null;     // talqîn + vérification au micro
+          if(!res) await sleep(o.listen ? 0 : d*1.1 + 400);
           if(tk!==audioToken) return false; o.onGap && o.onGap(v, false);
+          if(res?.again && (tries = (tries||0) + 1) <= 2){ r--; continue; }    // le récitant relit le verset (2 fois au plus)
+          tries = 0;
         }
         await sleep(S.set.gap);
       }

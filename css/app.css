@@ -660,3 +660,20 @@ body.playing #mini .mi-ic{animation:breathe 2.4s ease-in-out infinite}
 .tjpw:hover{background:var(--c2)}.tjpw.good{background:var(--ac-t)}.tjpw.bad{background:rgba(255,59,48,.14)}
 .opt small{font-weight:400}
 .tlbox:has(.tlw.show) .tl-legend i:not(.ko){background:var(--ac)}
+
+/* ================= v2.4 ================= */
+.errw{text-decoration:underline wavy var(--am);text-decoration-thickness:1.5px;text-underline-offset:10px}
+.eqv{font-size:calc(30px * var(--arz));line-height:2.3;text-align:center}
+.errcard,.fqcard{display:flex;align-items:center;gap:13px;width:100%;border:0;color:var(--tx);font:inherit;text-align:left;cursor:pointer}
+.errcard b,.fqcard b{display:block;font-weight:600}.errcard small,.fqcard small{color:var(--mut);font-size:13px}
+.tq-ok{color:var(--ac)!important}.tq-ko{color:var(--ko)!important;background:rgba(255,59,48,.12);border-radius:6px}
+.tqsw{display:flex;align-items:center;gap:12px;margin-top:8px;padding:10px 12px;background:var(--c1);border-radius:12px;cursor:pointer}
+.tqsw span{flex:1;font-weight:600;display:flex;flex-direction:column;gap:2px}.tqsw span .ic{width:16px;height:16px;vertical-align:-2px;color:var(--ac)}
+.tqsw small{font-weight:400;color:var(--mut);font-size:12.5px}
+#talqhint p{margin:0}
+.fqlist{display:flex;flex-direction:column;gap:8px}
+.fq{display:flex;align-items:center;gap:14px;width:100%;border:0;margin:0;text-align:left;color:var(--tx);font:inherit;cursor:pointer;padding:10px 14px}
+.fqa{font-size:calc(30px * var(--arz));line-height:1.8;min-width:84px;text-align:center}
+.fq b{display:block;font-weight:600}.fq small{color:var(--mut);font-size:12.5px}.fqi{color:var(--ac)}
+.say.big{width:72px;height:72px;margin:10px auto}.say.big .ic{width:32px;height:32px}
+.warshnote{background:var(--c2);border-radius:12px;padding:10px 12px}

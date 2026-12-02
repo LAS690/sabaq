@@ -120,6 +120,10 @@ qui apparaît en haut quand on fait défiler, animation d'entrée des écrans, l
   lien vers la mosquée Mawaqit de l'utilisateur
 - [x] v2.2 : en ligne en https sur GitHub Pages (https://las690.github.io/sabaq/) ; vérification de la récitation au micro avec
   Tilawa (tilawa.dev, code MIT, modèle « lite » CC BY 4.0) dans « Réciter de mémoire » et les étapes « sans regarder » de la mémorisation
+- [x] v2.4 : Mushaf Warsh (texte du Complexe du Roi Fahd, 2 récitants, numérotation alignée sur Ḥafṣ) ; historique des
+  erreurs au micro (mots soulignés, révision dédiée) ; talqîn + Tilawa (le récitant relit le verset tant qu'il n'est pas juste) ;
+  les 100 mots les plus fréquents du Coran (44 % du texte, fiches + quiz) ; recherche à plusieurs mots ; audio des invocations
+  désactivable, enregistrements avec fond sonore retirés
 - [x] v2.3 : Tilawa partout où l'on récite du Coran (page d'une sourate, Mushaf plein écran, tests de mémorisation,
   invocations coraniques) ; tasbîḥ à la voix qui reconnaît la formule (reconnaissance vocale du téléphone) ou suit le rythme
   sans pause marquée ; vérification approximative des invocations par cœur ; audio de 52 invocations (Ḥiṣn al-Muslim) ;
@@ -142,11 +146,12 @@ qui apparaît en haut quand on fait défiler, animation d'entrée des écrans, l
 - [ ] Mode **écoute mains libres** (trajets) : verset × N, pause pour répéter
 - [x] Texte **colorisé tajwîd**
 - [x] Mode « mushaf » par pages de Médine
-- [ ] Mushaf Warsh et IndoPak (autre texte, autre numérotation des versets)
+- [x] Mushaf Warsh (lettres ف / ق orientales : police maghrébine à obtenir)
+- [ ] Mushaf IndoPak
 
 ### v3 — comprendre et partager
 - [ ] Sens mot à mot et traduction française
-- [ ] Les 100 mots les plus fréquents du Coran (≈ 50 % du texte)
+- [x] Les 100 mots les plus fréquents du Coran (44 % du texte)
 - [x] Reconnaissance vocale de la récitation (Tilawa)
 - [ ] Comptes + synchronisation, suivi par un enseignant
 
@@ -163,3 +168,4 @@ Le https est nécessaire pour le micro (vérification de la récitation, tasbî�
 - Vérification de la récitation : Tilawa (tilawa.dev), code MIT, modèles CC BY 4.0 (entraînés notamment sur tarteel-ai/tlog, Tarteel, CC BY 4.0).
 - Audio des invocations : Ḥiṣn al-Muslim (hisnmuslim.com), associées automatiquement par `scripts/match_hisn.py`.
 - Polices : Amiri Quran (Khaled Hosny), Scheherazade New (SIL), Noto Naskh Arabic (Google), licence SIL OFL, dans `fonts/`.
+- Texte de Warsh : Complexe du Roi Fahd, via fawazahmed0/quran-api (numérotation alignée sur Ḥafṣ). Récitations Warsh : EveryAyah.com.

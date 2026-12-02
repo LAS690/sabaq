@@ -137,7 +137,7 @@ async function readMode(p){
   p = Math.max(1, Math.min(604, p || S.readPage || 1)); RD.p = p; S.readPage = p; save();
   if(!document.querySelector(".fs.reader")){
     setTab("quran");
-    fullScreen(`<div class="fs reader ${RD.ui?"ui":""}"><div class="fsbar rtop"><button class="x" onclick="fsClose(()=>go('quran'))" aria-label="Fermer">${ic("close")}</button><span id="rdh" class="small"></span><span id="rdgoal" class="pill"></span><button class="x" id="rdmark" onclick="toggleMark()" aria-label="Signet">${ic("bookmark")}</button><button class="x" onclick="readCheck()" aria-label="Lire à voix haute (vérification au micro)">${ic("mic")}</button><button class="x" id="rdplay" onclick="readPlay()" aria-label="Écouter la page">${ic("play")}</button></div>
+    fullScreen(`<div class="fs reader ${RD.ui?"ui":""}"><div class="fsbar rtop"><button class="x" onclick="fsClose(()=>go('quran'))" aria-label="Fermer">${ic("close")}</button><span id="rdh" class="small"></span><span id="rdgoal" class="pill"></span><button class="x" id="rdmark" onclick="toggleMark()" aria-label="Signet">${ic("bookmark")}</button>${isWarsh()?"":`<button class="x" onclick="readCheck()" aria-label="Lire à voix haute (vérification au micro)">${ic("mic")}</button>`}<button class="x" id="rdplay" onclick="readPlay()" aria-label="Écouter la page">${ic("play")}</button></div>
       <div id="rdpage" class="rpage" onclick="readTap(event)"></div>
       <div class="fsbar rbot"><button class="btn ghost icon" onclick="readMode(RD.p+1)" aria-label="Page suivante">${ic("back")}</button><input type="range" id="rdr" min="1" max="604" dir="rtl" value="${p}" oninput="$('#rdh').textContent='Page '+this.value" onchange="readMode(+this.value)"><button class="btn ghost icon" onclick="readMode(RD.p-1)" aria-label="Page précédente">${ic("chev")}</button></div></div>`, true);
     onSwipe($(".reader"), ()=>readMode(RD.p-1), ()=>readMode(RD.p+1));     // Mushaf : la page suivante est à gauche → on glisse vers la droite
@@ -150,7 +150,7 @@ async function readMode(p){
   if(RD.p !== p) return;
   const s0 = SUR(refs[0][0]), juz = juzOf ? juzOf(refs[0]) : "";
   $("#rdh").innerHTML = `${s0.name} · Juz ${juz} · page ${p}`; $("#rdr").value = p;
-  el.innerHTML = `<div class="rtext ar">${refs.map(([s,a],k)=>`${a===1?`<div class="surhead"><b>${SUR(s).name}</b><span class="ar">${SUR(s).ar}</span></div>${s!==1&&s!==9?`<div class="basmala ar">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>`:""}`:""}<span class="rv" id="rv${k}" onclick="event.stopPropagation();readPlay(${k})">${(tajOn()?tajTokens(verseText([s,a])):tokens(verseText([s,a]))).map(w=>`<span class="tw">${w}</span>`).join(" ")} <span class="vn">﴿${a}﴾</span></span> `).join("")}</div><div class="rpn">${p}</div>`;
+  el.innerHTML = `<div class="rtext ar">${refs.map(([s,a],k)=>`${a===1?`<div class="surhead"><b>${SUR(s).name}</b><span class="ar">${SUR(s).ar}</span></div>${s!==1&&s!==9?`<div class="basmala ar">${basmalaShow()}</div>`:""}`:""}<span class="rv" id="rv${k}" onclick="event.stopPropagation();readPlay(${k})">${(tajOn()?tajTokens(verseText([s,a])):tokens(verseShow([s,a]))).map(w=>`<span class="tw">${w}</span>`).join(" ")} <span class="vn">﴿${a}﴾</span></span> `).join("")}</div><div class="rpn">${p}</div>`;
   el.classList.remove("turn"); void el.offsetWidth; el.classList.add("turn");
   if(playingHere){ const e = $("#rv"+(NOW.v||0)); if(e) e.classList.add("hl"); }
   toTop();
