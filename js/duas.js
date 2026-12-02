@@ -58,6 +58,7 @@ function duasView(){
     <button class="card dtile" onclick="tasbih()"><span class="tileic" style="--t:#30b0c7">${ic("spark")}</span><b>Tasbîḥ</b><small>Compter sur les doigts, en touchant ou en parlant</small></button>
     <button class="card dtile" onclick="dmList()"><span class="tileic" style="--t:#af52de">${ic("brain")}</span><b>Par cœur</b><small>${dmCount()} apprise${dmCount()>1?"s":""}${dmDue().length?` · <b class="warn">${dmDue().length} à réviser</b>`:""}</small></button>
   </div>
+  <div class="dtools"><button class="lnk" onclick="remindView('douas')">${ic("calendar")} Rappels</button><button class="lnk" onclick="dcarView()">${ic("car")} Écouter mes douas apprises</button></div>
   <input class="search" type="search" placeholder="Rechercher : pluie, voyage, colère, sommeil…" value="${esc(duaQuery)}" oninput="duaQuery=this.value;duaSearchDraw()">
   <div id="dsearch"></div>
   <div id="dcats"><h3 class="sec">Par moment</h3>

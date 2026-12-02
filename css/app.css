@@ -759,3 +759,30 @@ body.playing #mini .mi-ic{animation:breathe 2.4s ease-in-out infinite}
 .dmrow .grow{min-width:0}.dmrow b{display:block;font-size:15px}.dmrow small{color:var(--mut);font-size:12.5px}
 .tbplay{display:inline-flex;align-items:center;gap:6px}
 .tbfr{color:var(--mut);font-size:13.5px;line-height:1.45;margin:-10px auto 14px;max-width:32em;padding:0 8px}
+
+/* v2.9 — tafsîr, manzil, rappels, douas en écoute, régularité */
+.tfs{margin:6px 0 4px;font-size:14px;line-height:1.55;direction:ltr;text-align:left}
+.tfs summary{display:inline-flex;align-items:center;gap:4px;color:var(--ac);font-weight:600;font-size:13px;cursor:pointer;list-style:none;padding:4px 0}
+.tfs summary::-webkit-details-marker{display:none}
+.tfs summary::after{content:"›";transition:transform .2s;display:inline-block}.tfs[open] summary::after{transform:rotate(90deg)}
+.tfs p{margin:4px 0 6px;color:var(--tx)}
+.lnkrow{width:100%;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.lnkrow .mut{display:inline-flex;align-items:center;gap:4px}.lnkrow .ic{width:15px;height:15px}
+.remrow{gap:10px}.remrow .grow{min-width:0}.remrow b{display:block;font-size:15.5px;font-weight:600}.remrow small{display:block;color:var(--mut);font-size:12.5px;line-height:1.3}
+.remrow input[type=time]{flex-shrink:0;width:auto}
+.dtools .lnk{display:inline-flex;align-items:center;gap:5px}.dtools .lnk .ic{width:16px;height:16px}
+.hfverse.dcar{font-size:calc(24px * var(--arz));line-height:2}
+.kpis.k3{grid-template-columns:repeat(3,1fr)}
+.hmonths,.hgrid{display:grid;grid-template-columns:repeat(26,1fr);gap:2px}
+.hmonths{height:16px;font-size:10.5px;color:var(--mut);margin-bottom:2px}.hmonths span{white-space:nowrap}
+.hgrid{grid-auto-rows:auto}
+.hgrid i{display:block;aspect-ratio:1;border-radius:2.5px;background:var(--c3)}
+.hleg i{display:block;width:10px;height:10px;border-radius:2.5px;background:var(--c3)}
+.hgrid i.l1,.hleg i.l1{background:color-mix(in srgb,var(--ac) 35%,var(--c3))}
+.hgrid i.l2,.hleg i.l2{background:color-mix(in srgb,var(--ac) 65%,var(--c3))}
+.hgrid i.l3,.hleg i.l3{background:var(--ac)}
+.hgrid i.frz,.hleg i.frz{background:rgba(0,122,255,.45)}
+.hgrid i.now{outline:1.5px solid var(--tx);outline-offset:1px}
+.hleg{display:flex;align-items:center;gap:4px;margin-top:10px;flex-wrap:wrap}.hleg small{font-size:11px;margin:0 3px}
+.stl .sp{margin-top:10px;font-size:15px}.stl .bar{margin-top:6px}
+.chart.wk{height:90px}

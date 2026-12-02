@@ -31,6 +31,7 @@ function quranView(){
       <p>1. <b>Choisis</b> une sourate dans la liste (ou prends la suggestion).<br>2. <b>Mémorise-la</b> pas à pas : écouter, lire, réciter sans regarder, par petits blocs de versets.<br>3. Une fois apprise, l'app te la fait <b>réciter de mémoire</b> le lendemain, puis à intervalles de plus en plus longs (2 j, 5 j, 12 j…). C'est la méthode des écoles coraniques : le nouveau (<i>sabaq</i>), le récent (<i>sabqi</i>) et l'ancien (<i>manzil</i>).</p></details>
   </div>
   ${planCardHTML()}
+  ${mzCardHTML()}
   ${readCardHTML()}
   ${errWordCount() ? `<button class="card errcard" onclick="errReview()"><span class="tileic" style="--t:#ff9500">${ic("target")}</span><span class="grow"><b>Mes erreurs au micro</b><small>${errWordCount()} mot${errWordCount()>1?"s":""} à retravailler dans ${errRefs().length} verset${errRefs().length>1?"s":""}</small></span></button>` : ""}
   ${due.length?`<h3 class="sec">À réciter aujourd'hui</h3><div class="card tasks">${due.map(k=>row(k, "Révision de mémoire", "Réciter", `reciteMode('${k}')`, tile("refresh","#ff9500"))).join("")}</div>`:""}
@@ -111,6 +112,7 @@ async function passageView(key, legacyTab, keep){
       ${cb(PLAYING&&NOW?.key===key?"pause":"play",PLAYING&&NOW?.key===key?"Pause":"Écouter",`togglePlay('${key}')`,"main","pbtn")}
       ${isWarsh()?"":cb("text","Phonétique",`S.set.phon=!S.set.phon;save();passageView('${key}',null,true)`,S.set.phon?"on":"")}
       ${cb("globe","Traduction",`frToggle(()=>passageView('${key}',null,true))`,frOn()?"on":"")}
+      ${cb("bulb","Tafsîr",`tfsToggle(()=>passageView('${key}',null,true))`,tfsOn()?"on":"")}
       ${cb(hideRead?"eyeoff":"eye","Cacher",`hideRead=!hideRead;passageView('${key}',null,true)`,hideRead?"on":"")}
       ${wbwOK()?cb("wbw","Mot à mot",`toggleWbw(this)`,S.set.wbw!==false?"on":""):""}
       ${isWarsh()?"":cb("mic","Réciter",`passageCheck('${key}')`)}
@@ -185,7 +187,7 @@ function versesHTML(key, o={}){
     const shown = o.mask==null && tajOn() ? tajTokens(txt) : null;
     const body = o.mask!=null ? maskVerse(txt, o.mask) : tokens(txt).map((w,j)=>`<span class="tw${er?.[j+1]?" errw":""}" ${W?"":`onclick="event.stopPropagation();playWord(${r[0]},${r[1]},${j+1},'${w}')"`}>${shown?shown[j]:w}</span>`).join(" ");
     const ph = (o.phon ?? S.set.phon) && !W ? `<div class="ph">${versePhon(r).join(" ")}</div>` : "";
-    const fr = o.mask==null && frOn() ? frHTML(r) : "";
+    const fr = (o.mask==null && frOn() ? frHTML(r) : "") + (o.mask==null && tfsOn() ? tfsHTML(r) : "");
     return `${head}<div id="v${i}" class="verse-w ${o.hide?"masked":""}" ${o.click?`onclick="this.classList.remove('masked');${o.click(i)}"`:""}><div class="verse ar">${body} <span class="vn">﴿${r[1]}﴾</span></div>${ph}${fr}</div>`;
   }).join("");
 }

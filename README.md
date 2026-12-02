@@ -120,6 +120,10 @@ qui apparaît en haut quand on fait défiler, animation d'entrée des écrans, l
   lien vers la mosquée Mawaqit de l'utilisateur
 - [x] v2.2 : en ligne en https sur GitHub Pages (https://las690.github.io/sabaq/) ; vérification de la récitation au micro avec
   Tilawa (tilawa.dev, code MIT, modèle « lite » CC BY 4.0) dans « Réciter de mémoire » et les étapes « sans regarder » de la mémorisation
+- [x] v2.9 : rappels discrets (adhkâr du matin 8 h, du soir 21 h, coucher, séance, manzil : heures au choix, ajoutés à
+  l'agenda du téléphone, le rappel ouvre la bonne séance) ; révision « manzil » (tout l'acquis relu par roulement en
+  3 à 30 jours) ; tafsîr court repliable sous les versets (Résumé de l'Exégèse, al-Mukhtaṣar, via QuranEnc) ; douas apprises
+  en écoute mains libres (voiture) ; écran « Régularité » (calendrier de 6 mois, séries, adhkâr et manzil sur 30 jours)
 - [x] v2.8 : invocations traduites d'après « La Citadelle du Musulman » (traduction officielle de Ḥiṣn al-Muslim publiée
   par la Présidence des deux Saintes Mosquées), versions du matin et du soir distinctes, source affichée ; invocations
   repliées (titre + description, on déplie pour l'arabe, la traduction et l'audio ; « tout déplier ») ; écran « Par cœur »
@@ -182,6 +186,8 @@ Le https est nécessaire pour le micro (vérification de la récitation, tasbî�
 ## Crédits
 - Traduction française des sens du Coran : Muhammad Hamidullah, édition revue par le Complexe du Roi Fahd, publiée par
   QuranEnc.com (Encyclopédie du noble Coran) ; données dans `data/fr/`, générées par `scripts/build_fr.py`.
+- Tafsîr court : traduction française du « Résumé de l'Exégèse du noble Coran » (al-Mukhtaṣar fî at-Tafsîr, Centre de
+  Tafsîr pour les études coraniques), publiée par QuranEnc.com ; données dans `data/tafsir/`, `scripts/build_tafsir.py`.
 - Traduction française des invocations : « La Citadelle du Musulman, issue des invocations du Coran et de la Tradition
   Prophétique » (Ḥiṣn al-Muslim, Saʿîd al-Qaḥṭânî), éd. Message des deux Saintes Mosquées (risala.prh.gov.sa), diffusée
   par IslamHouse ; textes dans `js/duas-fr.js`. Deux invocations absentes du recueil (Laylat al-Qadr, salutation)

@@ -65,13 +65,14 @@ function todayView(){
   const order = passageOrder(), prog = order.filter(k=>pasStatus(k)==="prog"), dueQ = pasDue();
   const g = Math.min(1, xpToday()/S.goal), st = streak();
   const lessonToday = Object.values(S.done).some(d=>d.d===today() && !d.placed);
-  const TI = {"🤲":["dua","#ff9500"],"📘":["learn","#007aff"],"🏁":["trophy","#34c759"],"🔁":["refresh","#ff9500"],"🧠":["brain","#af52de"],"📖":["quran","#0a9f72"]};
+  const TI = {"🤲":["dua","#ff9500"],"📘":["learn","#007aff"],"🏁":["trophy","#34c759"],"🔁":["refresh","#ff9500"],"🧠":["brain","#af52de"],"📖":["quran","#0a9f72"],"🔄":["refresh","#5856d6"],"🎯":["target","#ff9500"]};
   const task = (icon, title, sub, btn, fn, done) => `<div class="task ${done?"done":""}">${tile(done?"check":TI[icon][0], TI[icon][1])}<span class="grow"><b>${title}</b><small>${sub}</small></span>${btn?`<button class="btn ${done?"ghost ":""}sm" onclick="${fn}">${btn}</button>`:""}</div>`;
   let tasks = "";
   tasks += nx ? task("📘", lessonToday ? "Leçon suivante" : "Ta leçon du jour", `${nx.unit.title} · ${nx.title}`, lessonToday?"Encore une":"Commencer", `startLesson('${nx.id}')`, false)
               : task("🏁", "Parcours de lecture terminé", "Tu peux rejouer les leçons dans Apprendre", "", "", true);
   tasks += seen ? task("🔁", "Révision des lettres et des mots", due ? `${due} élément${due>1?"s":""} à revoir aujourd'hui` : "Tout est à jour", due?"Réviser":"", "startReview()", !due) : "";
   tasks += planTask(task);
+  tasks += mzTask(task);
   if(prog.length) tasks += prog.slice(0,2).map(k=>task("🧠", "Mémoriser : "+P(k).title, `étape ${planDone(k)+1} sur ${hifzPlan(k).length}`, "Continuer", `memoMode('${k}')`, false)).join("");
   else if(!S.plan && (memCount() || !nx || LESSONS.filter(l=>isDone(l.id)).length>=20)){ const k = order.find(k=>!pasStatus(k)||pasStatus(k)==="part"); if(k) tasks += task("🧠", "Mémoriser une sourate", "Suggestion : "+P(k).title, "Voir", `passageView('${k}')`, false); }
   { const h = new Date().getHours(), d = h<12 ? "matin" : h>=15 ? "soir" : null;      // adhkâr du matin / du soir
@@ -101,7 +102,7 @@ async function verseOfDay(){
   try{ await ensureSurahs([ref[0]]); }catch(e){ el.remove(); return; }
   if(!document.body.contains(el)) return;
   const sur = SURAHS[ref[0]-1];
-  el.innerHTML = `<div class="verse ar">${verseText(ref)}</div>${S.set.phon?`<div class="ph">${versePhon(ref).join(" ")}</div>`:""}${frOn()?frHTML(ref):""}
+  el.innerHTML = `<div class="verse ar">${verseText(ref)}</div>${S.set.phon?`<div class="ph">${versePhon(ref).join(" ")}</div>`:""}${frOn()?frHTML(ref):""}${tfsOn()?tfsHTML(ref):""}
     <div class="sp"><small class="mut">${sur.name} · ${sur.fr} · verset ${ref[1]}</small>
     <span class="row" style="margin:0;flex-wrap:nowrap"><button class="btn ghost icon" onclick="playRefs([[${ref}]])" aria-label="Écouter">${ic("play")}</button><button class="btn ghost icon" onclick="passageView('S${ref[0]}')" aria-label="Ouvrir la sourate" title="Ouvrir la sourate">${ic("chev")}</button></span></div>`;
 }
@@ -226,7 +227,7 @@ function meView(){
   <div class="card"><div class="sp"><b>Niveau ${lv.lv}</b><span class="mut small">${lv.cur} / ${lv.need} XP</span></div><div class="bar"><i style="width:${lv.cur/lv.need*100}%"></i></div>
   <div class="kpis"><div><b>${st}</b><small>jours d'affilée</small></div><div><b>${nL}/28</b><small>lettres solides</small></div><div><b>${nW}</b><small>mots solides</small></div><div><b>${memCount()}</b><small>versets appris</small></div></div>
   ${days.some(d=>S.days[d])?"":`<p class="small mut center" style="margin:14px 0 -6px">Ton activité des 14 derniers jours apparaîtra ici.</p>`}
-  <div class="chart">${days.map(d=>`<div title="${d} : ${S.days[d]||0} XP"><i style="height:${(S.days[d]||0)/mx*100}%" class="${(S.days[d]||0)>=S.goal?"full":S.frozen[d]?"frz":""}"></i><small>${"DLMMJVS"[new Date(d+"T12:00").getDay()]}</small></div>`).join("")}</div></div>
+  <div class="chart">${days.map(d=>`<div title="${d} : ${S.days[d]||0} XP"><i style="height:${(S.days[d]||0)/mx*100}%" class="${(S.days[d]||0)>=S.goal?"full":S.frozen[d]?"frz":""}"></i><small>${"DLMMJVS"[new Date(d+"T12:00").getDay()]}</small></div>`).join("")}</div><button class="btn ghost wide" style="margin-top:10px" onclick="statsView()">${ic("calendar")} Ma régularité</button></div>
 
   <h3 class="sec">Mes badges</h3>
   ${badgesHTML()}
@@ -234,7 +235,7 @@ function meView(){
   <h3 class="sec">Mon rythme</h3>
   <div class="group">
     ${set("Objectif quotidien", `<select onchange="S.goal=+this.value;save()">${opt([[20,"~5 min"],[30,"~10 min"],[50,"~15 min"],[80,"~25 min"]],S.goal)}</select>`)}
-    ${set("Rappel quotidien", `<span class="row" style="margin:0;flex-wrap:nowrap"><input type="time" value="${S.remind}" onchange="S.remind=this.value;save()"><button class="btn ghost icon" onclick="event.preventDefault();downloadReminder(S.remind)" aria-label="Ajouter à mon agenda" title="Ajouter à mon agenda">${ic("calendar")}</button></span>`)}
+    <button class="set lnkrow" onclick="remindView()"><span>Rappels (adhkâr, séance, manzil)</span><span class="mut small">${remList().filter(r=>r.on).length} actif${remList().filter(r=>r.on).length>1?"s":""} ${ic("chev")}</span></button>
     ${set("Lecture du Coran", `<select onchange="S.read.goal=+this.value;save()">${opt(READ_GOALS,S.read.goal)}</select>`)}
     ${set("Programme", `<select onchange="const [m,o]=this.value.split('|');S.hifzMode=m;S.hifzOrder=o;save()">${opt([["surah|amma","Juz ʿAmma d'abord"],["surah|mushaf","Ordre du Mushaf"],["rub|amma","Quarts de hizb · 30 → 1"],["rub|mushaf","Quarts de hizb · 1 → 30"]],prog)}</select>`)}
   </div>
@@ -249,6 +250,7 @@ function meView(){
     ${set("Audio des invocations (Ḥiṣn al-Muslim)", `<input type="checkbox" ${S.set.duaAudio!==false?"checked":""} onchange="S.set.duaAudio=this.checked;save()">`)}
     ${set("Phonétique sous les versets", `<input type="checkbox" ${S.set.phon?"checked":""} onchange="S.set.phon=this.checked;save()">`)}
     ${set("Traduction française du Coran", `<input type="checkbox" ${frOn()?"checked":""} onchange="frToggle()">`)}
+    ${set("Tafsîr court sous les versets", `<input type="checkbox" ${tfsOn()?"checked":""} onchange="tfsToggle()">`)}
   </div>
   <p class="foot" style="text-align:left">En tête de liste : les maîtres du tajwîd (al-Ḥuṣarî, al-Minshâwî, ʿAbd al-Bâsiṭ…), références de la récitation Ḥafṣ ʿan ʿÂṣim. La version « Muʿallim » est la plus lente, faite pour apprendre.</p>
 
