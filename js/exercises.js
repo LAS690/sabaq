@@ -1,0 +1,284 @@
+/* ============================================================
+   Sabaq — générateurs d'exercices + moteur de session
+   ============================================================ */
+const nameOf = i => { const n=LETTERS[i].n; if(HEAVY.includes(i)) return n+" (lourd)"; if(PAIRS_LH.some(p=>p[0]===i)) return n+" (léger)"; return n; };
+function nearLetters(i){
+  const c = LETTERS[i].c, a = [];
+  SIMILAR.filter(g=>g.includes(c)).forEach(g=>[...g].forEach(x=>a.push(L(x))));
+  PAIRS_LH.forEach(p=>{ if(p.includes(i)) a.push(p[0]===i?p[1]:p[0]); });
+  return uniq(a).filter(k=>k!==i);
+}
+function letterChoices(i, n=4, pool=ALL_L){
+  const near = shuffle(nearLetters(i)).slice(0,2);
+  const rest = shuffle(pool.filter(k=>k!==i && !near.includes(k)));
+  const extra = shuffle(ALL_L.filter(k=>k!==i && !near.includes(k) && !rest.includes(k)));
+  return shuffle([i,...near,...rest,...extra].slice(0,n));
+}
+const big = (ar,cls="") => `<div class="glyph ar ${cls}">${ar}</div>`;
+const sayBtn = js => `<button class="say" onclick="${js}" aria-label="Écouter">${ic("speaker")}</button>`;
+/* Libellé du son sans ambiguïté : « S » seul se confondait avec « s » */
+const SOUND_HINT = {"â":"â (a long)","ʿ":"ʿ (ʿayn, gorge serrée)","ḥ":"ḥ (h soufflé)","h":"h (h léger)","S":"S (s lourd)","D":"D (d lourd)","T":"T (t lourd)","DH":"DH (dh lourd)","th":"th (comme think)","dh":"dh (comme this)","q":"q (k du fond)","k":"k (k léger)","kh":"kh (jota espagnole)","gh":"gh (r grasseyé)","s":"s (s léger)","d":"d (d léger)","t":"t (t léger)","z":"z","sh":"sh (ch)","j":"j (dj)","r":"r (roulé)"};
+const soundLabel = i => "« " + (SOUND_HINT[LETTERS[i].t] || LETTERS[i].t) + " »";
+const letterExplain = i => { const l=LETTERS[i]; return `<span class="ar inl">${l.c}</span> = <b>${nameOf(i)}</b> · son ${soundLabel(i)}. ${l.h}`; };
+const canHear = () => true;   // les 28 lettres ont un enregistrement humain
+
+/* Quels types s'appliquent à quel préfixe d'élément */
+const APPLIES = {
+  L:["name","letter","sound","listen","similar"], F:["form","formpick"],
+  S:["sread","svowel","long"], X:["xname","xrole"], Z:["sun"],
+  W:["wread","whear","wbuild","wmean"], T:["tj"]
+};
+const NEEDS_TTS = [];
+
+const GEN = {
+  /* ---- Lettres ---- */
+  name(id){ const i=+id.slice(1);
+    return {prompt:`<p class="q">Comment s'appelle cette lettre ?</p>${big(LETTERS[i].c)}`,
+      opts:letterChoices(i).map(k=>({h:nameOf(k),ok:k===i,l:k})), explain:letterExplain(i)}; },
+  letter(id){ const i=+id.slice(1);
+    return {prompt:`<p class="q">Trouve la lettre</p><div class="ask">${nameOf(i)}</div>`,
+      opts:letterChoices(i).map(k=>({h:LETTERS[k].c,ok:k===i,l:k,ar:1})), explain:letterExplain(i)}; },
+  sound(id){ const i=+id.slice(1); const ch=letterChoices(i);
+    return {prompt:`<p class="q">Quel son fait cette lettre ?</p>${big(LETTERS[i].c)}`,
+      opts:uniq(ch).map(k=>({h:soundLabel(k),ok:k===i,l:k})), explain:letterExplain(i)+" "+LETTERS[i].a}; },
+  listen(id){ const i=+id.slice(1); const play=()=>playLetter(i);
+    return {prompt:`<p class="q">Quelle lettre entends-tu ? <small class="mut">(son nom)</small></p>${sayBtn("CUR.play()")}`, play,
+      opts:letterChoices(i).map(k=>({h:LETTERS[k].c,ok:k===i,l:k,ar:1})), explain:letterExplain(i)}; },
+  similar(id){ const i=+id.slice(1), c=LETTERS[i].c; const g=SIMILAR.find(x=>x.includes(c));
+    let ks = g ? lettersOf(g) : [i]; if(ks.length<3) ks = uniq([...ks, ...letterChoices(i,4)]).slice(0,4);
+    return {prompt:`<p class="q">Attention aux points ! Trouve</p><div class="ask">${nameOf(i)} <small>${soundLabel(i)}</small></div>`,
+      opts:shuffle(ks.slice(0,5)).map(k=>({h:LETTERS[k].c,ok:k===i,l:k,ar:1})), explain:letterExplain(i)}; },
+  /* ---- Formes ---- */
+  form(id){ const i=+id.slice(1), c=LETTERS[i].c; const pos = NOCONN.includes(c) ? "f" : pick(["i","m","f"]);
+    return {prompt:`<p class="q">Quelle lettre se cache ici ? <span class="pill">${POS[pos]} de mot</span></p>${big(formOf(c,pos),"form")}`,
+      opts:letterChoices(i).map(k=>({h:LETTERS[k].c,ok:k===i,l:k,ar:1})), explain:`${letterExplain(i)}<div class="forms ar mini">${["i","m","f","s"].map(p=>`<span>${formOf(c,p)}<small>${POS[p]}</small></span>`).join("")}</div>`}; },
+  formpick(id){ const i=+id.slice(1), c=LETTERS[i].c; const pos = NOCONN.includes(c) ? "f" : pick(["i","m"]);
+    const ch = letterChoices(i).filter(k=> pos==="f" || !NOCONN.includes(LETTERS[k].c) || k===i);
+    return {prompt:`<p class="q">Comment s'écrit <b>${nameOf(i)}</b> en <b>${POS[pos]}</b> de mot ?</p>${big(c,"sm")}`,
+      opts:ch.map(k=>({h:formOf(LETTERS[k].c,pos),ok:k===i,l:k,ar:1})), explain:`<div class="forms ar mini">${["i","m","f","s"].map(p=>`<span>${formOf(c,p)}<small>${POS[p]}</small></span>`).join("")}</div>`}; },
+  /* ---- Syllabes ---- */
+  sread(id){ const [i,v]=id.slice(1).split("_"); const s=syl(+i,v);
+    const others = shuffle(["fa","ki","da","su","sh","an","in","un","ma","mi","mu"].filter(x=>x!==v)).slice(0,1).map(x=>syl(+i,x).tr);
+    const near = letterChoices(+i,4).filter(k=>k!==+i && k>0).slice(0,2).map(k=>syl(k,v).tr);
+    return {prompt:`<p class="q">Comment se lit cette syllabe ?</p>${big(s.ar)}`,
+      opts:shuffle(uniq([s.tr,...others,...near])).slice(0,4).map(t=>({h:t,ok:t===s.tr})), explain:`<span class="ar inl">${s.ar}</span> se lit « <b>${s.tr}</b> ». ${VOW[v].d}`}; },
+  svowel(id){ const [i,v]=id.slice(1).split("_"); const s=syl(+i,v);
+    const set = ["fa","ki","da"].includes(v) ? ["fa","ki","da"] : uniq([v,...shuffle(["fa","ki","da","su","sh","an","in","un","ma","mi","mu"].filter(x=>x!==v)).slice(0,3)]);
+    return {prompt:`<p class="q">Quel signe vois-tu sur la lettre ?</p>${big(s.ar)}`,
+      opts:shuffle(set).map(x=>({h:VOW[x].n+(VOW[x].t?` <small>(${VOW[x].t})</small>`:""),ok:x===v})), explain:`${VOW[v].n} : ${VOW[v].d}`}; },
+  long(id){ const [i,v]=id.slice(1).split("_"); const lg=["ma","mi","mu"].includes(v); const s=syl(+i,v);
+    return {prompt:`<p class="q">Court ou long ?</p>${big(s.ar)}`,
+      opts:[{h:"Court · 1 temps",ok:!lg},{h:"Long · 2 temps",ok:lg}], explain:lg?`La voyelle est suivie d'une lettre de prolongation (ا و ي) : on tient 2 temps.`:`Une seule voyelle, rien après : 1 temps.`}; },
+  /* ---- Signes spéciaux ---- */
+  xname(id){ const k=+id.slice(1), x=SPECIALS[k];
+    return {prompt:`<p class="q">Comment s'appelle ce signe ?</p>${big(x.g)}<p class="ex ar">${x.ex}</p>`,
+      opts:shuffle([k,...shuffle(SPECIALS.map((_,j)=>j).filter(j=>j!==k)).slice(0,3)]).map(j=>({h:SPECIALS[j].n,ok:j===k})), explain:`<b>${x.n}</b> : ${x.r}`}; },
+  xrole(id){ const k=+id.slice(1), x=SPECIALS[k];
+    return {prompt:`<p class="q">Quel signe correspond ?</p><div class="ask sm">${x.r}</div>`,
+      opts:shuffle([k,...shuffle(SPECIALS.map((_,j)=>j).filter(j=>j!==k)).slice(0,3)]).map(j=>({h:SPECIALS[j].g,ok:j===k,ar:1})), explain:`<b>${x.n}</b> <span class="ar inl">${x.g}</span> — exemple : <span class="ar inl">${x.ex}</span>`}; },
+  /* ---- Al- solaire / lunaire ---- */
+  sun(id){ const i=+id.slice(1), l=LETTERS[i];
+    return {prompt:`<p class="q">Devant cette lettre, prononce-t-on le L de « al » ?</p>${big("ٱلْ + "+l.c)}`,
+      opts:[{h:"Oui · lunaire 🌙 (al-…)",ok:!l.sun},{h:"Non · solaire ☀️ (lettre doublée)",ok:l.sun}],
+      explain:l.sun?`<span class="ar inl">${l.c}</span> est <b>solaire</b> : le L est muet et ${l.n} est doublé (ex. a${l.t}-${l.t}…).`:`<span class="ar inl">${l.c}</span> est <b>lunaire</b> : on dit « al-${l.t}… ».`}; },
+  /* ---- Mots ---- */
+  wread(id){ const k=+id.slice(1), w=WORDS[k]; const o=shuffle(WORDS.filter(x=>x.k!==k)).slice(0,3);
+    return {prompt:`<p class="q">Comment se lit ce mot ?</p>${big(w.ar,"word")}`, play:()=>playWord(w.s,w.a,w.w,w.ar), silent:1,
+      opts:shuffle([w,...o]).map(x=>({h:x.tr,ok:x.k===k})), explain:`<span class="ar inl">${w.ar}</span> = « <b>${w.tr}</b> » · ${w.fr} <small>(${SUR(w.s)?.name||"sourate "+w.s} ${w.s}:${w.a})</small>`}; },
+  whear(id){ const k=+id.slice(1), w=WORDS[k]; const o=shuffle(WORDS.filter(x=>x.k!==k && stripMarks(x.ar)!==stripMarks(w.ar))).slice(0,3);
+    return {prompt:`<p class="q">Quel mot entends-tu ?</p>${sayBtn("CUR.play()")}`, play:()=>playWord(w.s,w.a,w.w,w.ar),
+      opts:shuffle([w,...o]).map(x=>({h:x.ar,ok:x.k===k,ar:1})), explain:`C'était <span class="ar inl">${w.ar}</span> « ${w.tr} » · ${w.fr}`}; },
+  wmean(id){ const k=+id.slice(1), w=WORDS[k]; const o=shuffle(WORDS.filter(x=>x.k!==k && x.fr!==w.fr)).slice(0,3);
+    return {prompt:`<p class="q">Que veut dire ce mot ?</p>${big(w.ar,"word")}<p class="tr">${w.tr}</p>`, play:()=>playWord(w.s,w.a,w.w,w.ar), silent:1,
+      opts:shuffle([w,...o]).map(x=>({h:x.fr,ok:x.k===k})), explain:`<span class="ar inl">${w.ar}</span> = ${w.fr}`}; },
+  wbuild(id){ const k=+id.slice(1), w=WORDS[k]; const ans=clusters(w.ar);
+    if(ans.length>7) return GEN.wread(id);
+    const bases = new Set(ans.map(c=>c[0]));
+    const pool = uniq(shuffle(WORDS.filter(x=>x.k!==k).flatMap(x=>clusters(x.ar))).filter(c=>!bases.has(c[0]))).slice(0,ans.length>5?2:3);
+    return {kind:"build", prompt:`<p class="q">Écris le mot que tu entends</p><div class="ask">${w.tr} ${sayBtn("CUR.play()")}</div>`, play:()=>playWord(w.s,w.a,w.w,w.ar),
+      answer:ans, tiles:shuffle([...ans,...pool]), explain:`<span class="ar inl">${w.ar}</span> « ${w.tr} » · ${w.fr}`}; },
+  /* ---- Tajwîd ---- */
+  tj(id){ const r=TJ(id.slice(1)); const e=pick(r.ex);
+    // on écarte les règles qui s'appliquent aussi à cet exemple (sinon deux bonnes réponses)
+    const overlap = t => t.ex.some(x=>{ const a=stripMarks(x[0]), b=stripMarks(e[0]); return a.includes(b)||b.includes(a); });
+    const o=shuffle(TAJWID.filter(t=>t.id!==r.id && !overlap(t))).slice(0,3);
+    return {prompt:`<p class="q">Quelle règle s'applique ici ? <small class="mut">(regarde : ${e[1]})</small></p>${big(e[0],"word")}<div class="center">${sayBtn(`playRefs([[${e[2]},${e[3]}]])`)}</div>`,
+      opts:shuffle([r,...o]).map(t=>({h:t.t,ok:t.id===r.id})), explain:`<b>${r.t}</b> — ${r.d}`}; },
+  /* ---- Associer des paires ---- */
+  pairs(ids){
+    const side = id => { const p=id[0]; if(p==="L") return [LETTERS[+id.slice(1)].c, nameOf(+id.slice(1))];
+      if(p==="S"){ const [i,v]=id.slice(1).split("_"); const s=syl(+i,v); return [s.ar,s.tr]; }
+      if(p==="W"){ const w=WORDS[+id.slice(1)]; return [w.ar,w.tr]; } return ["?","?"]; };
+    const it = ids.map(id=>({id, a:side(id)[0], b:side(id)[1]}));
+    return {kind:"pairs", prompt:`<p class="q">Associe les paires</p>`, items:it, explain:""};
+  },
+  /* ---- Hifz (h = {key, i} : passage et index du verset) ---- */
+  hnext({key,i}){ const R=P(key).refs, t=R.map(verseText); const o=shuffle(t.map((_,j)=>j).filter(j=>j!==i+1 && j!==i)).slice(0,2);
+    const start = j => { const w=t[j].split(" "); return w.slice(0,5).join(" ")+(w.length>5?" …":""); };
+    return {prompt:`<p class="q">Quel verset vient juste après ?</p><div class="verse ar">${t[i]} <span class="vn">﴿${R[i][1]}﴾</span></div>`, play:()=>playRefs([R[i]]), silent:1,
+      opts:shuffle([i+1,...o]).map(j=>({h:`<span class="ar">${start(j)}</span>`,ok:j===i+1})), explain:`<div class="verse ar">${t[i+1]} <span class="vn">﴿${R[i+1][1]}﴾</span></div><div class="ph">${versePhon(R[i+1]).join(" ")}</div>`}; },
+  hgap({key,i}){ const R=P(key).refs, txt=verseText(R[i]); const tk=txt.split(" "); const idx=tk.map((x,j)=>j).filter(j=>AR_BASE.test(tk[j]) && stripMarks(tk[j]).length>1);
+    const g = pick(idx.length?idx:[0]); const all = uniq(R.flatMap(r=>verseText(r).split(" ")).filter(x=>AR_BASE.test(x) && stripMarks(x)!==stripMarks(tk[g])));
+    const extra = all.length>=3 ? [] : shuffle(WORDS.map(w=>w.ar)).slice(0,3);
+    const shown = tk.map((x,j)=>j===g?`<span class="gap">＿＿</span>`:x).join(" ");
+    return {prompt:`<p class="q">Complète le verset</p><div class="verse ar">${shown} <span class="vn">﴿${R[i][1]}﴾</span></div>`, play:()=>playRefs([R[i]]), silent:1,
+      opts:shuffle([tk[g],...shuffle(all.concat(extra)).slice(0,3)]).map(x=>({h:x,ok:x===tk[g],ar:1})), explain:`<div class="verse ar">${txt}</div><div class="ph">${versePhon(R[i]).join(" ")}</div>`}; },
+  horder({key,i}){ const R=P(key).refs; const len=Math.min(4,R.length-i); const vs=Array.from({length:len},(_,j)=>i+j);
+    return {kind:"order", prompt:`<p class="q">Remets les versets dans l'ordre</p>`, items:vs.map(j=>({k:j,n:R[j][1],h:verseText(R[j])})), explain:""}; },
+  hself({key,i}){ const R=P(key).refs, txt=verseText(R[i]); const first=txt.split(" ").slice(0,2).join(" ");
+    return {kind:"self", prompt:`<p class="q">Récite le verset ${R[i][1]} à voix haute, puis vérifie</p><div class="verse ar">${first} <span class="dim">…</span></div>`,
+      reveal:`<div class="verse ar">${txt} <span class="vn">﴿${R[i][1]}﴾</span></div><div class="ph">${versePhon(R[i]).join(" ")}</div>`, play:()=>playRefs([R[i]]), silent:1, explain:""}; }
+};
+
+/* Construit la file de questions d'une leçon */
+function buildLessonQueue(les){
+  const Q = [], taught = [];
+  // 1) Présentation, avec une vérification après chaque carte (récupération immédiate)
+  les.teach.forEach(card=>{
+    Q.push({teach:card});
+    if(card.k==="letter"){ taught.push(card.i); if(taught.length>=2) Q.push({id:"L"+card.i, type:"letter", pool:taught.slice()}); }
+    if(card.k==="word" && canHear()) Q.push({id:"W"+card.w, type:"wread"});
+  });
+  // 2) Pratique : chaque élément au moins une fois si possible, types variés
+  const types = t => les.types.filter(x=>APPLIES[t[0]]?.includes(x) && (!NEEDS_TTS.includes(x)||canHear()));
+  let items = shuffle(les.items);
+  while(items.length < les.n) items = items.concat(shuffle(les.items));
+  items.slice(0,les.n).forEach(id=>{ const ts=types(id); if(ts.length) Q.push({id, type:pick(ts)}); });
+  // 3) Paires (ludique) + entrelacement avec 2 éléments déjà vus ailleurs
+  if(les.pairs && les.items.length>=4) Q.splice(Math.min(Q.length, les.teach.length*2+3), 0, {type:"pairs", ids:shuffle(les.items).slice(0,4)});
+  const old = shuffle(Object.keys(S.srs).filter(id=>!les.items.includes(id) && APPLIES[id[0]])).slice(0, les.check?0:2);
+  old.forEach(id=>{ const ts=APPLIES[id[0]].filter(x=>!NEEDS_TTS.includes(x)||canHear()).filter(x=>x!=="long"||/_(ma|mi|mu|fa|ki|da)$/.test(id)); Q.push({id, type:pick(ts)}); });
+  return Q;
+}
+function buildReviewQueue(ids){
+  return shuffle(ids).map(id=>{ const ts=APPLIES[id[0]].filter(x=>!NEEDS_TTS.includes(x)||canHear()).filter(x=>x!=="long"||/_(ma|mi|mu|fa|ki|da)$/.test(id)); return {id, type:pick(ts)}; });
+}
+
+/* ================= Moteur de session ================= */
+let SES = null, CUR = null;
+function startSession(cfg){
+  if(NOW) miniClose(); stopAudio();
+  SES = Object.assign({k:0, ok:0, ko:0, combo:0, best:0, first:new Set(), t0:Date.now()}, cfg);
+  document.body.classList.add("in-session");
+  renderStep();
+}
+function quitSession(){
+  if(SES && SES.k>0 && !confirm("Quitter la session ? Ta progression dans cette session sera perdue.")) return;
+  const after = SES?.log ? null : SES?.after; endSessionUI(); SES=null; if(after) eval(after); else go(curTab);
+}
+function endSessionUI(){ stopAudio(); document.body.classList.remove("in-session"); }
+function sessionTop(){
+  const p = SES.k / SES.queue.length * 100;
+  return `<div class="stop"><button class="x" onclick="quitSession()" aria-label="Quitter">${ic("close")}</button><div class="bar grow"><i style="width:${p}%"></i></div>${SES.combo>=3?`<span class="combo">${ic("flame")} ${SES.combo}</span>`:""}</div>`;
+}
+function renderStep(){
+  if(SES.k >= SES.queue.length) return finishSession();
+  const step = SES.queue[SES.k];
+  if(step.teach) return renderTeach(step.teach);
+  const q = step.type==="pairs" ? GEN.pairs(step.ids) : GEN[step.type](step.h || step.id, step);
+  if(step.pool && step.type==="letter"){ // vérification limitée aux lettres déjà présentées
+    const i=+step.id.slice(1); const pool=shuffle(step.pool.filter(k=>k!==i)).slice(0,3);
+    q.opts = shuffle([i,...pool]).map(k=>({h:LETTERS[k].c, ok:k===i, ar:1}));
+  }
+  CUR = Object.assign(q, {step, answered:false});
+  const kind = q.kind || "mcq";
+  let body = "";
+  if(kind==="mcq") body = `<div class="opts ${q.opts.length>3 && q.opts.every(o=>o.ar)?"g2":""}">${q.opts.map((o,j)=>`<button class="opt ${o.ar?"ar":""}" onclick="answer(${j},this)">${o.h}</button>`).join("")}</div>`;
+  if(kind==="pairs"){ const L1=shuffle(q.items), R1=shuffle(q.items); body = `<div class="pairs"><div>${L1.map(x=>`<button class="pc ar" data-id="${x.id}" data-s="a" onclick="pairTap(this)">${x.a}</button>`).join("")}</div><div>${R1.map(x=>`<button class="pc" data-id="${x.id}" data-s="b" onclick="pairTap(this)">${x.b}</button>`).join("")}</div></div>`; CUR.sel=null; CUR.left=q.items.length; CUR.err=new Set(); }
+  if(kind==="build"){ CUR.built=[]; body = `<div class="build ar" id="built"></div><div class="tiles ar">${q.tiles.map((t,j)=>`<button class="tile" id="tl${j}" onclick="tileTap(${j})">${t}</button>`).join("")}</div><div class="center"><button class="btn ghost" onclick="tileUndo()">↶ Effacer</button></div>`; }
+  if(kind==="order"){ CUR.ord=[]; CUR.sh=shuffle(q.items); body = `<div id="ordd" class="ordd"></div><div class="ordl">${CUR.sh.map((x,j)=>`<button class="ordi ar" id="or${j}" onclick="ordTap(${j})">${x.h}</button>`).join("")}</div>`; }
+  if(kind==="self") body = `<div id="rev"></div><div class="center"><button class="btn" id="revb" onclick="selfReveal()">👁 Vérifier</button></div>`;
+  $("#app").innerHTML = `<div class="session">${sessionTop()}<div class="qbox">${q.prompt}${body}</div><div id="fb" class="fb"></div></div>`;
+  if(q.play && !q.silent) setTimeout(()=>{ if(CUR===q) q.play(); }, 250);
+}
+function renderTeach(card){
+  CUR = null;
+  $("#app").innerHTML = `<div class="session">${sessionTop()}<div class="qbox teach"><span class="pill new">Nouveau</span>${teachHTML(card)}</div>
+  <div class="fb on neutral"><button class="btn wide" onclick="SES.k++;stopAudio();renderStep()">Continuer</button></div></div>`;
+  if(card.k==="letter") setTimeout(()=>playLetter(card.i),300);
+  if(card.k==="word"){ const w=WORDS[card.w]; setTimeout(()=>playWord(w.s,w.a,w.w,w.ar),300); }
+}
+function answer(j, btn){
+  if(CUR.answered) return; CUR.answered = true; stopAudio();
+  const ok = CUR.opts[j].ok;
+  if(!ok && CUR.opts[j].l!=null){ const r = CUR.opts.find(o=>o.ok); if(r && r.l!=null) noteConfusion(r.l, CUR.opts[j].l); }   // « Mes confusions »
+  $$(".opt").forEach((b,k)=>{ b.disabled=true; if(CUR.opts[k].ok) b.classList.add("ok"); });
+  if(!ok) btn.classList.add("ko");
+  result(ok);
+}
+function result(ok, partialIds){
+  const step = CUR.step, ids = step.type==="pairs" ? step.ids : step.id ? [step.id] : [];
+  ids.forEach(id=>{
+    if(SES.first.has(id+step.type)) return; SES.first.add(id+step.type);
+    if(!SES.noGrade && APPLIES[id[0]]) grade(id, step.type==="pairs" ? !(partialIds||new Set()).has(id) : ok);
+  });
+  if(SES.log && !step.requeued) SES.log.push({u:step.u, ok});
+  if(ok){ SES.ok++; SES.combo++; SES.best=Math.max(SES.best,SES.combo); sfx("ok"); if(S.set.kid && SES.combo%3===0) confetti(); const x=SES.combo>=5?3:2; SES.xp=(SES.xp||0)+x; addXP(x); }
+  else { SES.ko++; SES.combo=0; sfx("ko");
+    if(!step.requeued && !SES.noRequeue){ SES.queue.splice(Math.min(SES.queue.length, SES.k+4), 0, Object.assign({}, step, {requeued:true, pool:null})); } }
+  save();
+  const praise = S.set.kid ? pick(["Bravo ! ⭐","Super ! 🎉","Génial ! 🌟","Trop fort ! 💪","MashaAllah ! ✨"]) : pick(["Excellent !","Bravo !","Parfait !","Très bien !","MashaAllah !","Bien joué !"]);
+  const ex = CUR.explain ? `<div class="exp">${CUR.explain}</div>` : "";
+  const fb = $("#fb");
+  fb.className = "fb on " + (ok?"good":"bad");
+  fb.innerHTML = `<div class="fbh">${ok?ic("check")+" "+praise:ic("close")+" Pas tout à fait"}${CUR.play?` <button class="say sm" onclick="CUR.play()" aria-label="Écouter">${ic("speaker")}</button>`:""}</div>${ok&&!CUR.step.type?.startsWith("h")?"":ex}<button class="btn wide ${ok?"":"red"}" id="cont" onclick="nextStep()">Continuer</button>`;
+  if(ok && CUR.play && CUR.silent) CUR.play();
+  $("#cont").focus();
+}
+function nextStep(){ stopAudio(); SES.k++; renderStep(); }
+/* Paires */
+function pairTap(b){
+  if(b.classList.contains("done")) return;
+  const s=b.dataset.s;
+  if(!CUR.sel || CUR.sel.dataset.s===s){ $$(".pc.sel").forEach(x=>x.classList.remove("sel")); b.classList.add("sel"); CUR.sel=b;
+    if(s==="a"){ const id=b.dataset.id; if(id[0]==="W"){ const w=WORDS[+id.slice(1)]; playWord(w.s,w.a,w.w,w.ar); } } return; }
+  const a=CUR.sel; CUR.sel=null; a.classList.remove("sel");
+  if(a.dataset.id===b.dataset.id){ [a,b].forEach(x=>{x.classList.add("done");x.disabled=true}); sfx("tap"); if(--CUR.left===0) result(CUR.err.size===0, CUR.err); }
+  else { [a,b].forEach(x=>{x.classList.add("shake"); setTimeout(()=>x.classList.remove("shake"),400)}); CUR.err.add(a.dataset.id); CUR.err.add(b.dataset.id); sfx("ko"); }
+}
+/* Construction de mot */
+function tileTap(j){ if(CUR.answered) return; const t=$("#tl"+j); if(t.disabled) return; t.disabled=true; CUR.built.push(j); drawBuilt();
+  if(CUR.built.length===CUR.answer.length){ CUR.answered=true; const ok = CUR.built.map(k=>CUR.tiles[k]).join("")===CUR.answer.join(""); $("#built").classList.add(ok?"ok":"ko"); result(ok); } }
+function tileUndo(){ if(CUR.answered) return; const j=CUR.built.pop(); if(j!=null) $("#tl"+j).disabled=false; drawBuilt(); }
+function drawBuilt(){ $("#built").innerHTML = CUR.built.map(k=>CUR.tiles[k]).join("") || "<span class='dim'>…</span>"; }
+/* Ordre des versets */
+function ordTap(j){ if(CUR.answered) return; const b=$("#or"+j); if(b.disabled) return; b.disabled=true; CUR.ord.push(CUR.sh[j].k);
+  $("#ordd").innerHTML = CUR.ord.map((k,x)=>`<div class="ordx ar"><b>${x+1}</b> ${CUR.items.find(i=>i.k===k).h}</div>`).join("");
+  if(CUR.ord.length===CUR.items.length){ CUR.answered=true; const ok=CUR.ord.every((k,x)=>k===CUR.items[x].k);
+    CUR.explain = ok?"":CUR.items.map(i=>`<div class="ar small">${i.h} ﴿${i.n}﴾</div>`).join(""); result(ok); } }
+/* Auto-évaluation */
+function selfReveal(){ $("#rev").innerHTML = CUR.reveal; $("#revb").outerHTML = `<div class="center"><button class="btn red" onclick="CUR.answered=true;result(false)">Je ne savais pas</button> <button class="btn" onclick="CUR.answered=true;result(true)">Je savais ✔</button></div>`; CUR.play&&CUR.play(); }
+
+function finishSession(){
+  endSessionUI();
+  const total = SES.ok+SES.ko, acc = total ? Math.round(SES.ok/total*100) : 100;
+  const firstTry = SES.ko===0;
+  const before = xpToday() >= S.goal;
+  let bonus = 10 + (firstTry?5:0); addXP(bonus);
+  if(SES.onDone) try{ SES.onDone(); }catch(e){}
+  if(SES.lesson && SES.ko===0 && SES.ok>0) stat("perfect");
+  if(SES.lesson){ const prev=S.done[SES.lesson]; S.done[SES.lesson] = {d:today(), acc:Math.max(acc, prev?.acc||0)}; save(); }
+  const goalNow = !before && xpToday() >= S.goal;
+  if(SES.teachOnly){ const after=SES.after; LAST_SES=SES; SES=null; toast("Explications revues ✔"); return eval(after); }
+  const stars = acc>=95?3:acc>=75?2:1;
+  sfx("win"); if(stars===3 || goalNow) confetti();
+  const mins = Math.max(1, Math.round((Date.now()-SES.t0)/60000));
+  const after = SES.after;
+  const gained = (SES.xp||0)+bonus, g1 = Math.min(1, xpToday()/S.goal), g0 = Math.min(1, Math.max(0, xpToday()-gained)/S.goal), st = streak();
+  $("#app").innerHTML = `<div class="done-screen">
+    <div class="stars pop">${[0,1,2].map(j=>ic("star",j<stars?"on":"")).join("")}</div>
+    <h2>${stars===3?"Parfait !":stars===2?"Très bien !":"Session terminée"}</h2>
+    <p class="mut">${SES.title||""} · ${pick(["Chaque lettre lue est une récompense.","Petit à petit, on remplit le vase.","La régularité vaut mieux que la quantité.","Continue ainsi, tu progresses !"])}</p>
+    <div class="card goal fin"><div class="ring" id="finring" style="--p:${g0*100}"><span><b id="finxp">+0</b><small>XP</small></span></div><div class="grow"><div class="gt">${g1>=1?"Objectif du jour atteint":`Objectif : ${xpToday()} / ${S.goal} XP`}</div><p>${st?`${ic("flame")} Série de <b>${st} jour${st>1?"s":""}</b>${goalNow?" · bravo, la série continue !":""}`:"Reviens demain pour lancer ta série."}</p></div></div>
+    <div class="kpis"><div><b>${acc}%</b><small>Précision</small></div><div><b>${SES.best}</b><small>Meilleure série</small></div><div><b>${total}</b><small>Questions</small></div><div><b>${mins} min</b><small>Durée</small></div></div>
+    ${SES.lesson && nextLesson() && nextLesson().id!==SES.lesson ? `<button class="btn wide" onclick="startLesson('${nextLesson().id}')">Leçon suivante : ${nextLesson().title} ›</button><button class="btn ghost wide" onclick="${after||"go('today')"}">Plus tard</button>` : `<button class="btn wide" onclick="${after||"go('today')"}">Continuer</button>`}
+  </div>`;
+  LAST_SES = SES; SES = null;
+  // animations : XP qui défilent, anneau de l'objectif qui se remplit
+  const t0 = performance.now(), ring = $("#finring"), xpEl = $("#finxp");
+  const tick = now => { const k = Math.min(1, (now-t0)/1100), e = 1-Math.pow(1-k,3);
+    if(xpEl) xpEl.textContent = "+"+Math.round(gained*e); if(ring) ring.style.setProperty("--p", (g0+(g1-g0)*e)*100);
+    if(k<1) requestAnimationFrame(tick); };
+  setTimeout(()=>requestAnimationFrame(tick), 450);
+}
+let LAST_SES = null;

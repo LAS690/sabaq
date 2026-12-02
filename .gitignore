@@ -1,0 +1,6 @@
+# ancien prototype et fichiers de travail
+_v0/
+liste_audios_a_enregistrer.csv
+__pycache__/
+*.pyc
+.claude/

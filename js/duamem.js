@@ -1,0 +1,66 @@
+/* ============================================================
+   Sabaq — mémoriser les invocations
+   1. Apprendre : le texte s'efface petit à petit (5 niveaux) ; on récite, on vérifie, on passe au niveau suivant.
+   2. Réviser : répétition espacée (1, 3, 7, 16, 35 jours…) — on récite de mémoire puis on note.
+   ============================================================ */
+const DM_DAYS = [1,3,7,16,35,90];
+const duaAll = () => DUA_CATS.flatMap(c=>c.items.filter(it=>!it.sura).map(it=>({c, it, key:c.id+"."+it.id})));
+const duaByKey = key => duaAll().find(x=>x.key===key);
+const dmState = key => (S.duaMem||{})[key];
+const dmDue = () => Object.entries(S.duaMem||{}).filter(([k,v])=>v.due && v.due<=today() && duaByKey(k)).map(([k])=>k);
+const dmWords = it => (it.q ? it.q.map(r=>verseText(r)).join(" ") : it.ar).split(/\s+/).filter(Boolean);
+let DMX = null;                      // séance en cours {key, lvl, shown:Set, mode:"learn"|"review"}
+async function duaMemo(key, mode="learn"){
+  const d = duaByKey(key); if(!d) return;
+  await duaLoad(d.c);
+  const st = dmState(key);
+  DMX = {key, mode, lvl: mode==="review" ? 4 : Math.min(st?.lvl||0, 4), shown:new Set()};
+  stopAudio(); document.body.classList.add("in-session"); dmDraw();
+}
+const DM_LVL = ["Lis en entier, à voix haute", "Quelques mots sont cachés", "La moitié est cachée", "Seuls quelques mots restent", "Tout est caché : récite de mémoire"];
+function dmHidden(i, lvl){ return lvl>=4 || (lvl===1 && i%4===1) || (lvl===2 && i%2===1) || (lvl===3 && i%4!==0); }
+function dmDraw(){
+  const d = duaByKey(DMX.key), it = d.it, W = dmWords(it), L = DMX.lvl;
+  $("#app").innerHTML = `<div class="session dsess"><div class="stop"><button class="x" onclick="dmQuit()" aria-label="Quitter">${ic("close")}</button><div class="grow"><small>${DMX.mode==="review"?"Révision de mémoire":"Mémoriser"} · ${it.t}</small><div class="bar"><i style="width:${(L+(DMX.mode==="review"?1:0))/5*100}%"></i></div></div></div>
+    <div class="dtap">
+      <p class="dmlvl">${DMX.mode==="review" ? "Récite de mémoire, puis vérifie" : `Étape ${L+1} / 5 · ${DM_LVL[L]}`}</p>
+      <div class="dar ar dmtext">${W.map((w,i)=>dmHidden(i,L) && !DMX.shown.has(i) ? `<span class="dmw" onclick="DMX.shown.add(${i});dmDraw()">${w}</span>` : `<span>${w}</span>`).join(" ")}</div>
+      ${L<4 || DMX.shown.size ? "" : ""}
+      <p class="dfr">${L<3 ? it.fr : ""}</p>
+      <p class="center small mut">Touche un mot caché pour le voir.${it.n>1?` · À dire ${it.n} fois`:""}</p>
+      ${it.q?`<div class="row center"><button class="btn ghost sm" onclick="playRefs(${JSON.stringify(it.q)})">${ic("speaker")} Écouter</button></div>`:""}
+    </div>
+    <div class="fb on neutral">
+      ${DMX.mode==="review" ? `<button class="btn ghost wide" onclick="W_all()">${ic("eye")} Tout afficher pour vérifier</button>
+        <div class="rate" style="margin-top:10px"><button class="btn red" onclick="dmRate(0)">Oublié<small>revoir demain</small></button><button class="btn amber" onclick="dmRate(1)">Hésitant</button><button class="btn" onclick="dmRate(2)">Parfait</button></div>`
+      : `<button class="btn wide" onclick="dmNext()">${ic("check")} ${L<4?"Je l'ai dit · étape suivante":"Je l'ai récité sans regarder"}</button>
+         ${L>0?`<button class="btn ghost wide" onclick="DMX.lvl--;DMX.shown.clear();dmDraw()">Revenir à l'étape ${L}</button>`:""}`}
+    </div></div>`;
+  toTop();
+}
+function W_all(){ dmWords(duaByKey(DMX.key).it).forEach((_,i)=>DMX.shown.add(i)); dmDraw(); }
+function dmNext(){
+  haptic(); S.duaMem = S.duaMem || {};
+  const st = S.duaMem[DMX.key] || {lvl:0, b:-1};
+  if(DMX.lvl < 4){ DMX.lvl++; DMX.shown.clear(); st.lvl = Math.max(st.lvl||0, DMX.lvl); S.duaMem[DMX.key] = st; save(); sfx("ok"); return dmDraw(); }
+  st.lvl = 4; st.b = 0; st.due = addDays(today(), DM_DAYS[0]); st.learned = st.learned || today(); S.duaMem[DMX.key] = st;
+  addXP(5); save(); sfx("win"); confetti(); stat("duas");
+  dmDone("Invocation mémorisée !", `Tu la réciteras de mémoire ${dueLabel ? dueLabel(st.due) : "demain"}.`);
+}
+function dmRate(q){
+  const st = S.duaMem[DMX.key];
+  st.b = q===0 ? 0 : q===1 ? Math.max(0, st.b) : Math.min(DM_DAYS.length-1, st.b+1);
+  st.due = addDays(today(), q===0 ? 1 : DM_DAYS[st.b]); save(); haptic(); addXP(q===2?3:1);
+  const next = dmDue().find(k=>k!==DMX.key);
+  if(next) return duaMemo(next, "review");
+  dmDone(q===0?"On la reprend demain":"Révision terminée", "Qu'Allah te fasse retenir ce que tu apprends.");
+}
+function dmDone(h, p){
+  document.body.classList.remove("in-session"); const key = DMX.key; DMX = null;
+  $("#app").innerHTML = `<div class="done-screen"><div class="dn-big">🤲</div><h2>${h}</h2><p class="mut">${p}</p>
+    <button class="btn wide" onclick="duaList('${key.split(".")[0]}')">Continuer</button></div>`;
+}
+function dmQuit(){ stopAudio(); const key = DMX?.key; DMX = null; document.body.classList.remove("in-session"); key ? duaList(key.split(".")[0]) : go("douas"); }
+function dmReview(){ const k = dmDue()[0]; if(!k) return toast("Aucune invocation à réviser aujourd'hui"); duaMemo(k, "review"); }
+const dmBadge = key => { const st = dmState(key); return !st ? "" : st.lvl>=4 && st.b>=0 ? `<span class="pill ok-p">${ic("check")} Apprise</span>` : `<span class="pill">Étape ${(st.lvl||0)+1}/5</span>`; };
+const dmCount = () => Object.values(S.duaMem||{}).filter(v=>v.b>=0).length;

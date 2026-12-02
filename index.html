@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Apprendre à lire l'arabe du Coran et mémoriser les sourates, pas à pas.">
+<title>Sabaq · Lire et mémoriser le Coran</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/favicon-64.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Sabaq">
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2) and (prefers-color-scheme:light)" href="icons/splash-750x1334.png">
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2) and (prefers-color-scheme:dark)" href="icons/splash-750x1334-dark.png">
+<link rel="apple-touch-startup-image" media="(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3) and (prefers-color-scheme:light)" href="icons/splash-1170x2532.png">
+<link rel="apple-touch-startup-image" media="(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3) and (prefers-color-scheme:dark)" href="icons/splash-1170x2532-dark.png">
+<link rel="apple-touch-startup-image" media="(device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3) and (prefers-color-scheme:light)" href="icons/splash-1179x2556.png">
+<link rel="apple-touch-startup-image" media="(device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3) and (prefers-color-scheme:dark)" href="icons/splash-1179x2556-dark.png">
+<link rel="apple-touch-startup-image" media="(device-width:402px) and (device-height:874px) and (-webkit-device-pixel-ratio:3) and (prefers-color-scheme:light)" href="icons/splash-1206x2622.png">
+<link rel="apple-touch-startup-image" media="(device-width:402px) and (device-height:874px) and (-webkit-device-pixel-ratio:3) and (prefers-color-scheme:dark)" href="icons/splash-1206x2622-dark.png">
+<link rel="apple-touch-startup-image" media="(device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3) and (prefers-color-scheme:light)" href="icons/splash-1290x2796.png">
+<link rel="apple-touch-startup-image" media="(device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3) and (prefers-color-scheme:dark)" href="icons/splash-1290x2796-dark.png">
+<link rel="apple-touch-startup-image" media="(device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (prefers-color-scheme:light)" href="icons/splash-1320x2868.png">
+<link rel="apple-touch-startup-image" media="(device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (prefers-color-scheme:dark)" href="icons/splash-1320x2868-dark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Amiri+Quran&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css?v=2.2">
+</head>
+<body>
+<div id="scroller"><main id="app"></main></div>
+<div id="topbar" aria-hidden="true"><span></span></div>
+<div class="navfade" aria-hidden="true"></div>
+<nav id="nav"></nav>
+<script src="js/data.js?v=2.2"></script>
+<script src="js/core.js?v=2.2"></script>
+<script src="js/ui.js?v=2.2"></script>
+<script src="js/phonetic.js?v=2.2"></script>
+<script src="js/tajwid.js?v=2.2"></script>
+<script src="js/quran.js?v=2.2"></script>
+<script src="js/curriculum.js?v=2.2"></script>
+<script src="js/exercises.js?v=2.2"></script>
+<script src="js/screens.js?v=2.2"></script>
+<script src="js/hifz.js?v=2.2"></script>
+<script src="js/extras.js?v=2.2"></script>
+<script src="js/player.js?v=2.2"></script>
+<script src="js/names-data.js?v=2.2"></script>
+<script src="js/names.js?v=2.2"></script>
+<script src="js/duas-data.js?v=2.2"></script>
+<script src="js/duas.js?v=2.2"></script>
+<script src="js/duamem.js?v=2.2"></script>
+<script src="js/tasbih.js?v=2.2"></script>
+<script src="js/recite-check.js?v=2.2"></script>
+<script src="js/badges.js?v=2.2"></script>
+<script>
+  (async()=>{
+    applySettings();
+    try{ await loadMeta(); migrateHifzKeys(); }
+    catch(e){ $("#app").innerHTML = `<div class="card"><h3>Impossible de charger les données</h3><p>Lance l'app via un petit serveur local : <code>python -m http.server 8765</code> puis ouvre http://localhost:8765</p></div>`; return; }
+    setTimeout(checkBadges, 1500);       // badges déjà mérités (progression existante)
+    if(applyFreeze()) setTimeout(()=>toast("❄️ Un gel a protégé ta série d'hier"),800);
+    go("today");
+  })();
+  addEventListener("keydown", e=>{
+    if(!SES || !CUR) return;
+    if(e.key==="Enter"){ const c=$("#cont"); if(c){ e.preventDefault(); c.click(); } return; }
+    const n = parseInt(e.key); if(n>=1 && n<=6 && !CUR.answered && CUR.opts){ const b=$$(".opt")[n-1]; if(b) b.click(); }
+  });
+  if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>

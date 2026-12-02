@@ -1,0 +1,144 @@
+# Sabaq · Lire et mémoriser le Coran
+
+> *Sabaq* : la leçon du jour dans les écoles coraniques (avec *sabqi*, le récent, et *manzil*, l'ancien).
+> Logo : l'étoile ۞ qui marque les quarts de hizb dans le Mushaf, avec la lettre س. (Anciens noms de travail : Iqra, Tartîl.)
+
+Application web installable (PWA) pour apprendre à **lire** l'arabe du Coran puis **mémoriser** les sourates.
+Aucune dépendance, aucun build : du HTML/CSS/JS pur.
+
+## Lancer
+
+```powershell
+python -m http.server 8765
+```
+Puis ouvrir http://localhost:8765. Sur téléphone : héberger le dossier (GitHub Pages, Netlify…) puis « Ajouter à l'écran d'accueil ».
+
+## Navigation (v1.3)
+
+| Onglet | Contenu |
+|---|---|
+| ☀️ **Aujourd'hui** | Le programme du jour : leçon, révision, sourate en cours, récitations prévues |
+| أ **Apprendre** | Parcours (7 étapes, 40 leçons) · Alphabet (fiche de chaque lettre) · S'entraîner (révision + choix libre) |
+| 📖 **Coran** | Liste des 114 sourates (recherche) ou des 30 juz › page d'un passage › Mémoriser / Réciter / Me tester |
+| 👤 **Moi** | Progression, rythme, programme de mémorisation, affichage, audio des lettres, données |
+
+## Structure
+
+| Fichier | Rôle |
+|---|---|
+| `js/data.js` | Contenu : 28 lettres, voyelles, signes spéciaux, 52 mots du Coran, 16 règles de tajwîd |
+| `js/core.js` | État (localStorage), répétition espacée (Leitner), XP/série, audio, réglages |
+| `js/names.js`, `js/names-data.js` | Les 99 Noms (données générées par `scripts/build_names.py`) |
+| `js/badges.js` | Badges |
+| `js/duas.js`, `js/duas-data.js` | Invocations du quotidien |
+| `js/duamem.js` | Mémoriser les invocations |
+| `js/tasbih.js` | Compteur de tasbîḥ |
+| `js/tajwid.js` | Tajwîd en couleur |
+| `js/player.js` | Mini-lecteur, écran verrouillé, confusions, objectif de lecture, signets, mode enfant |
+| `js/extras.js` | Haptique, couleur d'accent, semaine, fiches, tracé, lecture du Mushaf |
+| `js/ui.js` | Icônes (style SF Symbols) et composants d'interface |
+| `js/phonetic.js` | Phonétique des versets générée à partir du texte uthmani (waṣla, solaires, idghâm, iqlâb, arrêt) |
+| `js/quran.js` | Coran complet : 114 sourates, juz, hizb, quarts ; découpage en passages |
+| `js/curriculum.js` | Le parcours : 7 unités, 40 leçons |
+| `js/exercises.js` | 22 types d'exercices + moteur de session |
+| `js/screens.js` | Parcours, Lettres, Réviser (dont « À la carte »), Profil |
+| `js/hifz.js` | Mémorisation : par sourate ou par juz / hizb, plan par blocs, tests, révisions |
+| `data/` | Texte uthmani Tanzil (1 fichier par sourate) + `meta.json` (juz, quarts, pages) |
+| `scripts/build_quran.py` | Re-télécharge `data/` depuis api.alquran.cloud |
+| `_v0/` | Le prototype précédent (sauvegarde) |
+
+## Audio
+
+- **Lettres** : une seule voix pour les 28 lettres (leur nom), extraite de l'enregistrement de l'article
+  « الأبجدية العربية » de Wikipédia en arabe (auteur Ibraheem alex, licence GFDL). Découpage et sources : `audio/CREDITS.md`.
+  **Aucune voix de synthèse.**
+- **Coran** : 22 récitants EveryAyah (versets) et Quran.com (mot à mot), téléchargeables passage par passage pour le hors-ligne.
+  En tête : les maîtres du tajwîd (al-Ḥuṣarî, al-Minshâwî, ʿAbd al-Bâsiṭ, al-Bannâ, Ayman Suwayd…), dont les versions
+  *Muʿallim* (enseignement, très lentes).
+
+## Design (v1.4 → v1.5)
+
+Inspiré d'iOS / macOS : grands titres datés, cartes sans bordure, boutons en pilule, listes groupées façon Réglages,
+contrôles segmentés, icônes vectorielles. Navigation en **barre flottante en verre dépoli** sur mobile, **barre latérale** sur ordinateur.
+Mode clair / sombre automatique.
+
+v1.5 : le contenu défile dans un conteneur (`#scroller`), la page ne bouge pas → la barre d'onglets reste au même endroit
+sur tous les écrans (sur iPhone, Safari ne la déplace plus). Contour + fondu sous la barre (lisible en sombre), titre compact
+qui apparaît en haut quand on fait défiler, animation d'entrée des écrans, lecteur audio en boutons ronds, « Verset du jour ».
+
+## Méthodes d'apprentissage utilisées
+
+- **Progression Qaida Nouraniya** : lettres → formes → voyelles → soukoun/shadda/tanwîn → madd → mots → tajwîd.
+- **Rappel actif** : on teste au lieu de relire ; vérification juste après chaque nouvelle lettre.
+- **Répétition espacée** : chaque élément revient à 1, 2, 4, 8, 16 puis 35 jours ; une erreur le fait revenir plus tôt.
+- **Entrelacement** : chaque leçon mélange deux éléments déjà vus ailleurs.
+- **Maîtrise** : une question ratée revient plus loin dans la session.
+- **Double codage** : forme + son + articulation pour chaque lettre.
+- **Hifz** : écoute → lecture répétée → récitation par petits blocs → liaison → sourate entière → Sabaq / Sabqi / Manzil avec révision espacée et auto-évaluation.
+
+## Feuille de route
+
+### v1.1 — fait
+- [x] Coran complet : 114 sourates, programme par sourate ou par juz / hizb / quart, ordre ʿAmma ou Mushaf
+- [x] Phonétique sous les versets (et comme indice pendant la récitation)
+- [x] Entraînement « à la carte » + leçons verrouillées ouvrables
+- [x] « Je la connais déjà » pour ajouter des sourates connues aux révisions
+- [x] Thème clair / sombre, taille du texte coranique, police corrigée pour les voyelles
+
+### v1.2 — fait
+- [x] Audio des lettres : enregistrements humains libres de droits (Lingua Libre), plus aucune synthèse vocale
+- [x] Hors-ligne : interface, texte complet et lettres préchargés ; audio des récitants téléchargeable par passage
+- [x] Accueil + test de niveau (valide automatiquement les unités maîtrisées)
+- [x] Gel de série (1 offert, +1 tous les 7 jours, max 2)
+- [x] Rappel quotidien via l'agenda (.ics, sans compte ni serveur)
+- [x] Icônes PNG (iPhone / Android)
+
+### v1.3 — fait
+- [x] Navigation refondue : 4 onglets (Aujourd'hui, Apprendre, Coran, Moi)
+- [x] Coran : liste avec recherche, page de passage avec un bouton principal, modes Mémoriser / Réciter en plein écran
+- [x] Audio de ز corrigé (voix « zây ») + choix de la voix pour les lettres qui en ont plusieurs
+- [x] Quiz : libellés de sons sans ambiguïté, plus de question de tajwîd à deux bonnes réponses
+- [x] « Leçon suivante » directement en fin de leçon ; « Passer cette étape » en mémorisation
+
+### v1.4 — fait
+- [x] Audio des lettres harmonisé : une seule voix, une seule source, 28 fichiers
+- [x] 22 récitants, dont les maîtres du tajwîd et leurs versions d'enseignement
+- [x] Refonte visuelle dans l'esprit Apple : barre flottante (mobile) / latérale (ordinateur), grands titres, listes groupées
+
+### v1.5 — en cours
+- [x] Barre d'onglets stable sur iPhone + contour en thème sombre
+- [x] Titre compact au défilement, accueil revu, verset du jour, lecteur en boutons ronds
+- [x] Écoute simple d'une sourate (une fois, avec pause/reprise) ; mode « Répéter » séparé pour mémoriser
+- [x] Choix du récitant directement sur la page d'une sourate
+- [x] Lecture plein écran page par page (604 pages du Mushaf de Médine), avec écoute de la page
+- [x] Fiches lettres plein écran (glisser), tracé des lettres au doigt avec note
+- [x] Écran de fin de leçon animé, anneaux de la semaine, couleur d'accent, retours haptiques
+- [x] Icône et écrans de lancement iPhone (clair/sombre)
+- [x] v2.1 : retour au défilement normal de la page (Safari iOS 26 : plus de bande vide sous la barre d'adresse),
+  mémorisation des invocations (5 étapes + répétition espacée), compteur de tasbîḥ (doigts / toucher / écoute au micro),
+  lien vers la mosquée Mawaqit de l'utilisateur
+- [ ] À venir : hébergement en https (nécessaire pour le micro), vérification de la récitation (Tilawa, MIT / modèle CC BY 4.0),
+  horaires Mawaqit (seulement avec l'accord de Mawaqit : pas d'API publique, pages non intégrables)
+- [x] v2.0 : onglet « Douas » (93 invocations du Coran et de hadiths authentiques : matin, soir, réveil, coucher, prière,
+  maison, voyage, épreuves, Ramadan, invocations coraniques ; source + explication ; mode guidé avec compteur),
+  tajwîd en couleur (ghunna, madd, qalqala, lettres muettes), mot à mot limité aux 9 récitants à synchro garantie,
+  correction de l'écart en bas d'écran sur iPhone (mode app)
+- [x] v1.9 : talqîn (écoute puis silence pour répéter), mot à mot pendant la récitation (horodatage Quran.com pour 10 récitants,
+  estimation pour les autres), les 99 Noms d'Allah (sens, quand les invoquer, verset, audio, quiz, répétition espacée), 22 badges
+- [x] v1.8 : nom Sabaq, mini-lecteur flottant + écran verrouillé, « Mes confusions », objectif de lecture et signets, mode enfant
+- [x] v1.7 : nouveau logo, flou léger en bas d'écran, tracé figé après vérification, zoom bloqué
+- [ ] Test sur iPhone / Android (installation, audio, hors-ligne)
+- [ ] Statistiques par lettre (taux d'erreur, confusions fréquentes)
+- [ ] Syllabes avec voyelles enregistrées par un enseignant
+
+### v2 — écouter et s'entendre
+- [ ] **Enregistrement de sa voix** et comparaison avec le récitant
+- [ ] Mode **écoute mains libres** (trajets) : verset × N, pause pour répéter
+- [ ] Texte **colorisé tajwîd**
+- [ ] Mode « mushaf » par pages de Médine (604 pages déjà dans `meta.json`)
+
+### v3 — comprendre et partager
+- [ ] Sens mot à mot et traduction française
+- [ ] Les 100 mots les plus fréquents du Coran (≈ 50 % du texte)
+- [ ] Reconnaissance vocale de la récitation
+- [ ] Comptes + synchronisation, suivi par un enseignant

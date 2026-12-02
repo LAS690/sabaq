@@ -1,0 +1,81 @@
+/* ============================================================
+   Sabaq — compteur de tasbîḥ
+   · On compte de préférence sur les doigts (sunna) : l'app montre où on en est sur la main droite.
+   · On peut toucher l'écran, ou laisser le téléphone compter en écoutant : chaque formule prononcée
+     (un « souffle » de voix suivi d'un court silence) compte pour un. Tout se fait sur l'appareil,
+     aucun son n'est enregistré ni envoyé. Le micro exige une connexion sécurisée (https).
+   ============================================================ */
+const TASBIH_PRESETS = {
+  priere:  {t:"Après la prière", steps:[["سُبْحَانَ اللَّهِ","subḥâna-llâh",33],["الْحَمْدُ لِلَّهِ","al-ḥamdu lillâh",33],["اللَّهُ أَكْبَرُ","allâhu akbar",33],["لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ","lâ ilâha illa-llâhu waḥdahu…",1]], src:"Muslim 597"},
+  coucher: {t:"Avant de dormir", steps:[["سُبْحَانَ اللَّهِ","subḥâna-llâh",33],["الْحَمْدُ لِلَّهِ","al-ḥamdu lillâh",33],["اللَّهُ أَكْبَرُ","allâhu akbar",34]], src:"al-Bukhârî 3113 ; Muslim 2727"},
+  subhan:  {t:"Subḥâna-llâhi wa bi-ḥamdih", steps:[["سُبْحَانَ اللَّهِ وَبِحَمْدِهِ","subḥâna-llâhi wa bi-ḥamdih",100]], src:"Muslim 2692"},
+  istighfar:{t:"Astaghfirullâh", steps:[["أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ","astaghfiru-llâha wa atûbu ilayh",100]], src:"Muslim 2702"},
+  salat:   {t:"Prière sur le Prophète ﷺ", steps:[["اللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ","allâhumma ṣalli ʿalâ muḥammad",100]], src:"Muslim 408"},
+  libre:   {t:"Libre", steps:[["ذِكْرُ اللَّهِ","dhikr libre",0]], src:""},
+};
+const TB_SHORT = {priere:"Prière", coucher:"Coucher", subhan:"Subḥân", istighfar:"Istighfâr", salat:"Ṣalât ﷺ", libre:"Libre"};
+let TB = null;
+function tasbih(preset){
+  preset = preset || S.tbPreset || "priere"; S.tbPreset = preset; save();
+  TB = {p:preset, s:0, n:0, total:0, mic:null};
+  document.body.classList.add("in-session"); stopAudio(); tbDraw();
+}
+function tbDraw(){
+  const P0 = TASBIH_PRESETS[TB.p], st = P0.steps[TB.s], goal = st[2];
+  const pct = goal ? Math.min(1, TB.n/goal) : (TB.n%33)/33;
+  const seg = TB.n % 15;                                     // position sur la main : 5 doigts × 3 phalanges
+  $("#app").innerHTML = `<div class="session tbs"><div class="stop"><button class="x" onclick="tbQuit()" aria-label="Quitter">${ic("close")}</button><div class="grow"><small>Tasbîḥ · ${P0.t}${P0.steps.length>1?` · ${TB.s+1}/${P0.steps.length}`:""}</small></div><span class="mut small">Total ${TB.total}</span></div>
+    <div class="seg tbp">${Object.entries(TASBIH_PRESETS).map(([k,v])=>`<button class="${k===TB.p?"on":""}" onclick="tbStop();tasbih('${k}')">${TB_SHORT[k]}</button>`).join("")}</div>
+    <div class="tbmain" onclick="tbTap()">
+      <div class="tbar ar">${st[0]}</div><div class="tbtr">${st[1]}</div>
+      <div class="tbring" style="--p:${pct*100}"><span><b id="tbn">${TB.n}</b><small>${goal?`/ ${goal}`:"&nbsp;"}</small></span></div>
+      <p class="center small mut">Touche n'importe où pour compter${TB.mic?" · ou parle : le téléphone écoute":""}</p>
+    </div>
+    <div class="card tbhand"><div class="sp"><b>Sur tes doigts</b><small class="mut">main droite</small></div>
+      <div class="hand">${["Pouce","Index","Majeur","Annulaire","Auriculaire"].map((f,fi)=>`<div class="fing"><div class="phal">${[2,1,0].map(pi=>`<i class="${fi*3+pi===seg?"on":""}"></i>`).join("")}</div><small>${f}</small></div>`).join("")}</div>
+      <p class="small mut">« Comptez sur les phalanges : elles seront interrogées et on les fera parler. » (Abû Dâwûd 1501 ; at-Tirmidhî 3583). Le Prophète ﷺ comptait le tasbîḥ sur sa main droite (Abû Dâwûd 1502). L'app suit une méthode courante : une phalange par formule, du bas vers le haut, du pouce à l'auriculaire.</p></div>
+    <div class="row center">
+      <button class="btn ${TB.mic?"red-t":"ghost"}" onclick="tbMic()">${ic("mic")} ${TB.mic?"Arrêter l'écoute":"Compter en écoutant"}</button>
+      <button class="btn ghost" onclick="tbReset()">${ic("refresh")} Remettre à zéro</button></div>
+    ${P0.src?`<p class="foot">${P0.src}</p>`:""}</div>`;
+}
+function tbTap(){
+  const st = TASBIH_PRESETS[TB.p].steps[TB.s];
+  TB.n++; TB.total++; haptic(TB.n%33===0?"ok":"light");
+  if(st[2] && TB.n >= st[2]){
+    if(TB.s < TASBIH_PRESETS[TB.p].steps.length-1){ TB.s++; TB.n = 0; sfx("ok"); }
+    else { sfx("win"); confetti(); addXP(3); stat("tasbih"); toast("Tasbîḥ terminé, qu'Allah l'accepte"); TB.s = 0; TB.n = 0; }
+    return tbDraw();
+  }
+  const b = $("#tbn"); if(b) b.textContent = TB.n;
+  const r = $(".tbring"); if(r){ r.style.setProperty("--p", (st[2]?TB.n/st[2]:(TB.n%33)/33)*100); r.classList.remove("tick"); void r.offsetWidth; r.classList.add("tick"); }
+  const seg = TB.n % 15; $$(".phal i").forEach((x,k)=>{ const fi=Math.floor(k/3), pi=2-(k%3); x.classList.toggle("on", fi*3+pi===seg); });
+}
+function tbReset(){ TB.n = 0; TB.s = 0; tbDraw(); }
+function tbQuit(){ tbStop(); TB = null; document.body.classList.remove("in-session"); go("douas"); }
+
+/* ---- Compter en écoutant : détection des « souffles » de voix (aucune reconnaissance, aucun enregistrement) ---- */
+async function tbMic(){
+  if(TB.mic) { tbStop(); return tbDraw(); }
+  if(!window.isSecureContext || !navigator.mediaDevices?.getUserMedia)
+    return toast("Le micro n'est disponible qu'en connexion sécurisée (https). Ouvre l'app depuis son adresse https pour utiliser l'écoute.");
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:true}});
+    const ctx = new (window.AudioContext||window.webkitAudioContext)(), src = ctx.createMediaStreamSource(stream), an = ctx.createAnalyser();
+    an.fftSize = 1024; src.connect(an);
+    const buf = new Float32Array(an.fftSize);
+    const m = TB.mic = {stream, ctx, floor:0.01, speaking:false, on:0, off:0, t0:performance.now()};
+    const loop = () => {
+      if(TB?.mic !== m) return;
+      an.getFloatTimeDomainData(buf); let e = 0; for(const v of buf) e += v*v; const rms = Math.sqrt(e/buf.length), now = performance.now();
+      if(now - m.t0 < 800) m.floor = Math.max(0.004, m.floor*0.9 + rms*0.1);        // calibrage du bruit ambiant
+      else if(!m.speaking) m.floor = m.floor*0.995 + Math.min(rms, m.floor*1.5)*0.005;
+      const loud = rms > Math.max(0.02, m.floor*3.2);
+      if(loud){ m.on += 1; m.off = 0; if(!m.speaking && m.on >= 6){ m.speaking = true; } }     // ≥ ~100 ms de voix
+      else { m.off += 1; if(m.speaking && m.off >= 22){ m.speaking = false; m.on = 0; tbTap(); } else if(!m.speaking) m.on = 0; }   // ≥ ~350 ms de silence
+      requestAnimationFrame(loop);
+    };
+    loop(); tbDraw(); toast("Je t'écoute : marque une petite pause entre chaque formule");
+  }catch(e){ toast("Micro refusé ou indisponible"); }
+}
+function tbStop(){ const m = TB?.mic; if(!m) return; TB.mic = null; try{ m.stream.getTracks().forEach(t=>t.stop()); m.ctx.close(); }catch(e){} }

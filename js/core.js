@@ -1,0 +1,219 @@
+/* ============================================================
+   Sabaq — noyau : utilitaires, état, répétition espacée, XP, audio
+   ============================================================ */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]} return a; };
+const pick = a => a[Math.random()*a.length|0];
+const uniq = a => [...new Set(a)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const pad3 = n => String(n).padStart(3,"0");
+const fmtDate = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const today = () => fmtDate(new Date());
+const addDays = (ds,n) => { const d=new Date(ds+"T12:00:00"); d.setDate(d.getDate()+Math.round(n)); return fmtDate(d); };
+const daysBetween = (a,b) => Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:00"))/864e5);
+const stripMarks = s => s.replace(/[ً-ٰٟۖ-ۭـ]/g,"").replace(/ٱ/g,"ا");
+const AR_BASE = /[ء-يٱ]/;
+const AR_MARK = /[ً-ٰٟۖ-ۭ]/;
+const tokens = t => t.split(/\s+/).filter(x => AR_BASE.test(x));
+const clusters = w => { const o=[]; for(const ch of w){ if((AR_MARK.test(ch)||ch===ZWJ) && o.length) o[o.length-1]+=ch; else o.push(ch); } return o; };
+
+/* ---------------- État persistant ---------------- */
+const KEY = "iqra_v1";
+const DEFAULTS = {
+  xp:0, days:{}, goal:30, read:{goal:0, days:{}, marks:[]}, conf:{}, freeze:1, frozen:{}, remind:"19:00", placement:null, done:{}, srs:{}, hifz:{}, surSrs:{}, mem:{}, unlockAll:false, onboarded:false,
+  hifzMode:"surah", hifzOrder:"amma",
+  set:{ rec:"Husary_Muallim_128kbps", sp:1, gap:700, rpt:3, loops:1, B:3, r1:3, r2:3, sfx:true,
+        phon:true, arSize:1, theme:"auto", translit:true, rptOn:false, lmode:"", wbw:true, accent:"vert", haptic:true, kid:false }
+};
+let S = load();
+function load(){
+  let s;
+  try { s = JSON.parse(localStorage.getItem(KEY)||"null"); } catch(e){ s=null; }
+  if(!s){ s = structuredClone(DEFAULTS); migrateV0(s); }
+  s = Object.assign(structuredClone(DEFAULTS), s);
+  s.set = Object.assign(structuredClone(DEFAULTS.set), s.set||{});
+  s.read = Object.assign(structuredClone(DEFAULTS.read), s.read||{});
+  return s;
+}
+/* Reprise de la progression du prototype (iqra4) */
+function migrateV0(s){
+  try{
+    const o = JSON.parse(localStorage.iqra4||localStorage.iqra3||"null"); if(!o) return;
+    Object.entries(o.hd||{}).forEach(([n,d])=>{ s.surSrs[n]={iv:2,due:addDays(today(),1),last:d}; s.hifz[n]={st:{},done:d}; });
+    Object.entries(o.h||{}).forEach(([n,h])=>{ if(!s.hifz[n]) s.hifz[n]={st:{}}; });
+    Object.entries(o.m||{}).forEach(([i,m])=>{ if(m>=3) s.srs["L"+i]={b:2,due:today(),seen:m,ok:m}; });
+    if(o.rec) s.set.rec=o.rec;
+  }catch(e){}
+}
+const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+
+/* ---------------- Répétition espacée (Leitner) ----------------
+   Boîtes 0..6 → intervalle en jours. Bonne réponse : boîte +1. Erreur : boîte -2. */
+const BOX_DAYS = [0,1,2,4,8,16,35];
+function grade(id, ok){
+  const r = S.srs[id] || {b:0,seen:0,ok:0};
+  r.b = ok ? Math.min(6, r.b+1) : Math.max(0, r.b-2);
+  r.seen++; if(ok) r.ok++; else r.lap=(r.lap||0)+1;
+  r.due = addDays(today(), ok ? BOX_DAYS[r.b] : 0);
+  r.last = today();
+  S.srs[id] = r;
+}
+const isDue = id => S.srs[id] && S.srs[id].due <= today();
+const dueItems = () => Object.keys(S.srs).filter(isDue).sort((a,b)=>S.srs[a].b-S.srs[b].b);
+const strength = id => S.srs[id] ? S.srs[id].b : -1;   // -1 = jamais vu
+const weakItems = (n=15) => Object.keys(S.srs).sort((a,b)=> (S.srs[a].b - S.srs[b].b) || ((S.srs[b].lap||0)-(S.srs[a].lap||0))).slice(0,n);
+
+/* ---------------- XP, objectif, série ---------------- */
+function addXP(n){
+  const t = today(), before = S.days[t]||0;
+  S.xp += n; S.days[t] = before + n;
+  if(before < S.goal && S.days[t] >= S.goal && streak() % 7 === 0 && S.freeze < 2){ S.freeze++; setTimeout(()=>toast("❄️ Gel de série gagné : un jour manqué ne cassera pas ta série"),1200); }
+  save();
+}
+const xpToday = () => S.days[today()]||0;
+const active = d => S.days[d] > 0 || S.frozen[d];
+function streak(){
+  let d = today(), n = 0;
+  if(!active(d)) d = addDays(d,-1);
+  while(active(d)){ n++; d = addDays(d,-1); }
+  return n;
+}
+/* Gel de série : un jour manqué est « gelé » automatiquement s'il reste un gel.
+   On gagne 1 gel tous les 7 jours de série (2 maximum). */
+function applyFreeze(){
+  const y = addDays(today(),-1), yy = addDays(today(),-2);
+  if(!active(y) && active(yy) && S.freeze > 0){ S.frozen[y] = 1; S.freeze--; save(); return true; }
+  return false;
+}
+const level = () => { let lv=1, need=50, x=S.xp; while(x>=need){ x-=need; lv++; need=Math.round(need*1.25); } return {lv, cur:x, need}; };
+
+/* ---------------- Audio ---------------- */
+const AU = new Audio(); AU.preload = "auto";
+let audioToken = 0, PLAYING = false;
+function stopAudio(){ audioToken++; try{AU.pause()}catch(e){} if(PLAYING) setPlaying(false); }
+/* état lecture : le bouton Écouter devient Pause pendant la récitation */
+function setPlaying(v){
+  PLAYING = v; document.body.classList.toggle("playing", v);
+  const mine = typeof NOW!=="undefined" && NOW;
+  const b = document.getElementById("pbtn"); if(b && typeof cbSet==="function"){ const on = v && mine && NOW.kind==="passage" && NOW.key===CURPAGE; cbSet(b, on?"pause":"play", on?"Pause":"Écouter"); }
+  const r = document.getElementById("rdplay"); if(r) r.innerHTML = ic(v && mine && NOW.kind==="page" ? "pause" : "play");
+  if(typeof miniRender==="function"){ miniRender(); mediaMeta(); }
+}
+/* Uniquement des enregistrements humains : aucune voix de synthèse */
+let blobUrl = null;
+async function playUrl(url, _unused, rate=1){
+  const tk = audioToken;
+  const src = await offlineSrc(url);
+  if(tk !== audioToken) return false;
+  return new Promise(res=>{
+    let finished = false; const end = ok => { if(!finished){ finished=true; res(ok); } };
+    AU.onended = () => end(true);
+    AU.onerror = () => end(false);
+    if(blobUrl && blobUrl !== src){ URL.revokeObjectURL(blobUrl); blobUrl = null; }
+    if(src.startsWith("blob:")) blobUrl = src;
+    AU.src = src; AU.playbackRate = rate;
+    AU.play().catch(()=>end(false));
+  });
+}
+
+/* ---------------- Audio hors-ligne (Cache API) ---------------- */
+const AUDIO_CACHE = "iqra-audio-v1";
+async function offlineSrc(url){
+  if(!/^https?:/.test(url) || !("caches" in window)) return url;
+  try{ const r = await (await caches.open(AUDIO_CACHE)).match(url); if(r) return URL.createObjectURL(await r.blob()); }catch(e){}
+  return url;
+}
+async function cacheUrls(urls, onProgress){
+  const c = await caches.open(AUDIO_CACHE); let done = 0, fail = 0;
+  for(const u of urls){
+    try{ if(!(await c.match(u))){ const r = await fetch(u, {mode:"cors"}); if(!r.ok) throw 0; await c.put(u, r); } }catch(e){ fail++; }
+    onProgress && onProgress(++done, urls.length);
+  }
+  return fail;
+}
+async function cachedCount(urls){
+  try{ const c = await caches.open(AUDIO_CACHE); let n=0; for(const u of urls) if(await c.match(u)) n++; return n; }catch(e){ return 0; }
+}
+/* Nom de la lettre, prononcé par un locuteur arabophone (Lingua Libre, voir audio/CREDITS.md) */
+const letterUrl = i => `audio/letters/${i+1}.wav`;   // une seule voix pour les 28 lettres (voir audio/CREDITS.md)
+function playLetter(i){ stopAudio(); return playUrl(letterUrl(i)); }
+const verseUrl = (s,a) => `https://everyayah.com/data/${S.set.rec}/${pad3(s)}${pad3(a)}.mp3`;
+const wordUrl  = (s,a,w) => `https://audio.qurancdn.com/wbw/${pad3(s)}_${pad3(a)}_${pad3(w)}.mp3`;
+function playWord(s,a,w,text){ stopAudio(); return playUrl(wordUrl(s,a,w), text); }
+/* Joue une liste de versets [[sourate, verset], …] ; onVerse reçoit l'index dans la liste */
+async function playRefs(refs, o={}){
+  stopAudio(); const tk = audioToken; setPlaying(true);
+  const loops = o.loops||1, rep = o.rep||1;
+  for(let l=0;l<loops;l++){
+    for(let v=0; v<refs.length; v++){
+      for(let r=0;r<rep;r++){
+        if(tk!==audioToken) return false;
+        o.onVerse && o.onVerse(v);
+        await playUrl(verseUrl(refs[v][0],refs[v][1]), null, S.set.sp);
+        if(tk!==audioToken) return false;
+        if(o.talqin){            // talqîn : un silence aussi long que le verset (+10 %) pour le répéter
+          const d = Math.max(1500, (AU.duration||2)*1000/(S.set.sp||1));
+          o.onGap && o.onGap(v, true); await sleep(d*1.1 + 400);
+          if(tk!==audioToken) return false; o.onGap && o.onGap(v, false);
+        }
+        await sleep(S.set.gap);
+      }
+    }
+    if(tk!==audioToken) return false;
+    o.onLoop && o.onLoop(l);
+  }
+  setPlaying(false);
+  o.onVerse && o.onVerse(-1);
+  return true;
+}
+
+/* Petits sons de retour (Web Audio, sans fichier) */
+let actx;
+function sfx(kind){
+  if(typeof haptic==="function") haptic(kind);
+  if(!S.set.sfx) return;
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const notes = kind==="ok" ? [660,880] : kind==="ko" ? [220,180] : kind==="win" ? [523,659,784,1047] : [440];
+    notes.forEach((f,k)=>{
+      const o=actx.createOscillator(), g=actx.createGain(), t=actx.currentTime+k*.09;
+      o.type = kind==="ko" ? "triangle" : "sine"; o.frequency.value=f;
+      g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.18,t+.02); g.gain.exponentialRampToValueAtTime(.0001,t+.22);
+      o.connect(g).connect(actx.destination); o.start(t); o.stop(t+.25);
+    });
+  }catch(e){}
+}
+
+/* ---------------- Divers UI ---------------- */
+function toast(msg){
+  const t = document.createElement("div"); t.className="toast"; t.innerHTML=msg; document.body.appendChild(t);
+  setTimeout(()=>t.classList.add("on"),10); setTimeout(()=>{t.classList.remove("on"); setTimeout(()=>t.remove(),300)}, Math.min(6000, 1800 + String(msg).length*30));
+}
+function confetti(){
+  const c = document.createElement("div"); c.className="confetti";
+  c.innerHTML = Array.from({length:40},()=>`<i style="left:${Math.random()*100}%;background:hsl(${Math.random()*360},80%,60%);animation-delay:${Math.random()*.4}s;transform:rotate(${Math.random()*360}deg)"></i>`).join("");
+  document.body.appendChild(c); setTimeout(()=>c.remove(),2500);
+}
+
+/* Réglages d'affichage : thème et taille du texte arabe */
+function applySettings(){
+  document.documentElement.dataset.theme = S.set.theme || "auto";
+  document.documentElement.dataset.accent = S.set.accent || "vert";
+  document.documentElement.dataset.kid = S.set.kid ? "1" : "";
+  document.documentElement.style.setProperty("--arz", S.set.arSize || 1);
+  // couleur de la barre d'état : suit le thème choisi (ou le système en mode auto)
+  const [l, d] = document.querySelectorAll('meta[name=theme-color]'), th = S.set.theme || "auto";
+  if(l && d){ l.content = th==="dark" ? "#000000" : "#f2f2f7"; d.content = th==="light" ? "#f2f2f7" : "#000000"; }
+}
+
+/* Rappel quotidien : un événement de calendrier récurrent (.ics), sans serveur ni compte */
+function downloadReminder(time){
+  const [h,m] = (time||"19:00").split(":"), d = today().replace(/-/g,"");
+  const ics = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Sabaq//FR","BEGIN:VEVENT",
+    `UID:iqra-rappel-${Date.now()}@local`,`DTSTAMP:${d}T000000`,`DTSTART:${d}T${h}${m}00`,`DURATION:PT15M`,
+    "RRULE:FREQ=DAILY","SUMMARY:📖 Sabaq : ma séance du jour","DESCRIPTION:Quelques minutes de lecture et de révision. La régularité fait la mémoire.",
+    "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Sabaq","TRIGGER:PT0M","END:VALARM","END:VEVENT","END:VCALENDAR"].join(String.fromCharCode(13,10));
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([ics],{type:"text/calendar"})); a.download = "iqra-rappel.ics"; a.click();
+}

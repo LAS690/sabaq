@@ -1,0 +1,160 @@
+/* ============================================================
+   Sabaq — v1.8 : mini-lecteur flottant, écran verrouillé,
+   confusions de lettres, objectif de lecture, signets, mode enfant
+   ============================================================ */
+
+/* ---------- Mini-lecteur : la récitation continue quand on change d'écran ----------
+   NOW = ce qui est en cours : un passage {kind:"passage", key} ou une page du Mushaf {kind:"page", page}. */
+let NOW = null, CURPAGE = null;
+function nowSet(o){ NOW = o; setPlaying(PLAYING); }   // met à jour bouton de la page, mini-lecteur et écran verrouillé
+function nowVerse(v){ if(!NOW) return; NOW.v = v; miniRender(); mediaMeta(); }
+function miniRender(){
+  let m = document.getElementById("mini");
+  if(!m){ m = document.createElement("div"); m.id = "mini"; document.body.appendChild(m); }
+  const show = NOW && !(NOW.kind==="passage" && CURPAGE===NOW.key);
+  document.body.classList.toggle("has-mini", !!show);
+  if(!show){ m.className = ""; return; }
+  const refs = NOW.kind==="passage" ? P(NOW.key).refs : pageRefs(NOW.page), r = refs[Math.min(NOW.v||0, refs.length-1)];
+  const title = NOW.kind==="passage" ? P(NOW.key).title : `Page ${NOW.page} · ${SUR(r[0]).name}`;
+  m.className = "on";
+  m.innerHTML = `<button class="mi-main" onclick="miniOpen()" aria-label="Ouvrir"><span class="mi-ic ar">${SUR(r[0]).ar.replace("سُورَةُ ","").slice(0,14)}</span><span class="grow"><b>${title}</b><small>Verset ${r[1]} · ${recName().split(" · ")[0]}</small></span></button>
+    <button class="mi-b" onclick="miniToggle()" aria-label="${PLAYING?"Pause":"Lecture"}">${ic(PLAYING?"pause":"play")}</button>
+    <button class="mi-b" onclick="miniSkip(1)" aria-label="Verset suivant">${ic("next")}</button>
+    <button class="mi-b x" onclick="miniClose()" aria-label="Fermer">${ic("close")}</button>`;
+}
+function miniOpen(){ if(!NOW) return; haptic(); NOW.kind==="passage" ? passageView(NOW.key) : readMode(NOW.page); }
+function miniToggle(){
+  if(!NOW) return; haptic();
+  if(PLAYING) return stopAudio();
+  NOW.kind==="passage" ? playFrom(NOW.key, NOW.v||0) : readPlay(NOW.v||0);
+}
+function miniSkip(d){
+  if(!NOW) return; haptic();
+  const n = NOW.kind==="passage" ? P(NOW.key).refs.length : pageRefs(NOW.page).length, v = Math.max(0, Math.min(n-1, (NOW.v||0)+d));
+  NOW.kind==="passage" ? playFrom(NOW.key, v) : readPlay(v);
+}
+function miniClose(){ stopAudio(); NOW = null; miniRender(); mediaMeta(); if(typeof hlVerse==="function" && CURPAGE) hlVerse(-1); }
+
+/* ---------- Écran verrouillé, écouteurs, Centre de contrôle (Media Session) ---------- */
+function mediaMeta(){
+  if(!("mediaSession" in navigator)) return;
+  try{
+    if(!NOW){ navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = "none"; return; }
+    const refs = NOW.kind==="passage" ? P(NOW.key).refs : pageRefs(NOW.page), r = refs[Math.min(NOW.v||0, refs.length-1)];
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: `${SUR(r[0]).name} · verset ${r[1]}`, artist: recName().split(" · ")[0], album: "Sabaq",
+      artwork: [{src:"icons/icon-512.png", sizes:"512x512", type:"image/png"}, {src:"icons/apple-touch-icon.png", sizes:"180x180", type:"image/png"}]});
+    navigator.mediaSession.playbackState = PLAYING ? "playing" : "paused";
+  }catch(e){}
+}
+if("mediaSession" in navigator){
+  const h = (a, f) => { try{ navigator.mediaSession.setActionHandler(a, f); }catch(e){} };
+  h("play", ()=>{ if(!PLAYING) miniToggle(); });
+  h("pause", ()=>{ if(PLAYING) stopAudio(); });
+  h("stop", miniClose);
+  h("nexttrack", ()=>miniSkip(1));
+  h("previoustrack", ()=>miniSkip(-1));
+}
+
+/* ---------- Mes confusions : les paires de lettres que je mélange ---------- */
+function noteConfusion(a, b){
+  if(a==null || b==null || a===b) return;
+  const k = Math.min(a,b)+"-"+Math.max(a,b); S.conf = S.conf || {};
+  S.conf[k] = (S.conf[k]||0) + 1;
+}
+const confusions = () => Object.entries(S.conf||{}).filter(([,n])=>n>=2).sort((x,y)=>y[1]-x[1]).map(([k,n])=>[...k.split("-").map(Number), n]);
+function confHTML(){
+  const c = confusions().slice(0,6);
+  if(!c.length) return `<p class="small mut">Pas encore de confusion repérée. Quand tu mélanges deux lettres plusieurs fois, elles apparaîtront ici.</p>`;
+  return `<div class="conf">${c.map(([a,b,n])=>`<button class="confp" onclick="practicePair(${a},${b})"><span class="ar">${LETTERS[a].c}</span><i>↔</i><span class="ar">${LETTERS[b].c}</span><small>${LETTERS[a].n} / ${LETTERS[b].n} · ${n}×</small></button>`).join("")}</div>`;
+}
+function practicePair(a, b){
+  const q = [];
+  for(let k=0;k<10;k++){ const i = k%2 ? a : b; q.push({id:"L"+i, type:["listen","letter","name","similar","sound"][k%5], pool:[a,b]}); }
+  startSession({title:`${LETTERS[a].n} ou ${LETTERS[b].n} ?`, queue:shuffle(q), after:"go('learn','train')", onDone:()=>{ const k=Math.min(a,b)+"-"+Math.max(a,b); if(S.conf?.[k]) S.conf[k] = Math.max(0, S.conf[k]-2); save(); }});
+}
+
+/* ---------- Objectif de lecture du Coran + signets ---------- */
+const READ_GOALS = [[0,"Aucun"],[1,"1 page / jour"],[2,"2 pages / jour"],[4,"4 pages · khatm ≈ 5 mois"],[10,"10 pages · khatm en 2 mois"],[20,"20 pages · khatm en 30 jours (Ramadan)"]];
+const readToday = () => (S.read.days[today()]||[]).length;
+function markPageRead(p){
+  setTimeout(()=>{ if(RD.p!==p || !document.querySelector(".fs.reader")) return;      // compté après 6 s sur la page
+    const d = today(), list = S.read.days[d] || [];
+    if(!list.includes(p)){ list.push(p); S.read.days[d] = list; addXP(1); save();
+      if(S.read.goal && list.length===S.read.goal){ sfx("win"); confetti(); toast("Objectif de lecture atteint, mâ shâ' Allâh !"); } }
+    readGoalChip();
+  }, 6000);
+}
+function readGoalChip(){ const e = $("#rdgoal"); if(e) e.textContent = S.read.goal ? `${readToday()}/${S.read.goal}` : ""; }
+function toggleMark(){
+  const p = RD.p, m = S.read.marks, i = m.indexOf(p);
+  if(i>=0) m.splice(i,1); else { m.unshift(p); if(m.length>20) m.pop(); }
+  save(); haptic(); readMarkBtn(); toast(i>=0 ? "Signet retiré" : `Signet ajouté · page ${p}`);
+}
+function readMarkBtn(){ const b = $("#rdmark"); if(b){ const on = S.read.marks.includes(RD.p); b.innerHTML = ic(on?"bookmarkon":"bookmark"); b.classList.toggle("on", on); } }
+function readCardHTML(){
+  const n = readToday(), g = S.read.goal, last = S.readPage;
+  return `<div class="card readc"><div class="task" style="padding:0">${tile("quran","var(--ac)")}<span class="grow"><b>Lire le Coran</b><small>${last?`Reprendre à la page ${last} · ${SUR(pageRefs(last)[0][0]).name}`:"Plein écran, page par page, comme un Mushaf"}</small></span><button class="btn sm" onclick="readMode()">${last?"Reprendre":"Ouvrir"}</button></div>
+    ${g?`<div class="sp" style="margin-top:12px"><small class="mut">Aujourd'hui : <b>${n}/${g}</b> page${g>1?"s":""}</small><small class="mut">Khatm : page ${last||0}/604</small></div><div class="bar thin"><i style="width:${Math.min(1,n/g)*100}%"></i></div>`
+       :`<button class="link-sm" onclick="go('me')">Fixer un objectif de lecture</button>`}
+    ${S.read.marks.length?`<div class="marks">${S.read.marks.slice(0,8).map(p=>`<button onclick="readMode(${p})">${ic("bookmarkon")} p. ${p} <small>${SUR(pageRefs(p)[0][0]).name}</small></button>`).join("")}</div>`:""}</div>`;
+}
+
+/* ---------- Mode enfant ---------- */
+function setKid(on){ S.set.kid = on; save(); applySettings(); haptic(); toast(on ? "Mode enfant activé" : "Mode enfant désactivé"); }
+
+/* ---------- Mot à mot : chaque mot s'allume au rythme du récitant ----------
+   Uniquement pour les récitants dont Quran.com fournit l'horodatage de chaque mot SUR LES MÊMES FICHIERS
+   que ceux de l'app (vérifié : fichiers EveryAyah identiques octet par octet). Pour les autres, l'option n'existe pas.
+   (al-Ḥuṣarî « Murattal » est exclu : Quran.com l'horodate sur une autre version du fichier.) */
+const QC_ID = {Abdul_Basit_Mujawwad_128kbps:1, Abdul_Basit_Murattal_192kbps:2, "Abdurrahmaan_As-Sudais_192kbps":3,
+  Alafasy_128kbps:7, Minshawy_Mujawwad_192kbps:8, Minshawy_Murattal_128kbps:9, "Saood_ash-Shuraym_128kbps":10, Mohammad_al_Tablaway_128kbps:11, Husary_Muallim_128kbps:12};
+const SEG = {};
+const wbwOK = (rec=S.set.rec) => !!QC_ID[rec];
+const segUrl = (id, s) => `https://api.quran.com/api/v4/recitations/${id}/by_chapter/${s}?fields=segments&per_page=300`;
+async function segsFor(s){
+  const id = QC_ID[S.set.rec]; if(!id) return null;
+  const k = id+":"+s; if(SEG[k]) return SEG[k];
+  try{
+    const url = segUrl(id, s); let r = null, c = null;
+    try{ c = await caches.open(AUDIO_CACHE); r = await c.match(url); }catch(e){}
+    if(!r){ r = await fetch(url); if(!r.ok) return null; if(c) c.put(url, r.clone()).catch(()=>{}); }
+    const j = await r.json(), m = {};
+    (j.audio_files||[]).forEach(f=>{ m[+f.verse_key.split(":")[1]] = (f.segments||[]).filter(x=>x.length>=4).map(x=>[x[1], x[2], x[3]]); });
+    return SEG[k] = m;
+  }catch(e){ return null; }
+}
+let WF = null, wfRun = false;
+function wordFollow(ref, el){
+  if(WF) WF.words.forEach(x=>x.classList.remove("wl"));
+  WF = null;
+  if(!ref || !el || S.set.wbw===false || !wbwOK()) return;
+  const words = [...el.querySelectorAll(".tw")]; if(!words.length) return;
+  const me = WF = {ref, el, words, segs:null, src:null};
+  segsFor(ref[0]).then(m=>{ if(m && WF===me) me.segs = m[ref[1]] || null; });
+  if(!wfRun){ wfRun = true; requestAnimationFrame(wfTick); }
+}
+function wfTick(){
+  const f = WF;
+  if(!f || !PLAYING){ if(f) f.words.forEach(x=>x.classList.remove("wl")); wfRun = false; return; }
+  if(!f.src) f.src = AU.src;                                   // on attend que l'audio du verset soit chargé
+  let w = -1;
+  if(AU.src===f.src && !AU.paused){
+    const t = AU.currentTime*1000;
+    if(f.segs && f.segs.length){ for(const [n,a,b] of f.segs) if(t>=a-60 && t<b+120){ w = n-1; break; } }
+  }
+  f.words.forEach((x,k)=>x.classList.toggle("wl", k===w));
+  requestAnimationFrame(wfTick);
+}
+// le verset change : l'audio change de source → on garde la nouvelle
+const _wfOnVerse = () => { if(WF) WF.src = null; };
+AU.addEventListener("loadstart", _wfOnVerse);
+
+/* ---------- Talqîn : « à toi ! » pendant le silence ---------- */
+function talqinGap(el, on){
+  document.body.classList.toggle("talqin-turn", on);
+  $$(".yourturn").forEach(x=>x.classList.remove("yourturn"));
+  if(on && el) el.classList.add("yourturn");
+  if(on) haptic();
+  const m = document.querySelector("#mini small"); if(m && on) m.textContent = "À toi de répéter…";
+}
