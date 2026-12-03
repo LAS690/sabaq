@@ -120,6 +120,9 @@ qui apparaît en haut quand on fait défiler, animation d'entrée des écrans, l
   lien vers la mosquée Mawaqit de l'utilisateur
 - [x] v2.2 : en ligne en https sur GitHub Pages (https://las690.github.io/sabaq/) ; vérification de la récitation au micro avec
   Tilawa (tilawa.dev, code MIT, modèle « lite » CC BY 4.0) dans « Réciter de mémoire » et les étapes « sans regarder » de la mémorisation
+- [x] v2.11 : écran « Soutenir Sabaq » dans Moi (facultatif : tout reste gratuit, un don ne débloque rien ; dons pour
+  le nom de domaine, le reste en sadaqa, bilan publié chaque année), partage de l'app, lien vers « Sources et vérifications » ;
+  audio des invocations vérifié (47 enregistrements comparés), dossier de relecture réduit à 2 écoutes
 - [x] v2.10 : relecture sourcée des 881 textes écrits par l'app (recherche puis contre-vérification) : 726 confirmés,
   153 corrigés (points d'articulation, règles de tajwîd, références et jugements des hadiths, sens des mots fréquents,
   99 Noms…), page publique « Sources et vérifications » (`relecture/sources.html`) et dossier réduit pour les enseignants

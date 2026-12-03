@@ -8,7 +8,7 @@ et sur la page publique `sources.html`, à laquelle l'app renvoie (écran Moi).
 
 ## Les fichiers
 
-- `Sabaq-dossier-de-relecture-v2.10.pdf` (et `index.html`) : le dossier à envoyer, environ 37 points. Il y a 3 écoutes dans l'app, 2 points à trancher et 32 corrections à confirmer (celles faites avec une confiance « moyenne » : divergences entre savants, jugements de hadiths).
+- `Sabaq-dossier-de-relecture-v2.11.pdf` (et `index.html`) : le dossier à envoyer, environ 36 points. Il y a 2 écoutes dans l'app, 2 points à trancher et 32 corrections à confirmer (celles faites avec une confiance « moyenne » : divergences entre savants, jugements de hadiths).
 - `sources.html` : pour chacun des 881 textes, le verdict et les sources consultées.
 - Pour regénérer les deux pages : `python scripts/build_relecture.py`. Pour faire le PDF : ouvrir la page et « Imprimer → Enregistrer en PDF ».
 

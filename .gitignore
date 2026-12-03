@@ -4,3 +4,4 @@ liste_audios_a_enregistrer.csv
 __pycache__/
 *.pyc
 .claude/
+promo/

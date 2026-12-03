@@ -90,8 +90,7 @@ def row_open(it, s):
 
 LISTEN = [
  ("É1", "Nom des 28 lettres (Alphabet › chaque lettre › bouton haut-parleur)", "Un seul enregistrement (Wikipédia arabe, contributeur Ibraheem alex), découpé lettre par lettre. Le nom de chaque lettre est-il bien prononcé ?"),
- ("É2", "Audio des invocations (Invocations › une catégorie › déplier une invocation › écouter)", "Enregistrements de Ḥiṣn al-Muslim (hisnmuslim.com), associés automatiquement quand le texte correspond à 85 % au moins. L'audio correspond-il bien au texte affiché ? Il y a 47 invocations avec audio."),
- ("É3", "Couleurs du tajwîd (Coran › un passage › réglage « Couleurs du tajwîd »)", "Les couleurs sont calculées automatiquement (ghunna, madd, qalqala, lettres non prononcées). Un coup d'œil sur al-Fâtiḥa et quelques sourates de Juz ʿAmma suffit : voyez-vous une couleur fausse ?"),
+ ("É2", "Couleurs du tajwîd (Coran › un passage › réglage « Couleurs du tajwîd »)", "Les couleurs sont calculées automatiquement (ghunna, madd, qalqala, lettres non prononcées). Un coup d'œil sur al-Fâtiḥa et quelques sourates de Juz ʿAmma suffit : voyez-vous une couleur fausse ?"),
 ]
 listen_rows = "".join(f'<tr><td class="id">{a}</td><td><b>{E(b)}</b><div class="why">{E(c)}</div></td><td class="ck"><label>☐ Juste</label><label>☐ À corriger</label><div class="note"></div></td></tr>' for a, b, c in LISTEN)
 
@@ -106,7 +105,7 @@ dossier = f'''<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta n
 
 <h2>Comment relire</h2>
 <ol>
-<li><b>Partie 1 · Écouter</b> : trois vérifications à faire dans l'application elle-même (<a href="https://las690.github.io/sabaq/">las690.github.io/sabaq</a>), qu'aucune recherche écrite ne peut remplacer.</li>
+<li><b>Partie 1 · Écouter</b> : deux vérifications à faire dans l'application elle-même (<a href="https://las690.github.io/sabaq/">las690.github.io/sabaq</a>), qu'aucune recherche écrite ne peut remplacer.</li>
 <li><b>Partie 2 · Trancher</b> : les points où nous n'avons pas trouvé de réponse sûre.</li>
 <li><b>Partie 3 · Confirmer</b> : les corrections faites avec une confiance seulement « moyenne » (souvent une divergence entre savants, ou un hadith dont le jugement varie). L'ancien texte est barré, le nouveau suit, avec la raison et les sources. Cochez « D'accord » ou « Pas d'accord ».</li>
 </ol>
@@ -157,7 +156,7 @@ sources = f'''<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta n
 <li>Traduction des sens du Coran : M. Hamidullah, édition revue par le Complexe du Roi Fahd (QuranEnc.com).</li>
 <li>Tafsîr court : Résumé de l'Exégèse du noble Coran (al-Mukhtaṣar fî at-Tafsîr), Centre de Tafsîr pour les études coraniques, traduction française (QuranEnc.com).</li>
 <li>Invocations : La Citadelle du Musulman (Ḥiṣn al-Muslim, Saʿîd al-Qaḥṭânî), traduction de « Message des deux Saintes Mosquées » (Présidence des affaires des deux Saintes Mosquées).</li>
-<li>Audio : récitants d'EveryAyah.com, audio mot à mot de Quran.com, invocations de hisnmuslim.com, nom des lettres de Wikipédia arabe (licence GFDL).</li>
+<li>Audio : récitants d'EveryAyah.com, audio mot à mot de Quran.com, invocations de hisnmuslim.com (chacun des 47 enregistrements comparé au texte affiché : 35 identiques, 12 qui ne diffèrent que par les annotations du livre, comme « trois fois » ou la formule ﷺ écrite en toutes lettres), nom des lettres de Wikipédia arabe (licence GFDL).</li>
 </ul>
 <h2>Méthode</h2>
 <p>Lecture : Ḥafṣ ʿan ʿÂṣim par la voie de ash-Shâṭibiyya (Mushaf de Médine). Hadiths : numérotation de sunnah.com, jugements de sunnah.com et dorar.net (al-Albânî, Shuʿayb al-Arnaʾûṭ, Ibn Ḥajar…) ; un mérite d'authenticité discutée est signalé comme tel. En cas de divergence entre savants, l'app suit l'avis majoritaire. Les textes évidents (par exemple la forme d'une lettre) sont confirmés par une source commune à leur section.</p>

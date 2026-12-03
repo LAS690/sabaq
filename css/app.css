@@ -786,3 +786,7 @@ body.playing #mini .mi-ic{animation:breathe 2.4s ease-in-out infinite}
 .hleg{display:flex;align-items:center;gap:4px;margin-top:10px;flex-wrap:wrap}.hleg small{font-size:11px;margin:0 3px}
 .stl .sp{margin-top:10px;font-size:15px}.stl .bar{margin-top:6px}
 .chart.wk{height:90px}
+
+/* ---------- v2.11 : soutien facultatif ---------- */
+ol.donl{margin:6px 0 10px;padding-left:20px} ol.donl li{margin:6px 0}
+a.set.link{text-decoration:none}

@@ -267,6 +267,9 @@ function meView(){
     <button class="set link" onclick="voicesView()"><span>Écouter les 28 lettres</span></button>
   </div>
 
+  <h3 class="sec">Sabaq</h3>
+  <div class="group">${aboutRows()}</div>
+
   <h3 class="sec">Données</h3>
   <div class="group">
     <button class="set link" onclick="alert(JSON.stringify(window.__screen,null,1))"><span>Infos écran (diagnostic)</span></button>
