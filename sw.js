@@ -1,14 +1,14 @@
 /* Sabaq — service worker : tout fonctionne hors-ligne après la première ouverture.
    - Interface, texte du Coran (114 sourates) et audio des lettres : préchargés.
-   - Audio des récitants : téléchargé à la demande par l'app (cache « iqra-audio-v1 »). */
-const V = "iqra-v2.11.0";
-const APP = ["index.html","css/app.css","js/data.js","js/core.js","js/ui.js","js/phonetic.js","js/tajwid.js","js/quran.js","js/curriculum.js","js/exercises.js","js/screens.js","js/hifz.js","js/extras.js","js/player.js","js/names-data.js","js/names.js","js/duas-data.js","js/duas.js","js/duamem.js","js/tasbih.js","js/speech.js","js/recite-check.js","js/duas-audio.js","js/tajwid-learn.js","js/search.js","js/freq-data.js","js/freq.js","js/voice.js","js/plan.js","js/fr.js","js/duas-fr.js","js/tafsir.js","js/manzil.js","js/remind.js","js/duacar.js","js/stats.js","js/don.js","js/badges.js"].map(f=>f.endsWith(".html")?f:f+"?v=2.11");
+   - Audio des récitants : téléchargé à la demande par l'app (cache « sabaq-audio-v1 »). */
+const V = "sabaq-v2.12.0";
+const APP = ["index.html","css/app.css","js/data.js","js/core.js","js/ui.js","js/phonetic.js","js/tajwid.js","js/quran.js","js/curriculum.js","js/exercises.js","js/screens.js","js/hifz.js","js/extras.js","js/player.js","js/names-data.js","js/names.js","js/duas-data.js","js/duas.js","js/duamem.js","js/tasbih.js","js/speech.js","js/recite-check.js","js/duas-audio.js","js/tajwid-learn.js","js/search.js","js/freq-data.js","js/freq.js","js/voice.js","js/plan.js","js/fr.js","js/duas-fr.js","js/tafsir.js","js/manzil.js","js/remind.js","js/duacar.js","js/stats.js","js/don.js","js/badges.js"].map(f=>f.endsWith(".html")?f:f+"?v=2.12");
 const SHELL = ["./", ...APP, "manifest.json", "icons/icon.svg", "icons/favicon-64.png", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "data/meta.json", "fonts/amiri-quran.woff2", "fonts/scheherazade.woff2",
   ...Array.from({length:114}, (_,k)=>`data/quran/${k+1}.json`), ...Array.from({length:28}, (_,k)=>`audio/letters/${k+1}.wav`)];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(async c => {
   await Promise.all(SHELL.map(u => c.add(u).catch(()=>{})));
 })); self.skipWaiting(); });
-self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("iqra-v") && k !== V).map(k => caches.delete(k))))); self.clients.claim(); });
+self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("sabaq-v") && k !== V).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);
   if (e.request.method !== "GET" || u.origin !== location.origin) return;           // audio des récitants : géré par l'app

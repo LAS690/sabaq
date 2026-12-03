@@ -15,11 +15,11 @@ function remList(){
   return REM_DEF.map(r=>Object.assign({}, r, S.rem[r.id] || (r.id==="seance" && S.remind ? {time:S.remind} : {})));
 }
 function remSet(id, k, v){ S.rem ||= {}; const cur = remList().find(r=>r.id===id); S.rem[id] = {time:cur.time, on:cur.on, [k]:v}; S.rem[id][k] = v; if(id==="seance" && k==="time") S.remind = v; save(); }
-const APP_URL = "https://las690.github.io/sabaq/";
+const APP_URL = "https://sabaq.fr/";
 function remICS(list){
   const d = today().replace(/-/g,""), NL = String.fromCharCode(13,10), stamp = new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z";
   const ev = list.map(r=>{ const [h,m] = r.time.split(":");
-    return ["BEGIN:VEVENT", `UID:sabaq-${r.id}@las690.github.io`, `DTSTAMP:${stamp}`, `DTSTART:${d}T${h}${m}00`, "DURATION:PT10M", "RRULE:FREQ=DAILY",
+    return ["BEGIN:VEVENT", `UID:sabaq-${r.id}@sabaq.fr`, `DTSTAMP:${stamp}`, `DTSTART:${d}T${h}${m}00`, "DURATION:PT10M", "RRULE:FREQ=DAILY",
       `SUMMARY:${r.id==="seance"?"📖":r.id==="manzil"?"🔄":"🤲"} ${r.t}`, `DESCRIPTION:${r.d}`, `URL:${APP_URL}?a=${r.a}`, "TRANSP:TRANSPARENT",
       "BEGIN:VALARM","ACTION:DISPLAY",`DESCRIPTION:${r.t}`,"TRIGGER:PT0M","END:VALARM","END:VEVENT"].join(NL); });
   return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Sabaq//FR","CALSCALE:GREGORIAN", ...ev, "END:VCALENDAR"].join(NL);

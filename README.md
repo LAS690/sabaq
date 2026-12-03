@@ -1,7 +1,7 @@
 # Sabaq · Lire et mémoriser le Coran
 
 > *Sabaq* : la leçon du jour dans les écoles coraniques (avec *sabqi*, le récent, et *manzil*, l'ancien).
-> Logo : l'étoile ۞ qui marque les quarts de hizb dans le Mushaf, avec la lettre س. (Anciens noms de travail : Iqra, Tartîl.)
+> Logo : l'étoile ۞ qui marque les quarts de hizb dans le Mushaf, avec la lettre س.
 
 Application web installable (PWA) pour apprendre à **lire** l'arabe du Coran puis **mémoriser** les sourates.
 Aucune dépendance, aucun build : du HTML/CSS/JS pur.
@@ -118,8 +118,10 @@ qui apparaît en haut quand on fait défiler, animation d'entrée des écrans, l
 - [x] v2.1 : retour au défilement normal de la page (Safari iOS 26 : plus de bande vide sous la barre d'adresse),
   mémorisation des invocations (5 étapes + répétition espacée), compteur de tasbîḥ (doigts / toucher / écoute au micro),
   lien vers la mosquée Mawaqit de l'utilisateur
-- [x] v2.2 : en ligne en https sur GitHub Pages (https://las690.github.io/sabaq/) ; vérification de la récitation au micro avec
+- [x] v2.2 : en ligne en https sur GitHub Pages ; vérification de la récitation au micro avec
   Tilawa (tilawa.dev, code MIT, modèle « lite » CC BY 4.0) dans « Réciter de mémoire » et les étapes « sans regarder » de la mémorisation
+- [x] v2.12 : domaine sabaq.fr ; dons via Liberapay, avis par e-mail (contact@sabaq.fr) ; le navigateur est prié de ne pas
+  effacer la progression (stockage persistant) ; reprise automatique de la progression des versions précédentes
 - [x] v2.11 : écran « Soutenir Sabaq » dans Moi (facultatif : tout reste gratuit, un don ne débloque rien ; dons pour
   le nom de domaine, le reste en sadaqa, bilan publié chaque année), partage de l'app, lien vers « Sources et vérifications » ;
   audio des invocations vérifié (47 enregistrements comparés), dossier de relecture réduit à 2 écoutes
@@ -185,7 +187,13 @@ qui apparaît en haut quand on fait défiler, animation d'entrée des écrans, l
 
 ## Mise en ligne
 
-L'app est publiée par GitHub Pages depuis la branche `main` (dossier racine) : https://las690.github.io/sabaq/ .
+L'app est publiée par GitHub Pages depuis la branche `main` (dossier racine), sur le domaine https://sabaq.fr/ (fichier `CNAME`).
+
+**Ne jamais faire perdre sa progression à quelqu'un.** Tout est dans le `localStorage` du téléphone, sous la clé `sabaq_v1` :
+- ne jamais renommer la clé ni changer d'adresse (domaine, dossier) : un autre site = un stockage vide ;
+- ne jamais supprimer ni changer le sens d'un champ : en ajouter un nouveau, avec sa valeur dans `DEFAULTS` (fusionnés au chargement) ;
+- si une structure doit changer, écrire une reprise qui lit l'ancien format, sans l'effacer ;
+- le service worker ne vide que ses propres caches (`sabaq-v…`), jamais le `localStorage` ni l'audio téléchargé.
 Pour publier une nouvelle version : monter le numéro `?v=` dans `index.html` et le cache de `sw.js`, puis `git push`.
 Le https est nécessaire pour le micro (vérification de la récitation, tasbîḥ à la voix).
 

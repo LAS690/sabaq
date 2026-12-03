@@ -20,7 +20,8 @@ const tokens = t => t.split(/\s+/).filter(x => AR_BASE.test(x));
 const clusters = w => { const o=[]; for(const ch of w){ if((AR_MARK.test(ch)||ch===ZWJ) && o.length) o[o.length-1]+=ch; else o.push(ch); } return o; };
 
 /* ---------------- État persistant ---------------- */
-const KEY = "iqra_v1";
+const KEY = "sabaq_v1";
+const KEY_V1 = "iqra_v1";     // clé des versions ≤ 2.11 : reprise automatique, jamais effacée avant d'avoir été recopiée
 const DEFAULTS = {
   xp:0, days:{}, goal:30, read:{goal:0, days:{}, marks:[]}, conf:{}, freeze:1, frozen:{}, remind:"19:00", placement:null, done:{}, srs:{}, hifz:{}, surSrs:{}, mem:{}, unlockAll:false, onboarded:false,
   hifzMode:"surah", hifzOrder:"amma",
@@ -30,24 +31,16 @@ const DEFAULTS = {
 let S = load();
 function load(){
   let s;
-  try { s = JSON.parse(localStorage.getItem(KEY)||"null"); } catch(e){ s=null; }
-  if(!s){ s = structuredClone(DEFAULTS); migrateV0(s); }
+  try { s = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem(KEY_V1) || "null"); } catch(e){ s=null; }
+  if(!s) s = structuredClone(DEFAULTS);
   s = Object.assign(structuredClone(DEFAULTS), s);
   s.set = Object.assign(structuredClone(DEFAULTS.set), s.set||{});
   s.read = Object.assign(structuredClone(DEFAULTS.read), s.read||{});
   return s;
 }
-/* Reprise de la progression du prototype (iqra4) */
-function migrateV0(s){
-  try{
-    const o = JSON.parse(localStorage.iqra4||localStorage.iqra3||"null"); if(!o) return;
-    Object.entries(o.hd||{}).forEach(([n,d])=>{ s.surSrs[n]={iv:2,due:addDays(today(),1),last:d}; s.hifz[n]={st:{},done:d}; });
-    Object.entries(o.h||{}).forEach(([n,h])=>{ if(!s.hifz[n]) s.hifz[n]={st:{}}; });
-    Object.entries(o.m||{}).forEach(([i,m])=>{ if(m>=3) s.srs["L"+i]={b:2,due:today(),seen:m,ok:m}; });
-    if(o.rec) s.set.rec=o.rec;
-  }catch(e){}
-}
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+/* Demande au navigateur de ne jamais effacer la progression de lui-même (sans fenêtre, sauf Firefox : on s'abstient) */
+if(navigator.storage?.persist && !/Firefox\//.test(navigator.userAgent)) navigator.storage.persisted().then(p => p || navigator.storage.persist()).catch(()=>{});
 
 /* ---------------- Répétition espacée (Leitner) ----------------
    Boîtes 0..6 → intervalle en jours. Bonne réponse : boîte +1. Erreur : boîte -2. */
@@ -119,7 +112,7 @@ async function playUrl(url, _unused, rate=1){
 }
 
 /* ---------------- Audio hors-ligne (Cache API) ---------------- */
-const AUDIO_CACHE = "iqra-audio-v1";
+const AUDIO_CACHE = "sabaq-audio-v1";
 async function offlineSrc(url){
   if(!/^https?:/.test(url) || !("caches" in window)) return url;
   try{ const r = await (await caches.open(AUDIO_CACHE)).match(url); if(r) return URL.createObjectURL(await r.blob()); }catch(e){}
@@ -229,8 +222,8 @@ function applySettings(){
 function downloadReminder(time){
   const [h,m] = (time||"19:00").split(":"), d = today().replace(/-/g,"");
   const ics = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Sabaq//FR","BEGIN:VEVENT",
-    `UID:iqra-rappel-${Date.now()}@local`,`DTSTAMP:${d}T000000`,`DTSTART:${d}T${h}${m}00`,`DURATION:PT15M`,
+    `UID:sabaq-rappel-${Date.now()}@sabaq.fr`,`DTSTAMP:${d}T000000`,`DTSTART:${d}T${h}${m}00`,`DURATION:PT15M`,
     "RRULE:FREQ=DAILY","SUMMARY:📖 Sabaq : ma séance du jour","DESCRIPTION:Quelques minutes de lecture et de révision. La régularité fait la mémoire.",
     "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Sabaq","TRIGGER:PT0M","END:VALARM","END:VEVENT","END:VCALENDAR"].join(String.fromCharCode(13,10));
-  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([ics],{type:"text/calendar"})); a.download = "iqra-rappel.ics"; a.click();
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([ics],{type:"text/calendar"})); a.download = "sabaq-rappel.ics"; a.click();
 }

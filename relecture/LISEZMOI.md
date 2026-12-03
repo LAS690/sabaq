@@ -26,7 +26,7 @@ Le dossier ne fait plus que 17 pages : une ou deux personnes suffisent.
 
 > Assalâmu ʿalaykum,
 >
-> Je développe bénévolement Sabaq, une application gratuite en français pour apprendre à lire et mémoriser le Coran (sans publicité, sans compte, rien n'est collecté) : https://las690.github.io/sabaq/
+> Je développe bénévolement Sabaq, une application gratuite en français pour apprendre à lire et mémoriser le Coran (sans publicité, sans compte, rien n'est collecté) : https://sabaq.fr/
 >
 > Avant de la diffuser, je voudrais m'assurer qu'elle ne contient aucune erreur. Le texte du Coran, la traduction (Hamidullah, Complexe du Roi Fahd), le tafsîr (al-Mukhtaṣar) et La Citadelle du Musulman sont repris tels quels de leurs éditions officielles. Il reste ce que l'application a écrit elle-même : je l'ai rassemblé dans le dossier joint. Chaque texte a déjà été vérifié dans des sources reconnues (le détail est public) : il ne reste qu'une quarantaine de points où l'avis d'un enseignant est nécessaire.
 >

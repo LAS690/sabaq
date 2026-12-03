@@ -294,14 +294,14 @@ function voicesView(){
 }
 function exportData(){
   const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));
-  a.download=`iqra-progression-${today()}.json`; a.click();
+  a.download=`sabaq-progression-${today()}.json`; a.click();
 }
 function importData(f){
   if(!f) return; const r=new FileReader();
   r.onload=()=>{ try{ const o=JSON.parse(r.result); if(typeof o.xp!=="number"||!o.srs) throw 0; S=Object.assign(structuredClone(DEFAULTS),o); S.set=Object.assign(structuredClone(DEFAULTS.set),o.set||{}); save(); toast("Progression importée ✔"); go("me"); }catch(e){ toast("Fichier invalide"); } };
   r.readAsText(f);
 }
-function resetAll(){ if(confirm("Effacer toute ta progression ? Cette action est définitive.")){ localStorage.removeItem(KEY); S=structuredClone(DEFAULTS); save(); go("today"); } }
+function resetAll(){ if(confirm("Effacer toute ta progression ? Cette action est définitive.")){ localStorage.removeItem(KEY); localStorage.removeItem(KEY_V1); S=structuredClone(DEFAULTS); save(); go("today"); } }
 async function offlineInfo(){
   const el = $("#offinfo"); if(!el) return;
   try{

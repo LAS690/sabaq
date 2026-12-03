@@ -11,7 +11,7 @@ OUT = os.path.join(ROOT, "data")
 MARKS = re.compile("[ً-ٰٟۖ-ۭـ]")
 
 def get(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "iqra-local-build"})
+    req = urllib.request.Request(url, headers={"User-Agent": "sabaq-local-build"})
     with urllib.request.urlopen(req, timeout=120) as r:
         return json.load(r)["data"]
 

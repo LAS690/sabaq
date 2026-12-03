@@ -105,7 +105,7 @@ dossier = f'''<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta n
 
 <h2>Comment relire</h2>
 <ol>
-<li><b>Partie 1 · Écouter</b> : deux vérifications à faire dans l'application elle-même (<a href="https://las690.github.io/sabaq/">las690.github.io/sabaq</a>), qu'aucune recherche écrite ne peut remplacer.</li>
+<li><b>Partie 1 · Écouter</b> : deux vérifications à faire dans l'application elle-même (<a href="https://sabaq.fr/">sabaq.fr</a>), qu'aucune recherche écrite ne peut remplacer.</li>
 <li><b>Partie 2 · Trancher</b> : les points où nous n'avons pas trouvé de réponse sûre.</li>
 <li><b>Partie 3 · Confirmer</b> : les corrections faites avec une confiance seulement « moyenne » (souvent une divergence entre savants, ou un hadith dont le jugement varie). L'ancien texte est barré, le nouveau suit, avec la raison et les sources. Cochez « D'accord » ou « Pas d'accord ».</li>
 </ol>

@@ -4,8 +4,8 @@
    Le don ne débloque rien et n'est jamais proposé pendant une séance : seulement depuis l'écran Moi.
    Les liens sont vides tant qu'ils ne sont pas choisis : le bouton correspondant n'apparaît pas.
    ============================================================ */
-const DON_URL = "";        // page de don (ex. Ko-fi ou Liberapay)
-const AVIS_URL = "";       // où donner son avis pendant la bêta (formulaire, post X…)
+const DON_URL = "https://liberapay.com/Sabaq/donate";   // Liberapay : association, sans commission
+const AVIS_URL = "mailto:contact@sabaq.fr?subject=Sabaq%20%C2%B7%20mon%20avis%20(b%C3%AAta)";
 function aboutRows(){
   return `<button class="set link" onclick="donView()"><span>Soutenir Sabaq <small class="mut">· facultatif</small></span></button>
     ${AVIS_URL ? `<a class="set link" href="${AVIS_URL}" target="_blank" rel="noopener"><span>Donner mon avis (bêta)</span></a>` : ""}
@@ -36,7 +36,7 @@ function donView(){
   toTop();
 }
 function shareApp(){
-  const d = {title:"Sabaq", text:"Sabaq : apprendre à lire et mémoriser le Coran, gratuit, sans pub, sans compte.", url:"https://las690.github.io/sabaq/"};
+  const d = {title:"Sabaq", text:"Sabaq : apprendre à lire et mémoriser le Coran, gratuit, sans pub, sans compte.", url:"https://sabaq.fr/"};
   if(navigator.share) navigator.share(d).catch(()=>{});
   else navigator.clipboard?.writeText(d.url).then(()=>toast("Lien copié"));
 }
