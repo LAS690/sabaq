@@ -25,7 +25,8 @@ function donView(){
       <li><b>Tout le reste est donné en sadaqa.</b></li>
     </ol>
     <p class="small mut">Transparence : chaque année, nous publierons le total reçu, les frais payés et à qui le reste a été donné.</p>
-    ${DON_URL ? `<a class="btn wide" href="${DON_URL}" target="_blank" rel="noopener">${ic("heart")} Faire un don</a>` : `<p class="small mut center">Le lien de don arrive bientôt, in shâ' Allâh.</p>`}
+    ${DON_URL ? `<a class="btn wide" href="${DON_URL}" target="_blank" rel="noopener">${ic("heart")} Faire un don</a>
+      <p class="small mut center">Pour un don unique sur Liberapay, choisis « Renouvellement manuel » : rien ne sera prélevé ensuite (au plus un rappel par e-mail, à ignorer).</p>` : `<p class="small mut center">Le lien de don arrive bientôt, in shâ' Allâh.</p>`}
   </div>
   <h3 class="sec">Sans dépenser un centime</h3>
   <div class="card">
