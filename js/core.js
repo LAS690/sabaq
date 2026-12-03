@@ -39,6 +39,15 @@ function load(){
   return s;
 }
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+
+/* Mesure d'audience anonyme (GoatCounter, sans cookie) : une ouverture de l'app et, au plus une fois
+   par ouverture, chaque fonction utilisée. Aucune donnée de progression, aucun texte, aucun son. */
+const TRACKED = {};
+function track(path, title){
+  if(TRACKED[path]) return; TRACKED[path] = 1;
+  const a = {path, title: title || path, event: !path.startsWith("/")};
+  try { window.goatcounter?.count ? goatcounter.count(a) : window.GC_Q?.push(a); } catch(e){}
+}
 /* Demande au navigateur de ne jamais effacer la progression de lui-même (sans fenêtre, sauf Firefox : on s'abstient) */
 if(navigator.storage?.persist && !/Firefox\//.test(navigator.userAgent)) navigator.storage.persisted().then(p => p || navigator.storage.persist()).catch(()=>{});
 

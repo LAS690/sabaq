@@ -82,7 +82,7 @@ const parentOf = key => key[0]==="R" ? `juzPage(${P(key).juz})` : /\./.test(key)
 
 /* =================== Page d'un passage =================== */
 let hideRead = false;
-async function passageView(key, legacyTab, keep){
+async function passageView(key, legacyTab, keep){ track("sourate","Sourate ouverte");
   if(!keep && !NOW) stopAudio();
   CURPAGE = key;
   document.body.classList.remove("in-session"); setTab("quran");
@@ -166,7 +166,7 @@ function setLmode(m, key){
   const o = $("#rptopt"); if(o) o.hidden = m!=="rpt"; const h = $("#talqhint"); if(h) h.hidden = m!=="talqin";
   if(PLAYING && NOW?.key===key) playFrom(key, NOW.v||0);          // on reprend au verset en cours avec le nouveau mode
 }
-function toggleWbw(b){ S.set.wbw = S.set.wbw===false; save(); haptic(); b.classList.toggle("on", S.set.wbw); if(S.set.wbw===false) wordFollow(null); toast(S.set.wbw ? "Mot à mot : chaque mot s'allume pendant la récitation" : "Mot à mot désactivé"); }
+function toggleWbw(b){ track("mot-a-mot-reglage","Mot à mot (réglage)"); S.set.wbw = S.set.wbw===false; save(); haptic(); b.classList.toggle("on", S.set.wbw); if(S.set.wbw===false) wordFollow(null); toast(S.set.wbw ? "Mot à mot : chaque mot s'allume pendant la récitation" : "Mot à mot désactivé"); }
 function changeReciter(v, key){
   const was = PLAYING; setRec(v); stopAudio();
   passageView(key, null, true);                                  // réaffiche le lecteur (bouton mot à mot selon le récitant)
@@ -185,7 +185,7 @@ function versesHTML(key, o={}){
     const head = r[1]===1 ? `<div class="surhead"><b>${SUR(r[0]).name}</b><span class="ar">${SUR(r[0]).ar}</span></div>${r[0]!==1&&r[0]!==9?`<div class="basmala ar">${basmalaShow()}</div>`:""}` : "";
     const txt = verseShow(r), W = isWarsh(), er = !W && o.mask==null ? errOf(r) : null;
     const shown = o.mask==null && tajOn() ? tajTokens(txt) : null;
-    const body = o.mask!=null ? maskVerse(txt, o.mask) : tokens(txt).map((w,j)=>`<span class="tw${er?.[j+1]?" errw":""}" ${W?"":`onclick="event.stopPropagation();playWord(${r[0]},${r[1]},${j+1},'${w}')"`}>${shown?shown[j]:w}</span>`).join(" ");
+    const body = o.mask!=null ? maskVerse(txt, o.mask) : tokens(txt).map((w,j)=>`<span class="tw${er?.[j+1]?" errw":""}" ${W?"":`onclick="event.stopPropagation();track('mot-a-mot','Mot à mot (mot touché)');playWord(${r[0]},${r[1]},${j+1},'${w}')"`}>${shown?shown[j]:w}</span>`).join(" ");
     const ph = (o.phon ?? S.set.phon) && !W ? `<div class="ph">${versePhon(r).join(" ")}</div>` : "";
     const fr = (o.mask==null && frOn() ? frHTML(r) : "") + (o.mask==null && tfsOn() ? tfsHTML(r) : "");
     return `${head}<div id="v${i}" class="verse-w ${o.hide?"masked":""}" ${o.click?`onclick="this.classList.remove('masked');${o.click(i)}"`:""}><div class="verse ar">${body} <span class="vn">﴿${r[1]}﴾</span></div>${ph}${fr}</div>`;
@@ -334,7 +334,7 @@ async function reciteMode(key){
   toTop(); tlPreload();
 }
 /* Vérification au micro (Tilawa) : les mots apparaissent quand on les récite, les erreurs en rouge, puis l'app propose la note */
-function reciteCheck(key){
+function reciteCheck(key){ track("tilawa","Tilawa (récitation vérifiée)");
   tlStart(P(key).refs, $("#rcbox"), {
     onCancel: () => reciteMode(key),
     onDone: r => {

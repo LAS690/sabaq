@@ -24,7 +24,7 @@ const playSilence = ms => ms > 0 ? playUrl(silenceUrl(ms), null, 1) : Promise.re
 const HF_REP = [1,3,5,7,10], HF_PAUSE = [[0,"Sans pause"],[1,"Pause courte"],[1.6,"Pause longue"]], HF_LOOP = [[1,"1 fois"],[3,"3 fois"],[5,"5 fois"],[99,"En boucle"]];
 const hfSet = () => S.set.hf ||= {rep:3, pause:1, loops:3};
 let HF = null;                     // {key, v, r, gap}
-function handsFree(key){
+function handsFree(key){ track("ecoute","Écoute mains libres");
   CURPAGE = null; setTab("quran"); hfSet();
   HF = {key, v: NOW?.key===key ? NOW.v||0 : 0, r:0, gap:false};
   fullScreen(`<div class="fs hfree"><div class="fsbar"><button class="x" onclick="hfClose()" aria-label="Fermer">${ic("close")}</button><span class="small mut">Mains libres</span><span style="width:36px"></span></div><div id="hfb"></div></div>`, true);

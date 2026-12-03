@@ -165,7 +165,7 @@ function buildReviewQueue(ids){
 
 /* ================= Moteur de session ================= */
 let SES = null, CUR = null;
-function startSession(cfg){
+function startSession(cfg){ track("lecon","Leçon ou quiz");
   if(NOW) miniClose(); stopAudio();
   SES = Object.assign({k:0, ok:0, ko:0, combo:0, best:0, first:new Set(), t0:Date.now()}, cfg);
   document.body.classList.add("in-session");

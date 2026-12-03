@@ -23,7 +23,7 @@ const tbAudioUrl = () => { const id = TB_AUDIO[TB.p]?.[TB.s]; return id && S.set
 function tbListen(){ if(TB.mic){ tbStop(); tbDraw(); } const u = tbAudioUrl(); if(u) duaPlay(u); }
 const TB_SHORT = {priere:"Prière", coucher:"Coucher", subhan:"Subḥân", istighfar:"Istighfâr", salat:"Ṣalât ﷺ", libre:"Libre"};
 let TB = null;
-function tasbih(preset){
+function tasbih(preset){ track("tasbih","Tasbîḥ");
   preset = preset || S.tbPreset || "priere"; S.tbPreset = preset; save();
   TB = {p:preset, s:0, n:0, total:0, mic:null};
   document.body.classList.add("in-session"); stopAudio(); tbDraw();

@@ -11,11 +11,11 @@ function aboutRows(){
     ${AVIS_URL ? `<a class="set link" href="${AVIS_URL}" target="_blank" rel="noopener"><span>Donner mon avis (bêta)</span></a>` : ""}
     <a class="set link" href="relecture/sources.html" target="_blank" rel="noopener"><span>Sources et vérifications</span></a>`;
 }
-function donView(){
+function donView(){ track("soutenir","Écran Soutenir");
   setTab("me");
   $("#app").innerHTML = `${back("go('me')","Moi")}${largeTitle("Soutenir Sabaq", "Facultatif")}
   <div class="card">
-    <p><b>Sabaq est gratuit, en entier, pour tout le monde.</b> Pas de publicité, pas de compte, pas de version payante, et rien de ce que tu fais ne quitte ton téléphone. Un don ne débloque rien : tout est déjà à toi.</p>
+    <p><b>Sabaq est gratuit, en entier, pour tout le monde.</b> Pas de publicité, pas de compte, pas de version payante, et ta progression ne quitte jamais ton téléphone. Seules les visites sont comptées, anonymement et sans cookie, pour savoir combien de personnes utilisent Sabaq. Un don ne débloque rien : tout est déjà à toi.</p>
   </div>
   <h3 class="sec">Si tu veux aider</h3>
   <div class="card">
@@ -36,7 +36,7 @@ function donView(){
   </div>`;
   toTop();
 }
-function shareApp(){
+function shareApp(){ track("partage","Partager Sabaq");
   const d = {title:"Sabaq", text:"Sabaq : apprendre à lire et mémoriser le Coran, gratuit, sans pub, sans compte.", url:"https://sabaq.fr/"};
   if(navigator.share) navigator.share(d).catch(()=>{});
   else navigator.clipboard?.writeText(d.url).then(()=>toast("Lien copié"));
