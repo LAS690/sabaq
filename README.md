@@ -120,6 +120,7 @@ qui apparaît en haut quand on fait défiler, animation d'entrée des écrans, l
   lien vers la mosquée Mawaqit de l'utilisateur
 - [x] v2.2 : en ligne en https sur GitHub Pages ; vérification de la récitation au micro avec
   Tilawa (tilawa.dev, code MIT, modèle « lite » CC BY 4.0) dans « Réciter de mémoire » et les étapes « sans regarder » de la mémorisation
+- [x] v2.14 : dons via Ko-fi (don unique par défaut) à la place de Liberapay
 - [x] v2.12 : domaine sabaq.fr ; dons via Liberapay, avis par e-mail (contact@sabaq.fr) ; le navigateur est prié de ne pas
   effacer la progression (stockage persistant) ; reprise automatique de la progression des versions précédentes
 - [x] v2.11 : écran « Soutenir Sabaq » dans Moi (facultatif : tout reste gratuit, un don ne débloque rien ; dons pour

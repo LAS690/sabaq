@@ -4,7 +4,7 @@
    Le don ne débloque rien et n'est jamais proposé pendant une séance : seulement depuis l'écran Moi.
    Les liens sont vides tant qu'ils ne sont pas choisis : le bouton correspondant n'apparaît pas.
    ============================================================ */
-const DON_URL = "https://liberapay.com/Sabaq/donate";   // Liberapay : association, sans commission
+const DON_URL = "https://ko-fi.com/sabaq";   // Ko-fi : don unique par défaut, sans commission sur les dons
 const AVIS_URL = "mailto:contact@sabaq.fr?subject=Sabaq%20%C2%B7%20mon%20avis%20(b%C3%AAta)";
 function aboutRows(){
   return `<button class="set link" onclick="donView()"><span>Soutenir Sabaq <small class="mut">· facultatif</small></span></button>
@@ -26,7 +26,7 @@ function donView(){
     </ol>
     <p class="small mut">Transparence : chaque année, nous publierons le total reçu, les frais payés et à qui le reste a été donné.</p>
     ${DON_URL ? `<a class="btn wide" href="${DON_URL}" target="_blank" rel="noopener">${ic("heart")} Faire un don</a>
-      <p class="small mut center">Pour un don unique sur Liberapay, choisis « Renouvellement manuel » : rien ne sera prélevé ensuite (au plus un rappel par e-mail, à ignorer).</p>` : `<p class="small mut center">Le lien de don arrive bientôt, in shâ' Allâh.</p>`}
+      <p class="small mut center">Sur Ko-fi, le don est unique par défaut et ne demande pas de créer de compte.</p>` : `<p class="small mut center">Le lien de don arrive bientôt, in shâ' Allâh.</p>`}
   </div>
   <h3 class="sec">Sans dépenser un centime</h3>
   <div class="card">
