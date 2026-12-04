@@ -270,7 +270,7 @@ let RD = {p:1, ui:true};
 async function readMode(p){
   p = Math.max(1, Math.min(604, p || S.readPage || 1)); RD.p = p; S.readPage = p; save();
   if(!document.querySelector(".fs.reader")){
-    RD.from = CURPAGE && PASSAGES[CURPAGE] ? CURPAGE : curTab; setTab("quran");
+    RD.from = CURPAGE && PASSAGES[CURPAGE] ? CURPAGE : curTab; setTab("quran"); if(!isWarsh()) tlPreload();
     fullScreen(`<div class="fs reader ${RD.ui?"ui":""}"><div class="fsbar rtop"><button class="x" onclick="fsClose(readBack)" aria-label="Fermer">${ic("close")}</button><button id="rdh" class="small" onclick="fsClose(readHome)" aria-label="Aller à une sourate, un juz ou une page"></button><span id="rdgoal" class="pill"></span><button class="x" id="rdmark" onclick="toggleMark()" aria-label="Signet">${ic("bookmark")}</button>${isWarsh()?"":`<button class="x" onclick="readCheck()" aria-label="Lire à voix haute (vérification au micro)">${ic("mic")}</button>`}<button class="x" id="rdplay" onclick="readPlay()" aria-label="Écouter la page">${ic("play")}</button></div>
       <div id="rdpage" class="rpage" onclick="readTap(event)"></div>
       <div class="fsbar rbot"><button class="btn ghost icon" onclick="readMode(RD.p+1)" aria-label="Page suivante">${ic("back")}</button><input type="range" id="rdr" min="1" max="604" dir="rtl" value="${p}" oninput="$('#rdh').textContent='Page '+this.value" onchange="readMode(+this.value)"><button class="btn ghost icon" onclick="readMode(RD.p-1)" aria-label="Page précédente">${ic("chev")}</button></div></div>`, true);

@@ -2,6 +2,10 @@
 
 Les versions les plus récentes en premier. L'app en ligne : https://sabaq.fr/
 
+## v2.21
+
+Présentation au premier lancement (bienvenue, les onglets, installation sur l'écran d'accueil selon l'appareil), carte « Installe Sabaq » dans Aujourd'hui hors app installée (masquable 14 jours), panneau « Nouveautés » à chaque version avec contact pour les bugs et idées, section « L'app » dans Moi. Manzil : « portion » au lieu de « morceau ». Texte caché : toucher un mot le dévoile. Bouton pause (deux barres) au lieu du carré. Tilawa : si le vérificateur n'était pas encore chargé, un second toucher ouvre le micro (iOS), et il est préchargé dès l'ouverture du lecteur.
+
 ## v2.20
 
 Manzil repensé : on le récite morceau par morceau en plein écran, uniquement les versets qu'on sait (par ex. al-Baqara 60 à 70 seulement), texte caché avec indices, écoute du morceau, vérification au micro, puis « Oublié / Hésitant / Parfait » ; la progression du jour est gardée, un morceau oublié revient dans les récitations le lendemain. « Écouter tout » et « Je l'ai déjà récité » deviennent des options secondaires expliquées. Page d'une sourate épurée : 4 boutons (Écouter, Réciter, Cacher, Réglages), réglages repliés avec un résumé de ce qui est actif, tajwîd rangé dans les réglages. « Lire le Coran » devient un menu : reprendre, ou aller à une sourate, un juz ou une page ; le titre du lecteur ramène à ce menu. « Mes versets » : le texte des versets sus s'affiche sous la grille.

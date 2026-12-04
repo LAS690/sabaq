@@ -872,3 +872,19 @@ html.fits{overscroll-behavior:none}
 #mzrate{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:5;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.18)}
 #mzrate #mzsum{margin:0 0 8px;font-size:15px}
 #mzrate .rate .btn{padding:10px 4px}
+
+/* ---------- v2.21 : mot caché dévoilé, présentation, installation, nouveautés ---------- */
+.mw{cursor:pointer}.mw .w{display:none}.mw.rev .m{display:none}.mw.rev .w{display:inline;color:var(--am)}
+.intro{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:rgba(0,0,0,.4);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);animation:enter .3s;padding:16px}
+.inbox{background:var(--c1);border-radius:28px;padding:26px 22px 18px;width:min(380px,100%);max-height:calc(100dvh - 32px);overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.inslide{animation:enter .3s}.inslide h2{margin:6px 0 10px;font-size:24px}.inslide p{line-height:1.45}
+.inimg{width:76px;height:76px;border-radius:18px;box-shadow:var(--shadow)}
+.intabs{display:flex;flex-direction:column;gap:10px;margin:6px 0 12px}
+.intab{display:flex;align-items:center;gap:12px}.intab b{display:block}.intab small{color:var(--mut);font-size:13.5px}
+.indots{display:flex;justify-content:center;gap:7px;margin:16px 0 12px}.indots i{width:7px;height:7px;border-radius:50%;background:var(--c3)}.indots i.on{background:var(--ac);width:18px;border-radius:4px}
+.steps{padding-left:22px;margin:8px 0 12px;line-height:1.5}.steps li{margin-bottom:6px}
+.kbd{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:7px;background:var(--c2);vertical-align:-7px;color:var(--ac)}.kbd .ic{width:16px;height:16px}
+.instc{position:relative;padding-right:40px}.instx{position:absolute;top:8px;right:8px;width:28px;height:28px;border:0;border-radius:50%;background:var(--c2);color:var(--mut);display:grid;place-items:center;cursor:pointer}.instx .ic{width:14px;height:14px}
+.sheet{max-height:88dvh;overflow:auto}
+.news{margin:10px 0 14px}.newsi{display:flex;gap:10px;align-items:flex-start;margin-top:8px;font-size:15px;line-height:1.4}.newsi .ic{width:20px;height:20px;flex:none;color:var(--ac);margin-top:1px}
+.set.link small{margin-left:auto}

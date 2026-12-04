@@ -1,0 +1,104 @@
+/* ============================================================
+   Sabaq — v2.21 : présentation au premier lancement, installation sur l'écran d'accueil, nouveautés.
+   · Nouvel utilisateur : 3 écrans (bienvenue, les onglets, installer / ta progression), une seule fois.
+   · Utilisateur existant : à chaque nouvelle version, un panneau « Nouveautés » (une seule fois par version).
+   · Hors app installée : une carte discrète dans « Aujourd'hui » explique comment l'installer (masquable).
+   Champs sauvegardés : S.seenVer (dernière version vue), S.instHide (date où la carte a été masquée).
+   ============================================================ */
+const APP_VER = "2.21";
+const NEWS = [
+  ["2.21", [
+    ["mic", "Micro (Tilawa) plus fiable dans « Lire le Coran », même avec des écouteurs"],
+    ["eye", "Texte caché : touche un mot pour le dévoiler (Manzil, récitation, mémorisation)"],
+    ["spark", "Une présentation pour les nouveaux et l'aide pour installer l'app sur l'écran d'accueil"],
+  ]],
+  ["2.20", [
+    ["refresh", "Manzil : récite portion par portion, uniquement les versets que tu connais, avec indices et micro"],
+    ["quran", "Lire le Coran : reprends ta lecture ou choisis une sourate, un juz ou une page"],
+    ["gear", "Page d'une sourate plus simple : les réglages se replient"],
+    ["check", "Mes versets : le texte de ce que tu sais par cœur"],
+  ]],
+];
+const isStandalone = () => !!(navigator.standalone || matchMedia("(display-mode: standalone)").matches);
+const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints > 1);
+const isAndroid = () => /Android/.test(navigator.userAgent);
+let INSTALL_EVT = null;
+addEventListener("beforeinstallprompt", e=>{ e.preventDefault(); INSTALL_EVT = e; });
+addEventListener("appinstalled", ()=>{ INSTALL_EVT = null; track("installee","App installée"); });
+
+/* Les étapes d'installation, selon l'appareil */
+function installSteps(){
+  const share = `<span class="kbd">${ic("share")}</span>`;
+  if(isStandalone()) return `<p>Sabaq est déjà installée sur cet appareil.</p>`;
+  if(isIOS()){
+    const other = /CriOS|FxiOS|EdgiOS/.test(navigator.userAgent);
+    return `<ol class="steps">
+      <li>Touche le bouton Partager ${share} ${other ? "(en haut à droite, à côté de l'adresse)" : "en bas de Safari (ou en haut sur iPad)"}.</li>
+      <li>Fais défiler et choisis <b>« Sur l'écran d'accueil »</b>.</li>
+      <li>Touche <b>Ajouter</b>, puis ouvre Sabaq depuis son icône.</li></ol>
+      ${S.xp || memCount() ? `<div class="tip"><b>Ta progression actuelle</b> : sur iPhone, l'app installée ne voit pas les données de Safari. Avant d'installer, touche « Exporter ma progression » ci-dessous, puis dans l'app : Moi › Importer une progression.</div>
+      <button class="btn ghost wide" onclick="exportData()">${ic("download")} Exporter ma progression</button>` : ""}`;
+  }
+  if(INSTALL_EVT) return `<p>Ton navigateur peut installer Sabaq directement :</p><button class="btn wide" onclick="installNow()">${ic("download")} Installer Sabaq</button>`;
+  if(isAndroid()) return `<ol class="steps"><li>Ouvre le menu ⋮ du navigateur (en haut à droite).</li><li>Choisis <b>« Installer l'application »</b> ou <b>« Ajouter à l'écran d'accueil »</b>.</li><li>Ouvre Sabaq depuis son icône.</li></ol>`;
+  return `<ol class="steps"><li>Chrome ou Edge : touche l'icône d'installation à droite de la barre d'adresse.</li><li>Safari sur Mac : menu Fichier › <b>Ajouter au Dock</b>.</li></ol>`;
+}
+const installWhy = `<p class="small mut">Pourquoi ? L'app s'ouvre en plein écran comme une vraie application, fonctionne hors-ligne, et ta progression est mieux protégée : Safari peut effacer les données d'un site qu'on n'a pas ouvert depuis 7 jours, pas celles d'une app installée.</p>`;
+async function installNow(){
+  if(!INSTALL_EVT) return;
+  INSTALL_EVT.prompt(); try{ await INSTALL_EVT.userChoice; }catch(e){}
+  INSTALL_EVT = null; closeSheet();
+}
+function installOpen(){ track("installer-aide","Aide installation"); sheet(`<h3>Installer Sabaq sur l'écran d'accueil</h3>${installSteps()}${installWhy}<button class="btn ghost wide" onclick="closeSheet()">Fermer</button>`); }
+function installCardHTML(){
+  if(isStandalone() || !S.onboarded && !S.xp) return "";
+  if(S.instHide && daysBetween(S.instHide, today()) < 14) return "";
+  return `<div class="card instc"><button class="instx" onclick="S.instHide=today();save();this.closest('.instc').remove()" aria-label="Masquer">${ic("close")}</button>
+    <button class="task" style="padding:0;width:100%;background:none;border:0;text-align:left;color:inherit;font:inherit" onclick="installOpen()">${tile("download","#007aff")}<span class="grow"><b>Installe Sabaq sur ton écran d'accueil</b><small>Plein écran, hors-ligne, progression mieux protégée · 20 secondes</small></span></button></div>`;
+}
+
+/* Présentation (premier lancement) */
+let IN = 0;
+const INTRO = () => [
+  `<img class="inimg" src="icons/apple-touch-icon.png" alt=""><h2>Bienvenue dans Sabaq</h2>
+   <p>Apprendre à lire l'arabe du Coran, mémoriser des sourates et garder ses invocations, pas à pas, quelques minutes par jour.</p>
+   <p class="mut small">Gratuit, sans compte et sans publicité. Récitations de vrais récitants, aucune voix de synthèse.</p>`,
+  `<h2>Cinq onglets</h2><div class="intabs">
+   ${[["today","Aujourd'hui","ton programme du jour et ta série"],["learn","Apprendre","l'alphabet et la lecture, leçon après leçon"],["quran","Coran","lire, écouter, mémoriser, réciter au micro"],["dua","Douas","invocations du matin, du soir et du quotidien"],["me","Moi","objectifs, réglages, ta progression"]]
+     .map(([i,t,d])=>`<div class="intab"><span class="tileic" style="--t:var(--ac)">${ic(i)}</span><span><b>${t}</b><small>${d}</small></span></div>`).join("")}</div>
+   <p class="mut small">Glisse depuis le bord gauche de l'écran pour revenir en arrière.</p>`,
+  isStandalone()
+    ? `<h2>Ta progression reste chez toi</h2><p>Pas de compte : tout est gardé sur ce téléphone. Pour changer d'appareil, utilise Moi › Exporter ma progression.</p><p class="mut small">Un souci, une idée ? <b>contact@sabaq.fr</b></p>`
+    : `<h2>Installe l'app</h2>${installSteps()}${installWhy}`,
+];
+function introOpen(){
+  IN = 0; document.querySelector(".intro")?.remove();
+  const d = document.createElement("div"); d.className = "intro"; document.body.appendChild(d);
+  introDraw(); track("presentation","Présentation");
+}
+function introDraw(){
+  const d = document.querySelector(".intro"); if(!d) return; const L = INTRO();
+  d.innerHTML = `<div class="inbox"><div class="inslide" key="${IN}">${L[IN]}</div>
+    <div class="indots">${L.map((_,k)=>`<i class="${k===IN?"on":""}"></i>`).join("")}</div>
+    <button class="btn wide" onclick="${IN<L.length-1?"IN++;introDraw()":"introClose()"}">${IN<L.length-1?"Suivant":"Commencer"}</button>
+    ${IN<L.length-1?`<button class="btn ghost wide" onclick="introClose()">Passer</button>`:""}</div>`;
+}
+function introClose(){ document.querySelector(".intro")?.remove(); S.seenVer = APP_VER; save(); }
+
+/* Nouveautés (une fois par version, pour ceux qui utilisaient déjà l'app) */
+function newsOpen(all){
+  const list = all ? NEWS : NEWS.filter(([v])=>!S.seenVer || verLt(S.seenVer, v)).slice(0, S.seenVer ? 9 : 2);
+  S.seenVer = APP_VER; save();
+  sheet(`<h3>Nouveautés de Sabaq</h3>
+    ${list.map(([v,items])=>`<div class="news"><small class="mut">Version ${v}</small>${items.map(([i,t])=>`<div class="newsi">${ic(i)}<span>${t}</span></div>`).join("")}</div>`).join("")}
+    <div class="tip">Tu remarques un bug ou tu aimerais une nouvelle fonctionnalité ? Écris-nous : <a href="mailto:contact@sabaq.fr">contact@sabaq.fr</a></div>
+    <button class="btn wide" onclick="closeSheet()">Super</button>`);
+}
+const verLt = (a, b) => { const x = a.split(".").map(Number), y = b.split(".").map(Number); return x[0]<y[0] || (x[0]===y[0] && x[1]<y[1]); };
+/* Au lancement : présentation (nouveaux) ou nouveautés (anciens), une seule fois */
+function introCheck(){
+  if(S.seenVer === APP_VER) return;
+  const fresh = !S.onboarded && !S.xp && !memCount();
+  setTimeout(()=>{ if(document.querySelector(".bpop, .sheetbg, .intro") || document.body.classList.contains("in-session")) return;
+    fresh ? introOpen() : newsOpen(); }, 700);
+}

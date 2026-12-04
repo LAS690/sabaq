@@ -99,6 +99,7 @@ async function passageView(key, legacyTab, keep){ track("sourate","Sourate ouver
   if(legacyTab==="learn") return memoMode(key);
   if(legacyTab==="recite") return reciteMode(key);
   if(!await loadPassage(key)) return;
+  if(!isWarsh()) tlPreload();
   const st = pasStatus(key), T = hifzPlan(key), nd = planDone(key), sr = S.surSrs[key];
   const parts = key[0]==="S" && /\./.test(key) ? SURAH_PARTS[key.slice(1).split(".")[0]] : null, idx = parts ? parts.indexOf(key) : -1;
   let main;
@@ -274,10 +275,13 @@ function markMemorized(key, iv=1){
 /* Masquage progressif : 0 = caché, 1 = 1er mot, 2 = initiales, 3 = tout */
 function maskVerse(txt, lvl){
   if(lvl>=3) return txt;
-  const w = txt.split(" ");
-  if(lvl===2) return w.map(x=>AR_BASE.test(x)?`<span>${clusters(x)[0]}<span class="dim">…</span></span>`:x).join(" ");
-  if(lvl===1) return w[0]+" "+w.slice(1).map(()=>`<span class="dot3">•••</span>`).join(" ");
-  return w.map(()=>`<span class="dot3">•••</span>`).join(" ");
+  // chaque mot caché se dévoile quand on le touche (en orange : « aidé »)
+  const rv = (w, m) => `<span class="mw" onclick="event.stopPropagation();this.classList.add('rev')"><span class="m">${m}</span><span class="w">${w}</span></span>`;
+  return txt.split(" ").map((x,k)=>{
+    if(lvl===1 && k===0) return x;
+    if(lvl===2) return AR_BASE.test(x) ? rv(x, `${clusters(x)[0]}<span class="dim">…</span>`) : x;
+    return rv(x, `<span class="dot3">•••</span>`);
+  }).join(" ");
 }
 let hintLvl = 0, phonHint = false;
 const hintBtns = fn => `<div class="row center"><button class="btn ghost sm" onclick="hintLvl=(hintLvl+1)%4;${fn}">${ic("bulb")} ${["Indice : 1er mot","Indice : initiales","Tout afficher","Tout cacher"][hintLvl]}</button><button class="btn ghost sm ${phonHint?"on":""}" onclick="phonHint=!phonHint;${fn}">${ic("text")} ${phonHint?"Cacher la phonétique":"Phonétique"}</button></div>`;
@@ -305,7 +309,7 @@ async function memoMode(key){
     ${cur.hid?hintBtns(`memoMode('${key}')`):""}
     <div class="counter"><b>${c}</b><small> / ${cur.n} fois</small></div>
     <div class="row center"><button class="btn ghost" onclick="playRefs(${JSON.stringify(cur.vs.map(v=>p.refs[v]))},{onVerse:i=>hlVerse(i<0?-1:${JSON.stringify(cur.vs)}[i])})">${ic("speaker")} Écouter</button>
-      ${cur.hid?"":`<button class="btn ghost" onclick="autoLoop('${key}','${cur.id}')">${ic("repeat")} ×${cur.n-c} en boucle</button>`}<button class="btn ghost" onclick="stopAudio()" aria-label="Arrêter">${ic("stop")}</button></div>
+      ${cur.hid?"":`<button class="btn ghost" onclick="autoLoop('${key}','${cur.id}')">${ic("repeat")} ×${cur.n-c} en boucle</button>`}<button class="btn ghost" onclick="stopAudio()" aria-label="Pause">${ic("pause")}</button></div>
     ${cur.hid?`<button class="btn wide mic" onclick="memoCheck('${key}','${cur.id}')">${ic("mic")} Réciter au micro (vérification)</button>`:""}
     <button class="btn wide big" onclick="stepPlus('${key}','${cur.id}')">${ic("check")} ${cur.hid?"Je l'ai récité":"Je l'ai lu"}</button>
     <p class="small mut center">${cur.hid?"Bloqué ? Prends un indice, puis recommence : c'est l'effort pour se souvenir qui fixe la mémoire.":"Lis à voix haute en imitant le récitant."}</p>
@@ -359,7 +363,7 @@ async function reciteMode(key){
   toTop(); $("#app").innerHTML = `<div class="session">${fullTop(`passageView('${key}')`, `Réciter · ${P(key).title}${rest?` · encore ${rest} après`:""}`)}
   <div class="card"><h3>Récite tout le passage de mémoire</h3><p class="mut small">À voix haute, idéalement devant quelqu'un. Le texte est caché : prends un indice seulement si tu bloques, puis évalue-toi honnêtement.</p>
   <button class="btn wide mic" onclick="reciteCheck('${key}')">${ic("mic")} Vérifier ma récitation au micro</button>
-  ${hintBtns(`reciteMode('${key}')`)}<div class="row center"><button class="btn ghost sm" onclick="playRefs(${refsJS(key)},{onVerse:hlVerse})">${ic("speaker")} Écouter le récitant</button><button class="btn ghost sm" onclick="stopAudio()" aria-label="Arrêter">${ic("stop")}</button></div></div>
+  ${hintBtns(`reciteMode('${key}')`)}<div class="row center"><button class="btn ghost sm" onclick="playRefs(${refsJS(key)},{onVerse:hlVerse})">${ic("speaker")} Écouter le récitant</button><button class="btn ghost sm" onclick="stopAudio()" aria-label="Pause">${ic("pause")}</button></div></div>
   <div id="rcbox"><div class="verses">${versesHTML(key,{mask:hintLvl, phon:phonHint})}</div></div>
   <div class="card center" id="rcrate"><p id="rcsum"><b>Comment ça s'est passé ?</b></p><div class="rate">
     <button class="btn red" onclick="rateSurah('${key}',0)">Oublié<small>revoir demain</small></button>

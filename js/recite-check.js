@@ -44,7 +44,16 @@ function tlStart(refs, box, opts={}){
     try{
       const {T, t} = await tilawaLoad();
       if(TLC !== me) return;
-      if(!prepared) prepared = T.prepareMicrophone();
+      if(!prepared){
+        // iOS n'ouvre le micro (et son traitement audio) que pendant un toucher : si le vérificateur vient
+        // seulement d'être chargé, le toucher d'origine est passé → on demande un second toucher.
+        await new Promise(res=>{
+          stat(`<button class="btn" id="tlgo">${ic("mic")} Toucher pour démarrer le micro</button>`);
+          const b = document.getElementById("tlgo"); if(!b) return res();
+          b.onclick = ev => { ev.stopPropagation(); try{ prepared = T.prepareMicrophone(); }catch(e){} stat(`${ic("mic")} Ouverture du micro…`); res(); };
+        });
+        if(TLC !== me) return;
+      }
       const s0 = refs[0][0], one = refs.every(r=>r[0]===s0);
       const session = one ? t.startMemorization({surah:s0, fromAyah:refs[0][1], toAyah:refs[refs.length-1][1]}, {confirm:{after:"next-word"}}) : t.startFreeRecitation();
       me.session = session;

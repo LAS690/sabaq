@@ -57,7 +57,7 @@ async function memText(n){
   try{ await ensureSurahs([n]); }catch(e){ return; }
   if(!$("#mtext")) return;
   $("#mtext").innerHTML = `<h3 class="sec">Ce que tu sais par cœur</h3>
-  <div class="row" style="margin:0 0 8px"><button class="btn ghost sm" onclick='playRefs(${JSON.stringify(refs)},{onVerse:v=>{ $$("#mtext .verse-w").forEach(x=>x.classList.remove("hl")); const e=$("#mt"+v); if(e) e.classList.add("hl"); }})'>${ic("speaker")} Tout écouter</button><button class="btn ghost sm" onclick="stopAudio();$$('#mtext .verse-w').forEach(x=>x.classList.remove('hl'))" aria-label="Arrêter">${ic("stop")}</button></div>
+  <div class="row" style="margin:0 0 8px"><button class="btn ghost sm" onclick='playRefs(${JSON.stringify(refs)},{onVerse:v=>{ $$("#mtext .verse-w").forEach(x=>x.classList.remove("hl")); const e=$("#mt"+v); if(e) e.classList.add("hl"); }})'>${ic("speaker")} Tout écouter</button><button class="btn ghost sm" onclick="stopAudio();$$('#mtext .verse-w').forEach(x=>x.classList.remove('hl'))" aria-label="Pause">${ic("pause")}</button></div>
   <div class="verses mverses">${refs.map((r,k)=>`<div id="mt${k}" class="verse-w" onclick='playRefs([${JSON.stringify(r)}])'><div class="verse ar">${verseShow(r)} <span class="vn">﴿${r[1]}﴾</span></div>${S.set.phon && !isWarsh() ? `<div class="ph">${versePhon(r).join(" ")}</div>` : ""}</div>`).join("")}</div>`;
 }
 function memToggle(n, a){

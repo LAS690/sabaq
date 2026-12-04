@@ -85,6 +85,7 @@ function todayView(){
 
   $("#app").innerHTML = largeTitle("Aujourd'hui", todayLabel(), `<div class="hstats"><span class="st fl ${st?"":"off"}" title="Jours d'affilée">${ic("flame")}${st}</span><span class="st fz" title="Gels : protègent ta série si tu manques un jour">${ic("snow")}${S.freeze}</span></div>`) + `
   ${!S.onboarded && !LESSONS.some(l=>isDone(l.id)) ? welcomeCard() : ""}
+  ${installCardHTML()}
   <div class="card goal"><div class="ring" style="--p:${g*100}"><span><b>${xpToday()}</b><small>/ ${S.goal} XP</small></span></div><div class="grow"><div class="gt">${g>=1?"Objectif atteint 🎉":greeting()}</div><p>${g>=1?"Tout ce que tu fais en plus renforce ta mémoire.":"10 à 15 minutes par jour suffisent : la régularité fait la mémoire."}</p></div></div>
   ${weekHTML()}
   <h3 class="sec">Ton programme</h3>
@@ -278,6 +279,14 @@ function meView(){
 
   <h3 class="sec">Sabaq</h3>
   <div class="group">${aboutRows()}</div>
+
+  <h3 class="sec">L'app</h3>
+  <div class="group">
+    <button class="set link" onclick="newsOpen(true)"><span>Nouveautés</span><small class="mut">v${APP_VER}</small></button>
+    ${isStandalone() ? "" : `<button class="set link" onclick="installOpen()"><span>Installer sur l'écran d'accueil</span></button>`}
+    <button class="set link" onclick="introOpen()"><span>Revoir la présentation</span></button>
+    <a class="set link" href="mailto:contact@sabaq.fr" style="text-decoration:none"><span>Signaler un bug, proposer une idée</span></a>
+  </div>
 
   <h3 class="sec">Données</h3>
   <div class="group">
