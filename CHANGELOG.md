@@ -2,6 +2,10 @@
 
 Les versions les plus récentes en premier. L'app en ligne : https://sabaq.fr/
 
+## v2.25
+
+Le numéro affiché dans Moi (Nouveautés) est maintenant la version réellement chargée ; le panneau Nouveautés suit sa propre liste.
+
 ## v2.24
 
 Statistiques anonymes (GoatCounter, sans cookie ni identifiant) : bilan du jour une fois par jour et par appareil, en tranches (ancienneté, série, niveau, versets, XP de la veille, objectif, app installée ou navigateur, type d'appareil, Mushaf, leçons) ; fonctions utilisées (une fois par jour) ; parcours des nouveaux (présentation, premier choix, première leçon) ; erreurs JavaScript (version, fichier, ligne, message court, 5 au plus par lancement). Textes de vie privée mis à jour.

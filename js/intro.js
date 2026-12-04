@@ -5,7 +5,9 @@
    · Hors app installée : une carte discrète dans « Aujourd'hui » explique comment l'installer (masquable).
    Champs sauvegardés : S.seenVer (dernière version vue), S.instHide (date où la carte a été masquée).
    ============================================================ */
-const APP_VER = "2.22";
+/* APP_VER : la version réellement chargée (lue dans index.html, une seule source) ; NEWS_VER : la dernière version qui a des nouveautés à montrer */
+const APP_VER = (document.querySelector("script[src*=\"core.js\"]")?.src.match(/v=([\d.]+)/) || [,"?"])[1];
+const NEWS_VER = () => NEWS[0][0];
 const NEWS = [
   ["2.22", [
     ["medal", "25 nouveaux badges (Al-Mulk, Yâ-Sîn, 100 jours, zéro faute au micro…) et tes prochains objectifs dans Moi"],
@@ -91,12 +93,12 @@ function introDraw(){
     <button class="btn wide" onclick="${IN<L.length-1?"IN++;introDraw()":"funnel('2-presentation-finie','présentation finie');introClose()"}">${IN<L.length-1?"Suivant":"Commencer"}</button>
     ${IN<L.length-1?`<button class="btn ghost wide" onclick="funnel('2-presentation-passee','présentation passée');introClose()">Passer</button>`:""}</div>`;
 }
-function introClose(){ document.querySelector(".intro")?.remove(); S.seenVer = APP_VER; save(); }
+function introClose(){ document.querySelector(".intro")?.remove(); S.seenVer = NEWS_VER(); save(); }
 
 /* Nouveautés (une fois par version, pour ceux qui utilisaient déjà l'app) */
 function newsOpen(all){
   const list = all ? NEWS : NEWS.filter(([v])=>!S.seenVer || verLt(S.seenVer, v)).slice(0, S.seenVer ? 9 : 2);
-  S.seenVer = APP_VER; save();
+  S.seenVer = NEWS_VER(); save();
   sheet(`<h3>Nouveautés de Sabaq</h3>
     ${list.map(([v,items])=>`<div class="news"><small class="mut">Version ${v}</small>${items.map(([i,t])=>`<div class="newsi">${ic(i)}<span>${t}</span></div>`).join("")}</div>`).join("")}
     <div class="tip">Tu remarques un bug ou tu aimerais une nouvelle fonctionnalité ? Écris-nous : <a href="mailto:contact@sabaq.fr">contact@sabaq.fr</a></div>
@@ -105,7 +107,7 @@ function newsOpen(all){
 const verLt = (a, b) => { const x = a.split(".").map(Number), y = b.split(".").map(Number); return x[0]<y[0] || (x[0]===y[0] && x[1]<y[1]); };
 /* Au lancement : présentation (nouveaux) ou nouveautés (anciens), une seule fois */
 function introCheck(){
-  if(S.seenVer === APP_VER) return;
+  if(S.seenVer === NEWS_VER()) return;
   const fresh = !S.onboarded && !S.xp && !memCount();
   setTimeout(()=>{ if(document.querySelector(".bpop, .sheetbg, .intro") || document.body.classList.contains("in-session")) return;
     fresh ? introOpen() : newsOpen(); }, 700);
