@@ -62,7 +62,7 @@ const todayLabel = () => new Date().toLocaleDateString("fr-FR",{weekday:"long", 
 const scroller = () => document.scrollingElement || document.documentElement;
 const scrollY0 = () => window.scrollY || scroller().scrollTop || 0;
 const scrollToY = y => window.scrollTo({top:y, left:0, behavior:"instant"});
-function toTop(){ scrollToY(0); }
+function toTop(){ scrollToY(0); fitsSoon(); }
 // Titre compact (façon iOS) : quand le grand titre sort de l'écran, il apparaît en petit dans une barre en verre
 function syncTopbar(){
   const s = scroller(), bar = document.getElementById("topbar"); if(!s || !bar) return;
@@ -100,6 +100,12 @@ addEventListener("resize", fixGap); addEventListener("orientationchange", ()=>se
    La taille du texte coranique se règle dans Moi › Affichage. */
 ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t, e=>e.preventDefault(), {passive:false}));
 document.addEventListener("touchmove", e=>{ if(e.touches.length>1) e.preventDefault(); }, {passive:false});
+
+/* Page qui tient dans l'écran : on coupe le rebond élastique de Safari (sinon la page « bouge » pour rien) */
+function fitsCheck(){ document.documentElement.classList.toggle("fits", document.documentElement.scrollHeight <= innerHeight + 1); }
+function fitsSoon(){ requestAnimationFrame(fitsCheck); setTimeout(fitsCheck, 350); }
+addEventListener("resize", fitsCheck);
+addEventListener("DOMContentLoaded", ()=>{ const a = document.getElementById("app"); if(a && "ResizeObserver" in window) new ResizeObserver(fitsCheck).observe(a); fitsCheck(); });
 
 /* ---------- Panneau du bas (remplace les fenêtres confirm() de Safari) ---------- */
 function sheet(html){

@@ -32,7 +32,7 @@ html{-webkit-text-size-adjust:100%;background:var(--bg)}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--tx);font:16px/1.45 var(--font);-webkit-font-smoothing:antialiased}
 /* La page défile normalement (comme tout site) : Safari sur iPhone fait passer le contenu sous sa barre
    d'adresse flottante et sous l'heure, sans bande vide. */
-#scroller{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+#scroller{padding-bottom:calc(max(10px, env(safe-area-inset-bottom) - 14px) + 64px)}   /* juste la hauteur de la barre d'onglets */
 body.in-session #scroller{padding-bottom:0}
 body.in-session nav,body.in-session .navfade,body.in-session #topbar{display:none}
 main{max-width:720px;margin:auto;padding:calc(10px + env(safe-area-inset-top)) 18px 24px}
@@ -456,7 +456,7 @@ nav .brand img{width:30px;height:30px;border-radius:8px}
   border:1px solid var(--navbd);box-shadow:var(--navsh);opacity:0;pointer-events:none;transition:opacity .25s,transform .3s cubic-bezier(.2,.8,.2,1)}
 #mini.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 body.in-session #mini{display:none}
-body.has-mini #scroller{padding-bottom:calc(166px + env(safe-area-inset-bottom))}
+body.has-mini #scroller{padding-bottom:calc(max(10px, env(safe-area-inset-bottom) - 14px) + 136px)}
 .mi-main{flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:none;border:0;color:var(--tx);font:inherit;text-align:left;cursor:pointer;padding:0}
 .mi-main b{display:block;font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mi-main small{display:block;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -829,3 +829,16 @@ html:has(.fs.aq){overflow:hidden;overscroll-behavior:none}
 body.edging #app{box-shadow:-10px 0 30px rgba(0,0,0,.14);background:var(--bg);will-change:transform}
 #app.pgback{animation:pgback .3s cubic-bezier(.2,.8,.2,1)}
 @keyframes pgback{from{transform:translateX(-28%);opacity:.5}}
+
+/* ---------- v2.18 : pas de défilement inutile, « Mes versets » ---------- */
+body.in-session main{padding-bottom:0}
+.fs{box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom)}
+.fs.aq{height:100dvh}
+html.fits{overscroll-behavior:none}
+.bigstat.link{width:100%;background:none;border:0;padding:0;text-align:left;color:var(--tx);font:inherit;cursor:pointer}
+.bigstat .chevr{margin-left:auto;align-self:center;color:var(--mut2)}.bigstat .chevr .ic{width:18px;height:18px}
+.vgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin:4px 0 14px}
+.vgrid button{height:42px;border:0;border-radius:12px;background:var(--c1);box-shadow:var(--shadow);color:var(--mut);font:600 14px var(--font);cursor:pointer;transition:background .15s,color .15s}
+.vgrid button.on{background:var(--ac);color:#fff}
+.mfirst{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px}
+.mfirst input{width:64px;padding:7px 8px;border-radius:10px;border:.5px solid var(--sep);background:var(--c2);color:var(--tx);font:600 15px var(--font);text-align:center}

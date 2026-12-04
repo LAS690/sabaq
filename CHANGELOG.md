@@ -2,6 +2,10 @@
 
 Les versions les plus récentes en premier. L'app en ligne : https://sabaq.fr/
 
+## v2.18
+
+Plus de défilement inutile : la marge sous le contenu correspond juste à la barre d'onglets, les écrans plein écran tiennent dans l'écran, et une page qui tient dans l'écran ne rebondit plus. Nouvelle page « Mes versets » (en touchant le compteur de versets dans Coran) : les versets sus, sourate par sourate, et la correction verset par verset ; on peut dire qu'on ne connaît qu'une partie d'une sourate (« Je connais les versets 1 à N », ou « Une partie seulement » depuis la page d'une sourate). Les révisions et le manzil suivent ces corrections.
+
 ## v2.17
 
 Tests de l'alphabet sur une seule page, sans défilement ; les fenêtres de confirmation de Safari remplacées par un panneau en bas d'écran ; « Je le connais déjà » propose aussitôt la sourate suivante du programme (la voir, ou dire qu'on la connaît aussi, à la suite) ; retour à l'écran précédent en glissant depuis le bord gauche, la page suivant le doigt.
