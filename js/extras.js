@@ -189,7 +189,7 @@ function aqPick(k){
     if(AQ.tried) setTimeout(()=>playLetter(i), 400);
   }
 }
-function aqEnd(){
+function aqEnd(){ use("alphabet-test");
   const n = AQ.ids.length, miss = uniq(AQ.miss), xp = Math.ceil(AQ.ok/3);
   if(!AQ.paid){ AQ.paid = true; if(xp) addXP(xp); }
   fullScreen(`<div class="fs aq">${aqBar()}<div class="lcard in-l"><div class="bignum">${AQ.ok} / ${n}</div>

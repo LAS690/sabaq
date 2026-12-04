@@ -15,7 +15,7 @@ function donView(){ track("soutenir","Écran Soutenir");
   setTab("me");
   $("#app").innerHTML = `${back("go('me')","Moi")}${largeTitle("Soutenir Sabaq", "Facultatif")}
   <div class="card">
-    <p><b>Sabaq est gratuit, en entier, pour tout le monde.</b> Pas de publicité, pas de compte, pas de version payante, et ta progression ne quitte jamais ton téléphone. Seules les visites sont comptées, anonymement et sans cookie, pour savoir combien de personnes utilisent Sabaq. Un don ne débloque rien : tout est déjà à toi.</p>
+    <p><b>Sabaq est gratuit, en entier, pour tout le monde.</b> Pas de publicité, pas de compte, pas de version payante, et ta progression ne quitte jamais ton téléphone. Seules des statistiques anonymes sont comptées, sans cookie ni identifiant (visites, tranches de progression comme « série de 3 à 6 jours », fonctions utilisées, erreurs techniques), pour améliorer Sabaq. Un don ne débloque rien : tout est déjà à toi.</p>
   </div>
   <h3 class="sec">Si tu veux aider</h3>
   <div class="card">

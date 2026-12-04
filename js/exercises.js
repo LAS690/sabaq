@@ -272,6 +272,8 @@ function finishSession(){
   let bonus = 5 + (firstTry?3:0); addXP(bonus);
   if(SES.onDone) try{ SES.onDone(); }catch(e){}
   if(SES.lesson && SES.ko===0 && SES.ok>0) stat("perfect");
+  use(SES.lesson ? "lecon" : "quiz");
+  if(SES.lesson && !LESSONS.some(l=>l.id!==SES.lesson && isDone(l.id)) && !isDone(SES.lesson)) funnel("4-1re-lecon-finie", "1re leçon terminée");
   if(SES.lesson){ const prev=S.done[SES.lesson]; S.done[SES.lesson] = {d:today(), acc:Math.max(acc, prev?.acc||0)}; save(); }
   const goalNow = !before && xpToday() >= S.goal;
   if(SES.teachOnly){ const after=SES.after; LAST_SES=SES; SES=null; toast("Explications revues ✔"); return eval(after); }

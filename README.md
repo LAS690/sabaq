@@ -40,7 +40,7 @@ Pas besoin de store : c'est une application web installable, qui marche ensuite 
 - Aucun compte, aucune publicité.
 - La progression est enregistrée **uniquement sur le téléphone** (export / import possible depuis l'écran Moi).
 - La vérification de la récitation tourne sur l'appareil : le son ne quitte jamais le téléphone.
-- Seules les visites sont comptées, anonymement et sans cookie ([GoatCounter](https://www.goatcounter.com/)), pour savoir combien de personnes utilisent Sabaq.
+- Seules des statistiques anonymes sont comptées, sans cookie ni identifiant ([GoatCounter](https://www.goatcounter.com/)) : visites, tranches de progression (par ex. « série de 3 à 6 jours », jamais de valeur exacte), fonctions utilisées dans la journée et erreurs techniques. Rien ne permet de reconnaître une personne.
 
 ## Soutenir et contacter
 

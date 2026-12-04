@@ -2,6 +2,14 @@
 
 Les versions les plus récentes en premier. L'app en ligne : https://sabaq.fr/
 
+## v2.24
+
+Statistiques anonymes (GoatCounter, sans cookie ni identifiant) : bilan du jour une fois par jour et par appareil, en tranches (ancienneté, série, niveau, versets, XP de la veille, objectif, app installée ou navigateur, type d'appareil, Mushaf, leçons) ; fonctions utilisées (une fois par jour) ; parcours des nouveaux (présentation, premier choix, première leçon) ; erreurs JavaScript (version, fichier, ligne, message court, 5 au plus par lancement). Textes de vie privée mis à jour.
+
+## v2.23
+
+Rappel de sauvegarde déplacé dans la section Données, en bas de Moi, au ton plus discret.
+
 ## v2.22
 
 Badges : 25 nouveaux (52 en tout), rangés par catégorie avec la progression chiffrée (37 / 100), et les « prochains objectifs » dans Moi ; les badges déjà obtenus restent. Niveaux : un titre (Premiers pas, Apprenti, Élève assidu…) et un gel de série offert à chaque niveau (3 au plus), avec une explication de l'XP. Partage de la progression en image (faite sur le téléphone). Manzil : « Écouter et répéter » (talqîn) sur la portion, historique par portion et liste « À consolider ». Lecteur : répéter en boucle une plage de versets de la page. Rappel de sauvegarde dans Moi (jamais exportée ou depuis plus de 30 jours).

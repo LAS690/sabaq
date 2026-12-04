@@ -44,7 +44,7 @@ function dmNext(){
   const st = S.duaMem[DMX.key] || {lvl:0, b:-1};
   if(DMX.lvl < 4){ DMX.lvl++; DMX.shown.clear(); st.lvl = Math.max(st.lvl||0, DMX.lvl); S.duaMem[DMX.key] = st; save(); sfx("ok"); return dmDraw(); }
   st.lvl = 4; st.b = 0; st.due = addDays(today(), DM_DAYS[0]); st.learned = st.learned || today(); S.duaMem[DMX.key] = st;
-  addXP(5); save(); sfx("win"); confetti(); stat("duas");
+  addXP(5); save(); sfx("win"); confetti(); stat("duas"); use("doua-apprise");
   dmDone("Invocation mémorisée !", `Tu la réciteras de mémoire ${dueLabel ? dueLabel(st.due) : "demain"}.`);
 }
 function dmRate(q){

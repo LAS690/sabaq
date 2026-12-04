@@ -79,7 +79,7 @@ const INTRO = () => [
     ? `<h2>Ta progression reste chez toi</h2><p>Pas de compte : tout est gardé sur ce téléphone. Pour changer d'appareil, utilise Moi › Exporter ma progression.</p><p class="mut small">Un souci, une idée ? <b>contact@sabaq.fr</b></p>`
     : `<h2>Installe l'app</h2>${installSteps()}${installWhy}`,
 ];
-function introOpen(){
+function introOpen(){ if(!S.seenVer) funnel("1-presentation-vue", "présentation vue");
   IN = 0; document.querySelector(".intro")?.remove();
   const d = document.createElement("div"); d.className = "intro"; document.body.appendChild(d);
   introDraw(); track("presentation","Présentation");
@@ -88,8 +88,8 @@ function introDraw(){
   const d = document.querySelector(".intro"); if(!d) return; const L = INTRO();
   d.innerHTML = `<div class="inbox"><div class="inslide" key="${IN}">${L[IN]}</div>
     <div class="indots">${L.map((_,k)=>`<i class="${k===IN?"on":""}"></i>`).join("")}</div>
-    <button class="btn wide" onclick="${IN<L.length-1?"IN++;introDraw()":"introClose()"}">${IN<L.length-1?"Suivant":"Commencer"}</button>
-    ${IN<L.length-1?`<button class="btn ghost wide" onclick="introClose()">Passer</button>`:""}</div>`;
+    <button class="btn wide" onclick="${IN<L.length-1?"IN++;introDraw()":"funnel('2-presentation-finie','présentation finie');introClose()"}">${IN<L.length-1?"Suivant":"Commencer"}</button>
+    ${IN<L.length-1?`<button class="btn ghost wide" onclick="funnel('2-presentation-passee','présentation passée');introClose()">Passer</button>`:""}</div>`;
 }
 function introClose(){ document.querySelector(".intro")?.remove(); S.seenVer = APP_VER; save(); }
 

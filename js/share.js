@@ -69,4 +69,4 @@ async function shareGo(){
 function shareSave(){
   const a = document.createElement("a"); a.href = URL.createObjectURL(SHARE_BLOB); a.download = `sabaq-progression-${today()}.png`; a.click(); shareDone();
 }
-function shareDone(){ track("partage","Progression partagée"); if(!(S.stats||{}).share) stat("share"); }
+function shareDone(){ use("partage"); track("partage","Progression partagée"); if(!(S.stats||{}).share) stat("share"); }

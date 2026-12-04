@@ -54,7 +54,7 @@ function tbTap(){
   TB.n++; TB.total++; haptic(TB.n%33===0?"ok":"light");
   if(st[2] && TB.n >= st[2]){
     if(TB.s < TASBIH_PRESETS[TB.p].steps.length-1){ TB.s++; TB.n = 0; sfx("ok"); }
-    else { sfx("win"); confetti(); addXP(2); stat("tasbih"); toast("Tasbîḥ terminé, qu'Allah l'accepte"); TB.s = 0; TB.n = 0; }
+    else { sfx("win"); confetti(); addXP(2); stat("tasbih"); use("tasbih"); toast("Tasbîḥ terminé, qu'Allah l'accepte"); TB.s = 0; TB.n = 0; }
     return tbDraw();
   }
   const b = $("#tbn"); if(b) b.textContent = TB.n;

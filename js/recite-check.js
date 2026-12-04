@@ -97,7 +97,7 @@ async function tlFinish(){
   mistakes.forEach(m=>{ const el = document.getElementById(tlKey(m.location.surah, m.location.ayah, m.location.word)); el?.classList.add("ko"); });
   const coverage = c.words.length ? (c.far+1)/c.words.length : 0;
   errRecord(mistakes, c.words.filter((_,i)=>i<=c.far));
-  if(typeof stat==="function"){ stat("tilawa"); if(!mistakes.length && coverage >= .9) stat("tlperfect"); }
+  use("micro"); if(typeof stat==="function"){ stat("tilawa"); if(!mistakes.length && coverage >= .9) stat("tlperfect"); }
   document.querySelectorAll(".tlw:not(.ok):not(.ko)").forEach(el=>el.classList.add("miss"));     // non récités : affichés en gris
   TLC = null;
   if(stat) stat.innerHTML = `${ic("check")} Vérification terminée`;

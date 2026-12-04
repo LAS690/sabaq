@@ -82,6 +82,7 @@ const readToday = () => (S.read.days[today()]||[]).length;
 function markPageRead(p){
   setTimeout(()=>{ if(RD.p!==p || !document.querySelector(".fs.reader")) return;      // compté après 6 s sur la page
     const d = today(), list = S.read.days[d] || [];
+    use("lecture");
     if(!list.includes(p)){ list.push(p); S.read.days[d] = list; addXP(1); save();
       if(S.read.goal && list.length===S.read.goal){ sfx("win"); confetti(); toast("Objectif de lecture atteint, mâ shâ' Allâh !"); } }
     readGoalChip();
@@ -208,7 +209,7 @@ function readLoopOpen(){
     <button class="btn wide" onclick="readLoopGo()">${ic("repeat")} Lancer la répétition</button>
     <button class="btn ghost wide" onclick="closeSheet()">Fermer</button>`);
 }
-function readLoopGo(){
+function readLoopGo(){ use("lecture-boucle");
   let a = +$("#rl1").value, b = +$("#rl2").value; if(a > b) [a, b] = [b, a];
   const rep = +$("#rlr").value, loops = +$("#rln").value, p = RD.p, all = pageRefs(p), refs = all.slice(a, b+1);
   const open = () => document.querySelector(".fs.reader") && RD.p===p;

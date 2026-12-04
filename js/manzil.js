@@ -101,7 +101,7 @@ async function mzRender(u, ctx){ const tk = ++mzTok;
   toTop(); tlPreload();
 }
 /* Talqîn sur la portion : le récitant lit un verset, se tait le temps de le répéter, puis passe au suivant */
-function mzTalqin(){
+function mzTalqin(){ use("manzil-talqin");
   const u = MZU?.u; if(!u) return;
   playRefs(u.refs, {talqin:true, onGap:(v,g)=>talqinGap($("#v"+v), g), onVerse:v=>{ hlVerse(v<0?-1:v); if(v<0) talqinGap(null,false); }});
   toast("Le récitant lit un verset, puis te laisse le répéter");
@@ -152,6 +152,7 @@ function mzWeakHTML(){
 function mzEnd(){ mzTok++;
   const m = mzToday(); if(!m) return manzilView();
   const o = mzSet(), first = !o.done[today()];
+  use("manzil");
   if(first){ o.done[today()] = 1; addXP(5 + Math.min(15, Math.round(m.refs.length/10))); confetti(); sfx("win"); save(); }
   const weak = m.units.map((u,i)=>[u,i]).filter(([u])=>mzQ(u)!=null && mzQ(u)<2);
   $("#app").innerHTML = `<div class="session">${fullTop("manzilView()", "Manzil du jour", 100)}<div class="card center"><div class="stars">${ic("trophy","on")}</div><h2>Manzil du jour terminé</h2>
@@ -162,7 +163,7 @@ function mzEnd(){ mzTok++;
   toTop();
 }
 function mzListen(){ const m = mzToday(); if(!m) return; playRefs(m.refs); toast("Le récitant lit les versets du jour"); }
-function mzDone(){
+function mzDone(){ use("manzil-declare");
   const o = mzSet(), m = mzToday(); if(!m) return;
   if(!o.done[today()]){ o.done[today()] = 1; addXP(5 + Math.min(15, Math.round(m.refs.length/10))); sfx("win"); toast("Manzil du jour fait, qu'Allah te le fasse garder"); }
   save(); manzilView();

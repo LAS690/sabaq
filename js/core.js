@@ -23,7 +23,7 @@ const clusters = w => { const o=[]; for(const ch of w){ if((AR_MARK.test(ch)||ch
 const KEY = "sabaq_v1";
 const KEY_V1 = "iqra_v1";     // clé des versions ≤ 2.11 : reprise automatique, jamais effacée avant d'avoir été recopiée
 const DEFAULTS = {
-  xp:0, days:{}, goal:25, read:{goal:0, days:{}, marks:[]}, conf:{}, freeze:1, frozen:{}, remind:"19:00", placement:null, done:{}, srs:{}, hifz:{}, surSrs:{}, mem:{}, unlockAll:false, onboarded:false, seenVer:"", instHide:"", lvSeen:0, lastExport:"",
+  xp:0, days:{}, goal:25, read:{goal:0, days:{}, marks:[]}, conf:{}, freeze:1, frozen:{}, remind:"19:00", placement:null, done:{}, srs:{}, hifz:{}, surSrs:{}, mem:{}, unlockAll:false, onboarded:false, seenVer:"", instHide:"", lvSeen:0, lastExport:"", firstDay:"", statDay:"", useDay:{},
   hifzMode:"surah", hifzOrder:"amma",
   set:{ rec:"Husary_Muallim_128kbps", sp:1, gap:700, rpt:3, loops:1, B:3, r1:3, r2:3, sfx:true,
         phon:true, arSize:1, theme:"auto", translit:true, rptOn:false, lmode:"", wbw:true, accent:"vert", haptic:true, kid:false }
@@ -51,6 +51,23 @@ function track(path, title){
   const a = {path, title: title || path, event: !path.startsWith("/")};
   try { window.goatcounter?.count ? goatcounter.count(a) : window.GC_Q?.push(a); } catch(e){}
 }
+/* Erreurs : envoyées anonymement (version, fichier, ligne, message court) pour repérer les bugs au plus vite.
+   Ignorées : scripts d'extensions ou d'autres sites, erreurs muettes du navigateur (lecture audio interrompue…). */
+let ERRN = 0;
+function reportError(msg, src, line){
+  try{
+    msg = String(msg || "").replace(/https?:\/\/\S+/g, "").slice(0, 100).trim();
+    src = String(src || "");
+    if(!msg || ERRN >= 5 || /^Script error/i.test(msg)) return;
+    if(/^https?:/.test(src) && !src.includes(location.host)) return;
+    if(/AbortError|NotAllowedError|play\(\) request|interrupted by a call to pause|The operation was aborted/i.test(msg)) return;
+    ERRN++;
+    const file = src.split("/").pop().split("?")[0] || "inconnu", v = (document.querySelector("script[src*=\"core.js\"]")?.src.match(/v=([\d.]+)/) || [,"?"])[1];
+    track(`erreur/v${v}/${file}:${line||0}/${msg.replace(/[^\w\s'().:-]/g, "").replace(/\s+/g, "-").slice(0, 60)}`, `Erreur v${v} · ${file}:${line||0} · ${msg}`);
+  }catch(e){}
+}
+addEventListener("error", e=>{ if(e.message) reportError(e.message, e.filename, e.lineno); });
+addEventListener("unhandledrejection", e=>{ const r = e.reason; reportError(r && (r.message || r.name) || String(r), "promesse", 0); });
 /* Demande au navigateur de ne jamais effacer la progression de lui-même (sans fenêtre, sauf Firefox : on s'abstient) */
 if(navigator.storage?.persist && !/Firefox\//.test(navigator.userAgent)) navigator.storage.persisted().then(p => p || navigator.storage.persist()).catch(()=>{});
 

@@ -158,6 +158,7 @@ async function passageView(key, legacyTab, keep){ track("sourate","Sourate ouver
    Le mode « Répéter » (répétition de chaque verset + boucles) sert à mémoriser. */
 let RESUME = {key:null, v:0};
 function togglePlay(key){
+  use("ecoute-sourate");
   if(!(PLAYING && NOW?.key===key)) tqPrepare();
   if(PLAYING && NOW?.key===key){ stopAudio(); tqMicClose(); return; }
   const n = P(key).refs.length;
@@ -330,7 +331,7 @@ function memoCheck(key, id){
       sfx("ko");
     }});
 }
-function stepPlus(key,id){ stopAudio(); const h=H(key); h.st[id]=(h.st[id]||0)+1; hintLvl=0; phonHint=false; addXP(2); save(); sfx("ok"); memoMode(key); }
+function stepPlus(key,id){ use("memorisation"); stopAudio(); const h=H(key); h.st[id]=(h.st[id]||0)+1; hintLvl=0; phonHint=false; addXP(2); save(); sfx("ok"); memoMode(key); }
 function skipStep(key,id){ const t=hifzPlan(key).find(x=>x.id===id); H(key).st[id]=t.n; save(); memoMode(key); }
 function autoLoop(key,id){
   const cur = hifzPlan(key).find(x=>x.id===id), h=H(key), left = cur.n-(h.st[id]||0);
@@ -384,7 +385,7 @@ function reciteCheck(key){ track("tilawa","Tilawa (récitation vérifiée)");
     }});
 }
 function _rateSurahStat(){ stat("recites"); }
-function rateSurah(key,q){ _rateSurahStat();
+function rateSurah(key,q){ _rateSurahStat(); use("recitation");
   stopAudio(); hintLvl=0; phonHint=false;
   const r = S.surSrs[key] || {iv:1};
   r.iv = q===0 ? 1 : q===1 ? Math.max(1,Math.round(r.iv*1.3)) : Math.min(60,Math.max(2,Math.round(r.iv*2.3)));

@@ -58,6 +58,7 @@ function teachHTML(c){
 /* =================== ☀️ AUJOURD'HUI =================== */
 function startLesson(id){
   const les = lessonById(id);
+  if(!LESSONS.some(l=>isDone(l.id))) funnel("4-1re-lecon-commencee", "1re leçon commencée");
   startSession({title:les.title, lesson:id, queue:buildLessonQueue(les), after:here()});
 }
 function todayView(){
@@ -307,7 +308,7 @@ function meView(){
     <button class="set link" onclick="resetAll()"><span style="color:var(--ko)">Tout réinitialiser</span></button>
   </div>
   <input id="imp" type="file" accept=".json" hidden onchange="importData(this.files[0])">
-  <p class="foot" style="text-align:left">Ta progression reste sur cet appareil. Texte coranique : Tanzil (uthmani). Récitations : EveryAyah.com et Quran.com. Nom des lettres : Wikipédia arabe, licence GFDL (audio/CREDITS.md). Chaque texte écrit par l'app a été vérifié dans des sources reconnues : <a href="relecture/sources.html" target="_blank" rel="noopener">sources et vérifications</a>.</p>`;
+  <p class="foot" style="text-align:left">Ta progression reste sur cet appareil. Seules des statistiques anonymes sont envoyées, sans cookie ni identifiant (tranches de progression, fonctions utilisées, erreurs techniques) pour améliorer l'app. Texte coranique : Tanzil (uthmani). Récitations : EveryAyah.com et Quran.com. Nom des lettres : Wikipédia arabe, licence GFDL (audio/CREDITS.md). Chaque texte écrit par l'app a été vérifié dans des sources reconnues : <a href="relecture/sources.html" target="_blank" rel="noopener">sources et vérifications</a>.</p>`;
   offlineInfo();
 }
 function clearAudio(){ ask("Supprimer l'audio téléchargé ?", "L'audio des récitants enregistré pour le hors-ligne sera effacé. Ta progression n'est pas touchée.", "Supprimer", ()=>caches.delete(AUDIO_CACHE).then(()=>{ toast("Audio supprimé"); meView(); }), true); }
@@ -343,9 +344,9 @@ async function offlineInfo(){
 function welcomeCard(){
   return `<div class="welcome"><div class="hero"><img src="icons/apple-touch-icon.png" alt=""><div><b>Bienvenue dans Sabaq</b><small>Lire le Coran pas à pas. Par où commencer ?</small></div></div>
     <div class="slist">
-      <button class="srow" onclick="S.onboarded=true;save();todayView()">${tile("spark","#34c759")}<span class="grow"><b>Je débute</b><small>Je ne connais pas encore l'alphabet</small></span></button>
-      <button class="srow" onclick="startPlacement()">${tile("target","#007aff")}<span class="grow"><b>Je sais déjà un peu lire</b><small>Test de niveau · 5 min</small></span></button>
-      <button class="srow" onclick="S.onboarded=true;save();go('quran')">${tile("quran","#0a9f72")}<span class="grow"><b>Je sais lire, je veux mémoriser</b><small>Aller directement au Coran</small></span></button>
+      <button class="srow" onclick="funnel('3-choix-debutant','choix : je débute');S.onboarded=true;save();todayView()">${tile("spark","#34c759")}<span class="grow"><b>Je débute</b><small>Je ne connais pas encore l'alphabet</small></span></button>
+      <button class="srow" onclick="funnel('3-choix-test-niveau','choix : test de niveau');startPlacement()">${tile("target","#007aff")}<span class="grow"><b>Je sais déjà un peu lire</b><small>Test de niveau · 5 min</small></span></button>
+      <button class="srow" onclick="funnel('3-choix-coran','choix : mémoriser');S.onboarded=true;save();go('quran')">${tile("quran","#0a9f72")}<span class="grow"><b>Je sais lire, je veux mémoriser</b><small>Aller directement au Coran</small></span></button>
     </div></div>`;
 }
 const PLACEMENT = [
