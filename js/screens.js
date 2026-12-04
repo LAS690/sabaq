@@ -229,7 +229,7 @@ const daysAgo = d => { const n = daysBetween(d, today()); return n<=0 ? "aujourd
 function backupCardHTML(){
   if(!(S.xp >= 150 || memCount() >= 10)) return "";
   if(S.lastExport && daysBetween(S.lastExport, today()) < 30) return "";
-  return `<div class="card errcard bkc"><span class="tileic" style="--t:#ff9500">${ic("download")}</span><span class="grow"><b>Sauvegarde ta progression</b><small>${S.lastExport ? `Dernière sauvegarde : ${daysAgo(S.lastExport)}.` : "Jamais sauvegardée."} Sans compte, elle n'existe que sur ce téléphone : garde une copie (Fichiers, iCloud, mail…).</small><button class="btn sm" style="margin-top:8px" onclick="exportData()">Exporter maintenant</button></span></div>`;
+  return `<div class="card errcard bkc"><span class="tileic" style="--t:var(--ac)">${ic("download")}</span><span class="grow"><b>Garder une copie de ta progression</b><small>${S.lastExport ? `Dernière sauvegarde : ${daysAgo(S.lastExport)}.` : "Jamais sauvegardée."} Sans compte, elle n'existe que sur ce téléphone : garde une copie (Fichiers, iCloud, mail…).</small><button class="btn sm" style="margin-top:8px" onclick="exportData()">Exporter maintenant</button></span></div>`;
 }
 function meView(){
   const lv = level(), st = streak();
@@ -241,7 +241,6 @@ function meView(){
   const prog = S.hifzMode+"|"+S.hifzOrder;
   const set = (label, ctrl) => `<label class="set"><span>${label}</span>${ctrl}</label>`;
   $("#app").innerHTML = largeTitle("Moi", `Niveau ${lv.lv} · ${S.xp} XP`) + `
-  ${backupCardHTML()}
   <div class="card"><div class="sp"><b>Niveau ${lv.lv} · ${lvTitle(lv.lv)}</b><span class="mut small">${lv.cur} / ${lv.need} XP</span></div><div class="bar"><i style="width:${lv.cur/lv.need*100}%"></i></div>
   <details class="small how"><summary>À quoi servent l'XP et les niveaux ?</summary><p>L'XP mesure ton effort (environ 2 à 3 XP par minute de pratique), pas ton savoir : ce que tu sais vraiment se voit dans tes versets, tes lettres et tes badges. Chaque niveau te donne un <b>titre</b> et un <b>gel de série</b> (3 au plus) : un jour manqué ne cassera pas ta série.${lvNextTitle(lv.lv) ? ` Prochain titre au niveau ${lvNextTitle(lv.lv)[0]} : ${lvNextTitle(lv.lv)[1]}.` : ""}</p></details>
   <div class="kpis"><div><b>${st}</b><small>jours d'affilée</small></div><div><b>${nL}/28</b><small>lettres solides</small></div><div><b>${nW}</b><small>mots solides</small></div><div><b>${memCount()}</b><small>versets appris</small></div></div>
@@ -298,6 +297,7 @@ function meView(){
   </div>
 
   <h3 class="sec">Données</h3>
+  ${backupCardHTML()}
   <div class="group">
     <button class="set link" onclick="alert(JSON.stringify(window.__screen,null,1))"><span>Infos écran (diagnostic)</span></button>
     <div class="set"><span>Audio hors-ligne</span><span class="mut small" id="offinfo">…</span></div>
