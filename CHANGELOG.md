@@ -2,6 +2,10 @@
 
 Les versions les plus récentes en premier. L'app en ligne : https://sabaq.fr/
 
+## v2.20
+
+Manzil repensé : on le récite morceau par morceau en plein écran, uniquement les versets qu'on sait (par ex. al-Baqara 60 à 70 seulement), texte caché avec indices, écoute du morceau, vérification au micro, puis « Oublié / Hésitant / Parfait » ; la progression du jour est gardée, un morceau oublié revient dans les récitations le lendemain. « Écouter tout » et « Je l'ai déjà récité » deviennent des options secondaires expliquées. Page d'une sourate épurée : 4 boutons (Écouter, Réciter, Cacher, Réglages), réglages repliés avec un résumé de ce qui est actif, tajwîd rangé dans les réglages. « Lire le Coran » devient un menu : reprendre, ou aller à une sourate, un juz ou une page ; le titre du lecteur ramène à ce menu. « Mes versets » : le texte des versets sus s'affiche sous la grille.
+
 ## v2.19
 
 Barème d'XP revu, environ 2 à 3 XP par minute d'effort : 1 XP par bonne réponse (2 en série de 5), fin de leçon 5 (+3 sans faute), passage mémorisé 10 + 1 par verset (max 30), récitation de mémoire 3 / 5 / 8 selon la note, manzil 5 à 20 selon sa longueur, tests de l'alphabet 1 XP pour 3 bonnes réponses ; objectifs du jour recalés sur la même durée (15 / 25 / 40 / 60 XP), l'XP déjà gagnée ne change pas. Geste retour depuis le bord gauche : l'écran précédent est affiché sous la page qu'on écarte. Fiches de lettres : la lettre voisine apparaît sous la carte pendant le glisser.

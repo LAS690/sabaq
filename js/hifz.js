@@ -81,7 +81,15 @@ function juzPage(j){
 const parentOf = key => key[0]==="R" ? `juzPage(${P(key).juz})` : /\./.test(key) ? `surahPage(${key.slice(1).split(".")[0]})` : "go('quran')";
 
 /* =================== Page d'un passage =================== */
-let hideRead = false;
+let hideRead = false, PSET = false;
+/* Réglages de la page d'une sourate : repliés par défaut, avec un résumé de ce qui est actif */
+const swRow = (label, on, fn) => `<label class="set"><span>${label}</span><input type="checkbox" ${on?"checked":""} onchange="${fn}"></label>`;
+const psetSummary = () => [!isWarsh() && S.set.phon && "Phonétique", wbwOK() && S.set.wbw!==false && "Mot à mot", frOn() && "Traduction", tfsOn() && "Tafsîr", !isWarsh() && tajOn() && "Tajwîd", recName(curRec()).split(" · ")[0]].filter(Boolean).join(" · ");
+function psetToggle(){
+  PSET = !PSET; haptic();
+  const p = $("#pset"); if(p) p.hidden = !PSET; const m = $("#psum"); if(m) m.hidden = PSET;
+  $("#psetb")?.classList.toggle("on", PSET); fitsSoon();
+}
 async function passageView(key, legacyTab, keep){ track("sourate","Sourate ouverte");
   if(!keep && !NOW) stopAudio();
   CURPAGE = key;
@@ -108,30 +116,37 @@ async function passageView(key, legacyTab, keep){ track("sourate","Sourate ouver
   <div class="card">${main}</div>
   ${!isWarsh() && errWordCount(p.refs) ? `<button class="card errcard" onclick="errReview('${key}')"><span class="tileic" style="--t:#ff9500">${ic("target")}</span><span class="grow"><b>${errWordCount(p.refs)} mot${errWordCount(p.refs)>1?"s":""} à retravailler</b><small>Tes erreurs au micro, soulignées en orange dans le texte</small></span></button>` : ""}
   <div class="card player">
-    <div class="ctrls">
+    <div class="ctrls q4">
       ${cb(PLAYING&&NOW?.key===key?"pause":"play",PLAYING&&NOW?.key===key?"Pause":"Écouter",`togglePlay('${key}')`,"main","pbtn")}
-      ${isWarsh()?"":cb("text","Phonétique",`S.set.phon=!S.set.phon;save();passageView('${key}',null,true)`,S.set.phon?"on":"")}
-      ${cb("globe","Traduction",`frToggle(()=>passageView('${key}',null,true))`,frOn()?"on":"")}
-      ${cb("bulb","Tafsîr",`tfsToggle(()=>passageView('${key}',null,true))`,tfsOn()?"on":"")}
-      ${cb(hideRead?"eyeoff":"eye","Cacher",`hideRead=!hideRead;passageView('${key}',null,true)`,hideRead?"on":"")}
-      ${wbwOK()?cb("wbw","Mot à mot",`toggleWbw(this)`,S.set.wbw!==false?"on":""):""}
       ${isWarsh()?"":cb("mic","Réciter",`passageCheck('${key}')`)}
-      ${cb("download","Hors-ligne",`downloadPassage('${key}')`,"","dlb")}
-      ${cb("car","Mains libres",`handsFree('${key}')`)}
-      ${cb("rec","Ma voix",`voiceMode('${key}',RESUME.key==='${key}'?Math.min(RESUME.v,P('${key}').refs.length-1):0)`)}
+      ${cb(hideRead?"eyeoff":"eye","Cacher",`hideRead=!hideRead;passageView('${key}',null,true)`,hideRead?"on":"")}
+      ${cb("gear","Réglages",`psetToggle()`,PSET?"on":"","psetb")}
     </div>
+    <button class="psum" id="psum" onclick="psetToggle()" ${PSET?"hidden":""}><span>${psetSummary()}</span>${ic("chev")}</button>
     <div class="seg lmode">${[["simple","Écoute"],["talqin","Talqîn"],["rpt","Répétition"]].map(([m,l])=>`<button class="${lmode()===m?"on":""}" data-m="${m}" onclick="setLmode('${m}','${key}')">${l}</button>`).join("")}</div>
     <div id="talqhint" class="rptopt" ${lmode()==="talqin"?"":"hidden"}><p><b>Talqîn</b> : le récitant lit un verset, puis se tait le temps que tu le répètes à voix haute. Apprendre le Coran de la bouche d'un récitant est la voie de transmission depuis le Prophète ﷺ : il écoutait attentivement Jibrîl, puis récitait comme il l'avait entendu (Coran 75:16-19 ; al-Bukhârî 5). On l'enseigne encore ainsi aux enfants.</p>
       ${window.isSecureContext && !isWarsh()?`<label class="tqsw"><span>${ic("mic")} Vérifier ma répétition au micro<small>Tilawa écoute pendant le silence : mots justes, on continue ; sinon le récitant relit le verset.</small></span><input type="checkbox" ${S.set.talqMic?"checked":""} onchange="S.set.talqMic=this.checked;save();if(!this.checked)tqMicClose();if(PLAYING&&NOW?.key==='${key}'){tqPrepare();playFrom('${key}',NOW.v||0)}"></label>`:""}</div>
     <div id="rptopt" class="rptopt" ${lmode()==="rpt"?"":"hidden"}>Répéter chaque verset <select onchange="S.set.rpt=+this.value;save()">${[2,3,5,7,10].map(x=>`<option ${x===S.set.rpt?"selected":""}>${x}</option>`).join("")}</select> fois, puis le tout <select onchange="S.set.loops=+this.value;save()">${[1,2,3,5,10].map(x=>`<option ${x===S.set.loops?"selected":""}>${x}</option>`).join("")}</select> fois</div>
-    <div class="group inset">
-      <label class="set"><span>Récitant</span><select onchange="changeReciter(this.value,'${key}')">${reciterOptions()}</select></label>
-      <button class="set link" onclick="readMode(pageOf(P('${key}').refs[0]))"><span>${ic("expand")} Lire en plein écran (Mushaf)</span></button>
-      <button class="set link" onclick="mushafPick()"><span>${ic("text")} Mushaf : ${isWarsh()?"Warsh":"Ḥafṣ"} · ${MUSHAFS.find(m=>m[0]===(S.set.mushaf||"amiri"))[1]}</span></button>
+    <div id="pset" class="pset" ${PSET?"":"hidden"}>
+      <div class="group inset">
+        ${isWarsh()?"":swRow("Phonétique", S.set.phon, `S.set.phon=this.checked;save();passageView('${key}',null,true)`)}
+        ${wbwOK()?swRow("Mot à mot <small>le mot récité s'allume</small>", S.set.wbw!==false, "toggleWbw(this)"):""}
+        ${swRow("Traduction des sens", frOn(), `frToggle(()=>passageView('${key}',null,true))`)}
+        ${swRow("Tafsîr <small>explication courte</small>", tfsOn(), `tfsToggle(()=>passageView('${key}',null,true))`)}
+        ${isWarsh()?"":swRow("Tajwîd en couleur <small>touche une couleur pour sa règle</small>", tajOn(), `S.set.tajwid=this.checked;save();passageView('${key}',null,true)`)}
+        <label class="set"><span>Récitant</span><select onchange="changeReciter(this.value,'${key}')">${reciterOptions()}</select></label>
+        <button class="set link" onclick="mushafPick()"><span>${ic("text")} Mushaf : ${isWarsh()?"Warsh":"Ḥafṣ"} · ${MUSHAFS.find(m=>m[0]===(S.set.mushaf||"amiri"))[1]}</span></button>
+      </div>
+      <div class="ctrls q4">
+        ${cb("download","Hors-ligne",`downloadPassage('${key}')`,"","dlb")}
+        ${cb("car","Mains libres",`handsFree('${key}')`)}
+        ${cb("rec","Ma voix",`voiceMode('${key}',RESUME.key==='${key}'?Math.min(RESUME.v,P('${key}').refs.length-1):0)`)}
+        ${cb("expand","Mushaf",`readMode(pageOf(P('${key}').refs[0]))`)}
+      </div>
+      <p class="small mut">${isWarsh()?"Touche un <b>verset</b> pour l'écouter.":`Touche un <b>mot</b> pour l'entendre seul, un <b>verset</b> pour l'écouter. <b>Réciter</b> : lis à voix haute (ou récite de mémoire avec « Cacher »), Tilawa suit chaque mot et signale les erreurs.<br>${tajOn()?TJ_LIMITS:""}`}</p>
     </div>
-    <p class="small mut">${isWarsh()?`Touche un <b>verset</b> pour l'écouter${hideRead?" et le dévoiler":""}.</p><p hidden>`:""}Touche un <b>mot</b> pour l'entendre seul, un <b>verset</b> pour l'écouter${hideRead?" et le dévoiler":""}. <b>Réciter</b> : lis à voix haute${hideRead?" (ou récite de mémoire)":""}, Tilawa suit chaque mot et signale les erreurs de mots.</p>
   </div>
-  ${tajBar(`passageView('${key}',null,true)`)}
+  ${isWarsh() ? tajBar("") : tajOn() ? `<div class="tjleg tjtop">${TJ_LEGEND.map(([k,l])=>`<button class="tjc tj-${k}" onclick="tajInfo('${k}')"><i></i>${l}</button>`).join("")}</div>` : ""}
   <div class="verses">${versesHTML(key,{hide:hideRead, click:i=>`playFrom('${key}',${i},true)`})}</div>
   ${parts?`<div class="row center">${idx>0?`<button class="btn ghost" onclick="passageView('${parts[idx-1]}')">‹ Partie ${idx}</button>`:""}${idx<parts.length-1?`<button class="btn ghost" onclick="passageView('${parts[idx+1]}')">Partie ${idx+2} ›</button>`:""}</div>`:""}`;
   refreshDl(key); miniRender();

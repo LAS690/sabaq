@@ -39,13 +39,26 @@ function memSurah(n){
     <div class="row"><button class="btn ghost sm" onclick="memSetRange(${n},1,${s.v},true)">Je les connais tous</button><button class="btn ghost sm" onclick="ask('Retirer tous les versets de ${esc(s.name).replace(/'/g,"\\'")} ?','Ils ne seront plus dans tes révisions. Tu pourras les remettre ici.','Tout retirer',()=>memSetRange(${n},1,${s.v},false),true)">Aucun</button></div>
     ${s.v>3 ? `<div class="mfirst"><span>Je connais les versets 1 à</span><input id="mupto" type="number" inputmode="numeric" min="1" max="${s.v}" value="${Math.max(1,memSurahCount(n))}"><button class="btn sm" onclick="memUpTo(${n})">OK</button></div>` : ""}
   </div>
-  <div class="vgrid" id="vgrid">${Array.from({length:s.v},(_,k)=>`<button id="mv${k+1}" onclick="memToggle(${n},${k+1})">${k+1}</button>`).join("")}</div>`;
+  <div class="vgrid" id="vgrid">${Array.from({length:s.v},(_,k)=>`<button id="mv${k+1}" onclick="memToggle(${n},${k+1})">${k+1}</button>`).join("")}</div>
+  <div id="mtext"></div>`;
   memPaint(n); toTop();
 }
 function memPaint(n){
   const v = SUR(n).v, k = memSurahCount(n);
   for(let a=1; a<=v; a++) $("#mv"+a)?.classList.toggle("on", !!S.mem[n+":"+a]);
   const m = $("#msum"); if(m) m.textContent = k===v ? `Les ${v} versets, mâ shâ' Allâh` : `${k} verset${k>1?"s":""} sur ${v}`;
+  memText(n);
+}
+/* Le texte des versets sus, sous la grille (touche un verset pour l'écouter) */
+async function memText(n){
+  const el = $("#mtext"); if(!el) return;
+  const refs = surahRefs(n).filter(isMem);
+  if(!refs.length){ el.innerHTML = ""; return; }
+  try{ await ensureSurahs([n]); }catch(e){ return; }
+  if(!$("#mtext")) return;
+  $("#mtext").innerHTML = `<h3 class="sec">Ce que tu sais par cœur</h3>
+  <div class="row" style="margin:0 0 8px"><button class="btn ghost sm" onclick='playRefs(${JSON.stringify(refs)},{onVerse:v=>{ $$("#mtext .verse-w").forEach(x=>x.classList.remove("hl")); const e=$("#mt"+v); if(e) e.classList.add("hl"); }})'>${ic("speaker")} Tout écouter</button><button class="btn ghost sm" onclick="stopAudio();$$('#mtext .verse-w').forEach(x=>x.classList.remove('hl'))" aria-label="Arrêter">${ic("stop")}</button></div>
+  <div class="verses mverses">${refs.map((r,k)=>`<div id="mt${k}" class="verse-w" onclick='playRefs([${JSON.stringify(r)}])'><div class="verse ar">${verseShow(r)} <span class="vn">﴿${r[1]}﴾</span></div>${S.set.phon && !isWarsh() ? `<div class="ph">${versePhon(r).join(" ")}</div>` : ""}</div>`).join("")}</div>`;
 }
 function memToggle(n, a){
   const k = n+":"+a; if(S.mem[k]) delete S.mem[k]; else S.mem[k] = today();

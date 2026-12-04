@@ -848,3 +848,27 @@ html.fits{overscroll-behavior:none}
 .peek.lview{padding:0}
 .peek.lcard{display:flex;flex-direction:column;align-items:center;justify-content:center}
 .xpg{color:var(--ac);white-space:nowrap}
+
+/* ---------- v2.20 : page d'une sourate épurée, manzil guidé, menu de lecture ---------- */
+.ctrls.q4{grid-template-columns:repeat(4,1fr);gap:4px}
+.ctrls.q4 .cb span{white-space:nowrap;font-size:12px}
+.psum{display:flex;align-items:center;gap:6px;width:100%;margin:2px 0 4px;padding:8px 12px;border:0;border-radius:12px;background:var(--c2);color:var(--mut);font:500 13px var(--font);text-align:left;cursor:pointer}
+.psum span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.psum .ic{width:14px;height:14px;transform:rotate(90deg);flex:none}
+.pset{margin-top:4px}.pset .ctrls{margin:10px 0 6px}
+.set > span small{display:block;color:var(--mut);font-size:12.5px;margin-top:1px}
+.mzq{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 4px;border-radius:12px;font:700 13px var(--font);margin-right:4px;flex:none}
+.mzq .ic{width:14px;height:14px}
+.mzq.q2{background:rgba(52,199,89,.16);color:#248a3d}.mzq.q1{background:rgba(255,149,0,.18);color:#c76e00}.mzq.q0{background:rgba(255,59,48,.15);color:#d70015}
+.mzlist{margin:6px 0 12px}
+.card.mzlist{padding:0;overflow:hidden}
+.rjuz{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:4px 0 14px}
+.rjuz button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:9px 0;border:0;border-radius:12px;background:var(--c1);box-shadow:var(--shadow);color:var(--tx);font:600 17px var(--font);cursor:pointer}
+.rjuz small{font:500 11px var(--font);color:var(--mut)}
+#rdh{background:none;border:0;color:inherit;font-family:var(--font);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:3px;min-width:0;padding:6px 0}
+#rdh .rdhc .ic{width:12px;height:12px;transform:rotate(90deg);opacity:.6}
+.mverses .verse-w{cursor:pointer}
+.tjtop{margin:12px 0 4px}
+#mzrate{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:5;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.18)}
+#mzrate #mzsum{margin:0 0 8px;font-size:15px}
+#mzrate .rate .btn{padding:10px 4px}

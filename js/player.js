@@ -96,9 +96,10 @@ function toggleMark(){
 function readMarkBtn(){ const b = $("#rdmark"); if(b){ const on = S.read.marks.includes(RD.p); b.innerHTML = ic(on?"bookmarkon":"bookmark"); b.classList.toggle("on", on); } }
 function readCardHTML(){
   const n = readToday(), g = S.read.goal, last = S.readPage;
-  return `<div class="card readc"><div class="task" style="padding:0">${tile("quran","var(--ac)")}<span class="grow"><b>Lire le Coran</b><small>${last?`Reprendre à la page ${last} · ${SUR(pageRefs(last)[0][0]).name}`:"Plein écran, page par page, comme un Mushaf"}</small></span><button class="btn sm" onclick="readMode()">${last?"Reprendre":"Ouvrir"}</button></div>
+  return `<div class="card readc"><div class="task" style="padding:0">${tile("quran","var(--ac)")}<span class="grow"><b>Lire le Coran</b><small>${last?`Reprendre à la page ${last} · ${SUR(pageRefs(last)[0][0]).name}`:"Plein écran, page par page, comme un Mushaf"}</small></span><button class="btn sm" onclick="${last?"readMode()":"readHome()"}">${last?"Reprendre":"Ouvrir"}</button></div>
     ${g?`<div class="sp" style="margin-top:12px"><small class="mut">Aujourd'hui : <b>${n}/${g}</b> page${g>1?"s":""}</small><small class="mut">Khatm : page ${last||0}/604</small></div><div class="bar thin"><i style="width:${Math.min(1,n/g)*100}%"></i></div>`
-       :`<button class="link-sm" onclick="go('me')">Fixer un objectif de lecture</button>`}
+       :""}
+    <button class="link-sm" onclick="readHome()">Choisir une sourate, un juz ou une page ›</button>
     ${S.read.marks.length?`<div class="marks">${S.read.marks.slice(0,8).map(p=>`<button onclick="readMode(${p})">${ic("bookmarkon")} p. ${p} <small>${SUR(pageRefs(p)[0][0]).name}</small></button>`).join("")}</div>`:""}</div>`;
 }
 
@@ -160,3 +161,35 @@ function talqinGap(el, on){
   if(on) haptic();
   const m = document.querySelector("#mini small"); if(m && on) m.textContent = "À toi de répéter…";
 }
+
+/* ---------- v2.20 : « Lire le Coran », un menu : reprendre, ou aller à une sourate / un juz / une page ---------- */
+let readPick = "surah", readQ = "";
+function readHome(){
+  setTab("quran"); CURPAGE = null; document.body.classList.remove("in-session");
+  const last = S.readPage, g = S.read.goal, n = readToday();
+  const opt = READ_GOALS.map(([v,l])=>`<option value="${v}" ${S.read.goal==v?"selected":""}>${l}</option>`).join("");
+  $("#app").innerHTML = `${back("go('quran')","Coran")}${largeTitle("Lire le Coran", "Page par page, comme un Mushaf")}
+  <div class="card readc">
+    ${last ? `<div class="task" style="padding:0">${tile("bookmarkon","var(--ac)")}<span class="grow"><b>Reprendre ma lecture</b><small>Page ${last} · ${SUR(pageRefs(last)[0][0]).name} · juz ${juzOf(pageRefs(last)[0])}</small></span><button class="btn sm" onclick="readMode()">Reprendre</button></div>`
+      : `<div class="task" style="padding:0">${tile("quran","var(--ac)")}<span class="grow"><b>Commencer au début</b><small>Al-Fâtiḥa · page 1</small></span><button class="btn sm" onclick="readMode(1)">Lire</button></div>`}
+    ${g ? `<div class="sp" style="margin-top:12px"><small class="mut">Aujourd'hui : <b>${n}/${g}</b> page${g>1?"s":""}</small><small class="mut">Khatm : page ${last||0}/604</small></div><div class="bar thin"><i style="width:${Math.min(1,n/g)*100}%"></i></div>` : ""}
+    ${S.read.marks.length?`<div class="marks">${S.read.marks.slice(0,12).map(p=>`<button onclick="readMode(${p})">${ic("bookmarkon")} p. ${p} <small>${SUR(pageRefs(p)[0][0]).name}</small></button>`).join("")}</div>`:""}
+  </div>
+  <h3 class="sec">Lire un endroit précis</h3>
+  <div class="seg">${[["surah","Sourate"],["juz","Juz"],["page","Page"]].map(([k,l])=>`<button class="${readPick===k?"on":""}" onclick="readPick='${k}';readHome()">${l}</button>`).join("")}</div>
+  <div id="rpick"></div>
+  <div class="group inset"><label class="set"><span>Objectif de lecture</span><select onchange="S.read.goal=+this.value;save();readHome()">${opt}</select></label></div>`;
+  readPickDraw(); toTop();
+}
+function readPickDraw(){
+  const el = $("#rpick"); if(!el) return;
+  if(readPick==="surah"){ el.innerHTML = `<input class="search" type="search" placeholder="Rechercher une sourate (nom ou numéro)" value="${esc(readQ)}" oninput="readQ=this.value;readSurList()"><div id="rslist" class="slist"></div>`; readSurList(); }
+  else if(readPick==="juz") el.innerHTML = `<div class="rjuz">${Array.from({length:30},(_,k)=>{ const p = pageOf(META.juz[k]); return `<button onclick="readMode(${p})"><b>${k+1}</b><small>p. ${p}</small></button>`; }).join("")}</div>`;
+  else el.innerHTML = `<div class="card"><div class="mfirst" style="margin:0"><span>Aller à la page</span><input id="rpg" type="number" inputmode="numeric" min="1" max="604" value="${S.readPage||1}"><button class="btn sm" onclick="readMode(Math.max(1,Math.min(604,+$('#rpg').value||1)))">Ouvrir</button></div><p class="small mut" style="margin:8px 0 0">Le Mushaf de Médine compte 604 pages.</p></div>`;
+}
+function readSurList(){
+  const q = normalize(readQ.trim()), el = $("#rslist"); if(!el) return;
+  const list = SURAHS.filter(s=>!q || String(s.n)===q || normalize(s.name).includes(q) || normalize(s.fr).includes(q));
+  el.innerHTML = list.map(s=>`<button class="srow" onclick="readMode(${pageOf([s.n,1])})"><span class="sn">${s.n}</span><span class="grow"><b>${s.name}</b><small>${s.fr} · page ${pageOf([s.n,1])}</small></span><span class="ar sar">${s.ar.replace("سُورَةُ ","")}</span></button>`).join("") || `<p class="mut center">Aucune sourate trouvée.</p>`;
+}
+const readBack = () => RD.from==="today" ? go("today") : PASSAGES[RD.from] ? passageView(RD.from) : readHome();
