@@ -888,3 +888,14 @@ html.fits{overscroll-behavior:none}
 .sheet{max-height:88dvh;overflow:auto}
 .news{margin:10px 0 14px}.newsi{display:flex;gap:10px;align-items:flex-start;margin-top:8px;font-size:15px;line-height:1.4}.newsi .ic{width:20px;height:20px;flex:none;color:var(--ac);margin-top:1px}
 .set.link small{margin-left:auto}
+
+/* ---------- v2.22 : objectifs (badges), niveaux, partage ---------- */
+.bgoal{display:flex;align-items:center;gap:12px;width:100%;padding:9px 0;background:none;border:0;border-top:.5px solid var(--sep);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.bgoal .grow{min-width:0}.bgoal b{display:block;font-size:15px}.bgoal small{color:var(--mut);font-size:12.5px}.bgoal .bar{display:block;margin-top:5px}
+.bgi{width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:19px;background:linear-gradient(135deg,var(--b1),var(--b2));filter:grayscale(.55);opacity:.85}
+.sec small{font-weight:500;font-size:14px}
+.lvbig{width:96px;height:96px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;font:800 44px var(--font);color:#fff;background:linear-gradient(135deg,#ffd60a,#ff9500);box-shadow:0 8px 24px rgba(255,149,0,.4);animation:starpop .6s cubic-bezier(.2,1.6,.4,1)}
+.bpop .ic{width:15px;height:15px;vertical-align:-2px}
+.shimg{display:block;width:min(260px,70%);margin:6px auto 14px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.bkc .btn{align-self:flex-start}.bkc .grow{display:flex;flex-direction:column}
+#rdh .rdht{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}

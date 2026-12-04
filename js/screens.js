@@ -224,6 +224,13 @@ function runCustom(kind, arg){
 }
 
 /* =================== 👤 MOI =================== */
+const daysAgo = d => { const n = daysBetween(d, today()); return n<=0 ? "aujourd'hui" : n===1 ? "hier" : `il y a ${n} jours`; };
+/* Rappel de sauvegarde : dès qu'il y a une vraie progression, si jamais exportée ou depuis plus de 30 jours */
+function backupCardHTML(){
+  if(!(S.xp >= 150 || memCount() >= 10)) return "";
+  if(S.lastExport && daysBetween(S.lastExport, today()) < 30) return "";
+  return `<div class="card errcard bkc"><span class="tileic" style="--t:#ff9500">${ic("download")}</span><span class="grow"><b>Sauvegarde ta progression</b><small>${S.lastExport ? `Dernière sauvegarde : ${daysAgo(S.lastExport)}.` : "Jamais sauvegardée."} Sans compte, elle n'existe que sur ce téléphone : garde une copie (Fichiers, iCloud, mail…).</small><button class="btn sm" style="margin-top:8px" onclick="exportData()">Exporter maintenant</button></span></div>`;
+}
 function meView(){
   const lv = level(), st = streak();
   const days = Array.from({length:14},(_,k)=>addDays(today(),k-13));
@@ -234,10 +241,12 @@ function meView(){
   const prog = S.hifzMode+"|"+S.hifzOrder;
   const set = (label, ctrl) => `<label class="set"><span>${label}</span>${ctrl}</label>`;
   $("#app").innerHTML = largeTitle("Moi", `Niveau ${lv.lv} · ${S.xp} XP`) + `
-  <div class="card"><div class="sp"><b>Niveau ${lv.lv}</b><span class="mut small">${lv.cur} / ${lv.need} XP</span></div><div class="bar"><i style="width:${lv.cur/lv.need*100}%"></i></div>
+  ${backupCardHTML()}
+  <div class="card"><div class="sp"><b>Niveau ${lv.lv} · ${lvTitle(lv.lv)}</b><span class="mut small">${lv.cur} / ${lv.need} XP</span></div><div class="bar"><i style="width:${lv.cur/lv.need*100}%"></i></div>
+  <details class="small how"><summary>À quoi servent l'XP et les niveaux ?</summary><p>L'XP mesure ton effort (environ 2 à 3 XP par minute de pratique), pas ton savoir : ce que tu sais vraiment se voit dans tes versets, tes lettres et tes badges. Chaque niveau te donne un <b>titre</b> et un <b>gel de série</b> (3 au plus) : un jour manqué ne cassera pas ta série.${lvNextTitle(lv.lv) ? ` Prochain titre au niveau ${lvNextTitle(lv.lv)[0]} : ${lvNextTitle(lv.lv)[1]}.` : ""}</p></details>
   <div class="kpis"><div><b>${st}</b><small>jours d'affilée</small></div><div><b>${nL}/28</b><small>lettres solides</small></div><div><b>${nW}</b><small>mots solides</small></div><div><b>${memCount()}</b><small>versets appris</small></div></div>
   ${days.some(d=>S.days[d])?"":`<p class="small mut center" style="margin:14px 0 -6px">Ton activité des 14 derniers jours apparaîtra ici.</p>`}
-  <div class="chart">${days.map(d=>`<div title="${d} : ${S.days[d]||0} XP"><i style="height:${(S.days[d]||0)/mx*100}%" class="${(S.days[d]||0)>=S.goal?"full":S.frozen[d]?"frz":""}"></i><small>${"DLMMJVS"[new Date(d+"T12:00").getDay()]}</small></div>`).join("")}</div><button class="btn ghost wide" style="margin-top:10px" onclick="statsView()">${ic("calendar")} Ma régularité</button></div>
+  <div class="chart">${days.map(d=>`<div title="${d} : ${S.days[d]||0} XP"><i style="height:${(S.days[d]||0)/mx*100}%" class="${(S.days[d]||0)>=S.goal?"full":S.frozen[d]?"frz":""}"></i><small>${"DLMMJVS"[new Date(d+"T12:00").getDay()]}</small></div>`).join("")}</div><div class="row" style="margin-top:10px"><button class="btn ghost" style="flex:1" onclick="statsView()">${ic("calendar")} Ma régularité</button><button class="btn ghost" style="flex:1" onclick="shareOpen()">${ic("share")} Partager</button></div></div>
 
   <h3 class="sec">Mes badges</h3>
   ${badgesHTML()}
@@ -293,7 +302,7 @@ function meView(){
     <button class="set link" onclick="alert(JSON.stringify(window.__screen,null,1))"><span>Infos écran (diagnostic)</span></button>
     <div class="set"><span>Audio hors-ligne</span><span class="mut small" id="offinfo">…</span></div>
     <button class="set link" onclick="clearAudio()"><span>Supprimer l'audio téléchargé</span></button>
-    <button class="set link" onclick="exportData()"><span>Exporter ma progression</span></button>
+    <button class="set link" onclick="exportData()"><span>Exporter ma progression</span><small class="mut">${S.lastExport ? daysAgo(S.lastExport) : "jamais"}</small></button>
     <button class="set link" onclick="$('#imp').click()"><span>Importer une progression</span></button>
     <button class="set link" onclick="resetAll()"><span style="color:var(--ko)">Tout réinitialiser</span></button>
   </div>
@@ -313,6 +322,7 @@ function voicesView(){
 function exportData(){
   const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));
   a.download=`sabaq-progression-${today()}.json`; a.click();
+  S.lastExport = today(); save(); track("export","Progression exportée"); if(curTab==="me") setTimeout(meView, 300);
 }
 function importData(f){
   if(!f) return; const r=new FileReader();

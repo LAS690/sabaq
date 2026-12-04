@@ -2,6 +2,10 @@
 
 Les versions les plus récentes en premier. L'app en ligne : https://sabaq.fr/
 
+## v2.22
+
+Badges : 25 nouveaux (52 en tout), rangés par catégorie avec la progression chiffrée (37 / 100), et les « prochains objectifs » dans Moi ; les badges déjà obtenus restent. Niveaux : un titre (Premiers pas, Apprenti, Élève assidu…) et un gel de série offert à chaque niveau (3 au plus), avec une explication de l'XP. Partage de la progression en image (faite sur le téléphone). Manzil : « Écouter et répéter » (talqîn) sur la portion, historique par portion et liste « À consolider ». Lecteur : répéter en boucle une plage de versets de la page. Rappel de sauvegarde dans Moi (jamais exportée ou depuis plus de 30 jours).
+
 ## v2.21
 
 Présentation au premier lancement (bienvenue, les onglets, installation sur l'écran d'accueil selon l'appareil), carte « Installe Sabaq » dans Aujourd'hui hors app installée (masquable 14 jours), panneau « Nouveautés » à chaque version avec contact pour les bugs et idées, section « L'app » dans Moi. Manzil : « portion » au lieu de « morceau ». Texte caché : toucher un mot le dévoile. Bouton pause (deux barres) au lieu du carré. Tilawa : si le vérificateur n'était pas encore chargé, un second toucher ouvre le micro (iOS), et il est préchargé dès l'ouverture du lecteur.

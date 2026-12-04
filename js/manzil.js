@@ -68,6 +68,7 @@ function manzilView(){ mzTok++;
     <p class="small mut" style="margin:0 4px 14px">« Écouter tout » : le récitant lit à la suite tous les versets du jour (en voiture, en marchant). Ça entretient l'oreille, mais réciter soi-même reste le cœur du manzil.</p>`;
   }
   $("#app").innerHTML = `${back("go('quran')","Coran")}${largeTitle("Manzil", "Relire tout ce qu'on a appris, par roulement")}${body}
+  ${m ? mzWeakHTML() : ""}
   <div class="group inset">
     <label class="set"><span>Rappel dans « Aujourd'hui »</span><input type="checkbox" ${o.on?"checked":""} onchange="mzSet().on=this.checked;save()"></label>
     <label class="set"><span>Tout relire en</span><select onchange="mzSet().days=+this.value;mzSet().start=today();save();manzilView()">${opt}</select></label>
@@ -75,33 +76,40 @@ function manzilView(){ mzTok++;
   <p class="foot" style="text-align:left">Le manzil, c'est la révision de l'ancien par roulement : chaque jour une portion, pour que rien ne soit laissé de côté. Une portion « Oubliée » revient aussi dans tes récitations dès demain.</p>`;
   toTop();
 }
-/* Une portion du manzil, en plein écran */
-let mzTok = 0;
-async function mzStep(i){ const tk = ++mzTok;
-  const m = mzToday(); if(!m) return manzilView();
-  const u = m.units[i]; if(!u) return mzEnd();
+/* Une portion du manzil, en plein écran. ctx = {i} (manzil du jour) ou {practice:true} (« À consolider »). */
+let mzTok = 0, MZU = null;
+function mzStep(i){ const m = mzToday(); if(!m) return manzilView(); const u = m.units[i]; if(!u) return mzEnd(); return mzRender(u, {i, N:m.units.length, nd:m.units.filter(x=>mzQ(x)!=null).length}); }
+function mzPractice(key){ const u = mzUnits().find(x=>x.key===key); if(!u) return manzilView(); return mzRender(u, {practice:true}); }
+async function mzRender(u, ctx){ const tk = ++mzTok;
   if(NOW) miniClose(); stopAudio();
   try{ await ensureSurahs(surahsOf(u.refs)); }catch(e){ return toast("Texte introuvable"); }
   if(tk !== mzTok) return;                    // entre-temps, on a quitté ou changé de portion
+  MZU = {u, ctx};
   document.body.classList.add("in-session"); setTab("quran"); CURPAGE = null;
-  const nd = m.units.filter(x=>mzQ(x)!=null).length, q = mzQ(u);
-  $("#app").innerHTML = `<div class="session">${fullTop("hintLvl=0;phonHint=false;manzilView()", `Manzil · portion ${i+1} sur ${m.units.length}`, nd/m.units.length*100)}
+  const P_ = ctx.practice, i = ctx.i, q = P_ ? null : mzQ(u), re = P_ ? `mzPractice('${u.key}')` : `mzStep(${i})`;
+  $("#app").innerHTML = `<div class="session">${fullTop("hintLvl=0;phonHint=false;manzilView()", P_ ? `Consolider · ${mzTitle(u)}` : `Manzil · portion ${i+1} sur ${ctx.N}`, P_ ? null : ctx.nd/ctx.N*100)}
   <div class="card"><div class="sp"><h3 style="margin:0">${mzTitle(u)}</h3>${mzMark(q)}</div><p class="mut small" style="margin:4px 0 10px">${mzSub(u)} · récite de mémoire, à voix haute. Bloqué ? Touche un mot caché pour le dévoiler, ou un verset pour l'entendre.</p>
-    <button class="btn wide mic" onclick="mzCheck(${i})">${ic("mic")} Vérifier ma récitation au micro</button>
-    ${hintBtns(`mzStep(${i})`)}
-    <div class="row center"><button class="btn ghost sm" onclick='playRefs(${JSON.stringify(u.refs)},{onVerse:hlVerse})'>${ic("speaker")} Écouter cette portion</button><button class="btn ghost sm" onclick="stopAudio()" aria-label="Pause">${ic("pause")}</button></div></div>
+    <button class="btn wide mic" onclick="mzCheck()">${ic("mic")} Vérifier ma récitation au micro</button>
+    ${hintBtns(re)}
+    <div class="row center"><button class="btn ghost sm" onclick='playRefs(${JSON.stringify(u.refs)},{onVerse:hlVerse})'>${ic("speaker")} Écouter</button><button class="btn ghost sm" onclick="mzTalqin()">${ic("repeat")} Écouter et répéter</button><button class="btn ghost sm" onclick="stopAudio();talqinGap(null,false)" aria-label="Pause">${ic("pause")}</button></div></div>
   <div id="mzbox"><div class="verses">${u.refs.map((r,k)=>`<div id="v${k}" class="verse-w" onclick='playRefs([${JSON.stringify(r)}])'><div class="verse ar">${maskVerse(verseText(r),hintLvl)} <span class="vn">﴿${r[1]}﴾</span></div>${phonHint?`<div class="ph">${versePhon(r).join(" ")}</div>`:""}</div>`).join("")}</div></div>
   <div class="card center" id="mzrate"><p id="mzsum"><b>Comment ça s'est passé ?</b></p><div class="rate">
-    <button class="btn red" onclick="mzRate(${i},0)">Oublié<small>à revoir demain</small></button>
-    <button class="btn amber" onclick="mzRate(${i},1)">Hésitant<small>quelques blocages</small></button>
-    <button class="btn" onclick="mzRate(${i},2)">Parfait<small>sans aide</small></button></div>
-    <div class="row center" style="margin-top:10px">${i>0?`<button class="btn ghost sm" onclick="hintLvl=0;phonHint=false;mzStep(${i-1})">‹ Précédent</button>`:""}${i<m.units.length-1?`<button class="btn ghost sm" onclick="hintLvl=0;phonHint=false;mzStep(${i+1})">Passer ›</button>`:""}</div></div></div>`;
+    <button class="btn red" onclick="mzRateU(0)">Oublié<small>à revoir demain</small></button>
+    <button class="btn amber" onclick="mzRateU(1)">Hésitant<small>quelques blocages</small></button>
+    <button class="btn" onclick="mzRateU(2)">Parfait<small>sans aide</small></button></div>
+    ${P_ ? "" : `<div class="row center" style="margin-top:10px">${i>0?`<button class="btn ghost sm" onclick="hintLvl=0;phonHint=false;mzStep(${i-1})">‹ Précédente</button>`:""}${i<ctx.N-1?`<button class="btn ghost sm" onclick="hintLvl=0;phonHint=false;mzStep(${i+1})">Passer ›</button>`:""}</div>`}</div></div>`;
   toTop(); tlPreload();
 }
-function mzCheck(i){
-  const u = mzToday()?.units[i]; if(!u) return;
+/* Talqîn sur la portion : le récitant lit un verset, se tait le temps de le répéter, puis passe au suivant */
+function mzTalqin(){
+  const u = MZU?.u; if(!u) return;
+  playRefs(u.refs, {talqin:true, onGap:(v,g)=>talqinGap($("#v"+v), g), onVerse:v=>{ hlVerse(v<0?-1:v); if(v<0) talqinGap(null,false); }});
+  toast("Le récitant lit un verset, puis te laisse le répéter");
+}
+function mzCheck(){
+  const u = MZU?.u; if(!u) return;
   tlStart(u.refs, $("#mzbox"), {
-    onCancel: () => mzStep(i),
+    onCancel: () => MZU.ctx.practice ? mzPractice(u.key) : mzStep(MZU.ctx.i),
     onDone: r => {
       const g = tlGrade(r), sum = $("#mzsum");
       if(sum) sum.innerHTML = `<b>${tlSummary(r)}</b><br><small class="mut">Note proposée : <b>${["Oublié","Hésitant","Parfait"][g]}</b>. Tu peux la changer.</small>`;
@@ -110,14 +118,36 @@ function mzCheck(i){
       if(g===2){ sfx("win"); confetti(); } else sfx(g===1?"ok":"ko");
     }});
 }
-function mzRate(i, q){
-  const m = mzToday(); if(!m) return manzilView();
-  const u = m.units[i]; stopAudio(); hintLvl = 0; phonHint = false;
-  mzRun().q[u.key] = q;
+/* Historique par portion : nombre de récitations, d'hésitations, d'oublis (pour « À consolider ») */
+function mzHist(key, q){
+  const h = (mzSet().hist ||= {})[key] ||= {n:0, h:0, o:0};
+  h.n++; if(q===1) h.h++; if(q===0) h.o++; h.q = q; h.d = today();
+}
+function mzRateU(q){
+  const {u, ctx} = MZU || {}; if(!u) return manzilView();
+  stopAudio(); talqinGap(null,false); hintLvl = 0; phonHint = false;
   if(q===0 && S.surSrs[u.key]) Object.assign(S.surSrs[u.key], {iv:1, due:addDays(today(),1)});   // oublié : revient dans les récitations demain
-  save(); sfx(q===0?"ko":"ok");
-  const nx = m.units.findIndex((x,k)=>k>i && mzQ(x)==null), any = m.units.findIndex(x=>mzQ(x)==null);
+  if(ctx.practice){ mzHist(u.key, q); save(); sfx(q===0?"ko":"ok"); toast(q===2 ? "Bien consolidé, mâ shâ' Allâh" : "Reviens-y bientôt"); return manzilView(); }
+  const m = mzToday(); if(!m) return manzilView();
+  if(mzQ(u)==null) mzHist(u.key, q); else (mzSet().hist?.[u.key]||{}).q = q;
+  mzRun().q[u.key] = q; save(); sfx(q===0?"ko":"ok");
+  const i = ctx.i, nx = m.units.findIndex((x,k)=>k>i && mzQ(x)==null), any = m.units.findIndex(x=>mzQ(x)==null);
   if(nx>=0) mzStep(nx); else if(any>=0) mzStep(any); else mzEnd();
+}
+/* Les portions qui reviennent souvent en « Hésitant » ou « Oublié » */
+function mzWeak(n=5){
+  const H = mzSet().hist || {};
+  return mzUnits().filter(u=>H[u.key]).map(u=>{ const h = H[u.key]; return {u, h, s:(h.h + 2*h.o)/h.n}; })
+    .filter(x=>x.s>=.5 || x.h.q<2).sort((a,b)=>b.s-a.s).slice(0, n);
+}
+function mzWeakHTML(){
+  const w = mzWeak(); const H = mzSet().hist || {};
+  const last30 = Array.from({length:30},(_,k)=>addDays(today(),-k)).filter(d=>mzSet().done[d]).length;
+  if(!w.length && !Object.keys(H).length) return "";
+  return `<h3 class="sec">À consolider</h3>
+  ${w.length ? `<div class="card mzlist">${w.map(({u,h})=>`<button class="dmrow" onclick="mzPractice('${u.key}')"><span class="grow"><b>${mzTitle(u)}</b><small>${mzSub(u)} · ${[h.o?`oublié ${h.o} fois`:"", h.h?`hésitant ${h.h} fois`:""].filter(Boolean).join(", ")} sur ${h.n}</small></span>${mzMark(h.q)}${ic("chev")}</button>`).join("")}</div>`
+    : `<div class="info">Aucune portion fragile pour l'instant, mâ shâ' Allâh.</div>`}
+  <p class="small mut" style="margin:0 4px 14px">Manzil fait ${last30} jour${last30>1?"s":""} sur les 30 derniers. Touche une portion pour la retravailler (écoute, répétition, micro).</p>`;
 }
 function mzEnd(){ mzTok++;
   const m = mzToday(); if(!m) return manzilView();

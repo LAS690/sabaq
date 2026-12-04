@@ -193,3 +193,31 @@ function readSurList(){
   el.innerHTML = list.map(s=>`<button class="srow" onclick="readMode(${pageOf([s.n,1])})"><span class="sn">${s.n}</span><span class="grow"><b>${s.name}</b><small>${s.fr} · page ${pageOf([s.n,1])}</small></span><span class="ar sar">${s.ar.replace("سُورَةُ ","")}</span></button>`).join("") || `<p class="mut center">Aucune sourate trouvée.</p>`;
 }
 const readBack = () => RD.from==="today" ? go("today") : PASSAGES[RD.from] ? passageView(RD.from) : readHome();
+
+/* ---------- v2.22 : répéter en boucle quelques versets de la page lue ---------- */
+function readLoopOpen(){
+  const refs = pageRefs(RD.p), o = sel => refs.map(([s,a],k)=>`<option value="${k}" ${k===sel?"selected":""}>${SUR(s).name} ${a}</option>`).join("");
+  const opt = (arr, v) => arr.map(([x,l])=>`<option value="${x}" ${x===v?"selected":""}>${l}</option>`).join("");
+  sheet(`<h3>Répéter des versets</h3><p class="mut small">Page ${RD.p} : choisis les versets, le récitant les répète en boucle.</p>
+    <div class="group inset">
+      <label class="set"><span>Du verset</span><select id="rl1">${o(0)}</select></label>
+      <label class="set"><span>Au verset</span><select id="rl2">${o(Math.min(refs.length-1, 2))}</select></label>
+      <label class="set"><span>Chaque verset</span><select id="rlr">${opt([[1,"1 fois"],[2,"2 fois"],[3,"3 fois"],[5,"5 fois"]],1)}</select></label>
+      <label class="set"><span>Le tout</span><select id="rln">${opt([[3,"3 fois"],[5,"5 fois"],[10,"10 fois"],[20,"20 fois"]],5)}</select></label>
+    </div>
+    <button class="btn wide" onclick="readLoopGo()">${ic("repeat")} Lancer la répétition</button>
+    <button class="btn ghost wide" onclick="closeSheet()">Fermer</button>`);
+}
+function readLoopGo(){
+  let a = +$("#rl1").value, b = +$("#rl2").value; if(a > b) [a, b] = [b, a];
+  const rep = +$("#rlr").value, loops = +$("#rln").value, p = RD.p, all = pageRefs(p), refs = all.slice(a, b+1);
+  const open = () => document.querySelector(".fs.reader") && RD.p===p;
+  closeSheet(true); track("lecteur-boucle","Lecteur : répétition de versets");
+  playRefs(refs, {rep, loops, onVerse:v=>{
+    if(open()) $$(".rv").forEach(x=>x.classList.remove("hl"));
+    if(v<0){ toast("Répétition terminée"); return; }
+    nowVerse(a+v); if(open()){ const e = $("#rv"+(a+v)); if(e){ e.classList.add("hl"); e.scrollIntoView({block:"center",behavior:"smooth"}); wordFollow(all[a+v], e); } }
+  }});
+  nowSet({kind:"page", page:p, v:a});
+  toast(`Versets ${SUR(refs[0][0]).name} ${refs[0][1]} à ${refs.at(-1)[1]} · ${loops} fois`);
+}

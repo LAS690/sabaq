@@ -5,8 +5,16 @@
    · Hors app installée : une carte discrète dans « Aujourd'hui » explique comment l'installer (masquable).
    Champs sauvegardés : S.seenVer (dernière version vue), S.instHide (date où la carte a été masquée).
    ============================================================ */
-const APP_VER = "2.21";
+const APP_VER = "2.22";
 const NEWS = [
+  ["2.22", [
+    ["medal", "25 nouveaux badges (Al-Mulk, Yâ-Sîn, 100 jours, zéro faute au micro…) et tes prochains objectifs dans Moi"],
+    ["star", "Les niveaux ont un titre et chaque niveau t'offre un gel de série"],
+    ["share", "Partage ta progression en image (Moi › Partager)"],
+    ["repeat", "Manzil : « Écouter et répéter » et la liste des portions à consolider"],
+    ["repeat", "Lire le Coran : répète en boucle les versets de ton choix"],
+    ["download", "Un rappel pour sauvegarder ta progression"],
+  ]],
   ["2.21", [
     ["mic", "Micro (Tilawa) plus fiable dans « Lire le Coran », même avec des écouteurs"],
     ["eye", "Texte caché : touche un mot pour le dévoiler (Manzil, récitation, mémorisation)"],
