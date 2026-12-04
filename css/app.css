@@ -790,3 +790,20 @@ body.playing #mini .mi-ic{animation:breathe 2.4s ease-in-out infinite}
 /* ---------- v2.11 : soutien facultatif ---------- */
 ol.donl{margin:6px 0 10px;padding-left:20px} ol.donl li{margin:6px 0}
 a.set.link{text-decoration:none}
+
+/* ---------- v2.16 : glisser au doigt, alphabet caché ---------- */
+.dragz{touch-action:pan-y}
+.lview.in-l{animation:inl .35s cubic-bezier(.2,.8,.2,1)}.lview.in-r{animation:inr .35s cubic-bezier(.2,.8,.2,1)}
+.lvhint{margin:0 0 8px}
+.ahseg button{display:inline-flex;align-items:center;justify-content:center;gap:6px}.ahseg .ic{width:16px;height:16px}
+.lgrid.hid .lc:not(.rev) small{color:transparent;background:rgba(118,118,128,.2);border-radius:6px;padding:0 14px}
+.lgrid.hid .lc.rev small{color:var(--ac);font-weight:600}
+.aqq .say{margin:10px auto 6px}
+.aq .lglyph{cursor:default}
+.aqgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;direction:rtl;margin:14px 0 calc(20px + env(safe-area-inset-bottom))}
+.aqgrid button{background:var(--c1);border:0;border-radius:14px;box-shadow:var(--shadow);color:var(--tx);font-family:var(--arl);font-size:34px;line-height:2.3;padding:0;cursor:pointer;transition:transform .12s,background .2s}
+.aqgrid button:active{transform:scale(.94)}
+.aqgrid button.ok{background:#34c759;color:#fff}
+.aqgrid button.ko{background:var(--ko);color:#fff;animation:aqshake .4s}
+@keyframes aqshake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.aq .lcard .bignum{margin-bottom:6px}

@@ -2,6 +2,10 @@
 
 Les versions les plus récentes en premier. L'app en ligne : https://sabaq.fr/
 
+## v2.16
+
+Alphabet : la fiche suit le pouce quand on glisse (seulement si le geste part à l'horizontale, pour ne pas gêner le défilement), en plein écran comme sur la fiche d'une lettre dans Alphabet ; noms cachés et lettres dans le désordre sur la grille (on touche pour entendre et révéler) ; deux tests : « Dis son nom » (on prononce, puis on vérifie) et « Retrouve la lettre » (on entend le nom, on touche la bonne lettre), comptés dans la répétition espacée et dans « Mes confusions ».
+
 ## v2.15
 
 Mesure d'audience anonyme GoatCounter (sabaq.goatcounter.com, sans cookie) : une ouverture par lancement (« / » navigateur, « /app » installée) et, une fois par lancement, les fonctions utilisées (sourate, mot à mot, Tilawa, leçon, écoute, tasbîḥ, soutenir, partage). Jamais de donnée de progression.

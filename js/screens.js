@@ -136,17 +136,22 @@ function alphaHTML(){
   const m = ALL_L.filter(i=>strength("L"+i)>=3).length;
   return `<p class="small mut">${m}/28 lettres solides. Couleur : <span class="lg0">pas encore vue</span> · <span class="lg1">en cours</span> · <span class="lg3">solide</span>. Touche une lettre pour l'écouter et tout savoir.</p>
   <div class="row" style="margin:4px 0 14px"><button class="btn ghost" onclick="letterCards(0)">${ic("cards")} Fiches plein écran</button><button class="btn ghost" onclick="traceLetter(0)">${ic("pen")} Tracer les lettres</button></div>
-  <div class="lgrid">${ALL_L.map(i=>`<button class="lc ${sClass("L"+i)}" onclick="letterView(${i})"><span class="ar">${LETTERS[i].c}</span><small>${LETTERS[i].n}</small></button>`).join("")}</div>
+  <div class="card aqcard"><h3>Me tester</h3><p class="small mut">Cache les noms, mélange les lettres, puis :</p>
+    <div class="row"><button class="btn" onclick="aqStart('say')">${ic("mic")} Dis son nom</button><button class="btn ghost" onclick="aqStart('find')">${ic("speaker")} Retrouve la lettre</button></div></div>
+  <div class="seg ahseg"><button class="${AH.hide?"on":""}" onclick="ahToggle('hide')">${ic(AH.hide?"eyeoff":"eye")} ${AH.hide?"Noms cachés":"Cacher les noms"}</button><button class="${AH.mix?"on":""}" onclick="ahToggle('mix')">${ic("refresh")} ${AH.mix?"Dans le désordre":"Mélanger"}</button></div>
+  ${AH.hide?`<p class="small mut center">Touche une lettre pour l'entendre et révéler son nom.</p>`:""}
+  <div class="lgrid ${AH.hide?"hid":""}">${ahOrder().map(i=>`<button class="lc ${sClass("L"+i)} ${AH.rev.has(i)?"rev":""}" onclick="ahTap(${i},this)"><span class="ar">${LETTERS[i].c}</span><small>${LETTERS[i].n}</small></button>`).join("")}</div>
   <div class="card"><h3>Les familles de lettres</h3><p class="small mut">Même corps, souvent seuls les points changent : apprends-les ensemble.</p><div class="fam">${SIMILAR.map(g=>`<span class="ar">${[...g].join(" ")}</span>`).join("")}</div></div>`;
 }
-function letterView(i){
+function letterView(i, dir=0){
   setTab("learn");
   const l=LETTERS[i], c=l.c, sims=nearLetters(i);
-  $("#app").innerHTML = `${back("learnTab('alpha')","Alphabet")}<div class="card teach">${teachHTML({k:"letter",i})}</div>
+  $("#app").innerHTML = `${back("learnTab('alpha')","Alphabet")}<div id="lview" class="lview ${dir>0?"in-l":dir<0?"in-r":""}"><p class="small mut center lvhint">${i+1} / 28 · glisse pour changer de lettre</p><div class="card teach">${teachHTML({k:"letter",i})}</div>
   <div class="card"><h3>${NOCONN.includes(c)?"Ses 2 formes":"Les 4 formes"}</h3><div class="forms ar">${(NOCONN.includes(c)?["s","f"]:["i","m","f","s"]).map(p=>`<span>${formOf(c,p)}<small>${POS[p]}</small></span>`).join("")}</div>${NOCONN.includes(c)?`<p class="small mut">Ne s'attache pas à la lettre suivante : seule, ou attachée à celle d'avant (fin et milieu de mot s'écrivent pareil).</p>`:""}</div>
   ${i>0?`<div class="card"><h3>Avec toutes les voyelles</h3><div class="stable ar">${["fa","ki","da","su","sh","an","in","un","ma","mi","mu"].map(v=>{const s=syl(i,v);return `<span>${s.ar}<small>${s.tr}</small></span>`}).join("")}</div></div>`:""}
   ${sims.length?`<div class="card"><h3>À ne pas confondre avec</h3><div class="row">${sims.map(k=>`<button class="chip ar" onclick="letterView(${k})">${LETTERS[k].c}<small>${LETTERS[k].n}</small></button>`).join("")}</div></div>`:""}
-  <div class="row center"><button class="btn ghost" onclick="letterView(${(i+27)%28})">→ ${LETTERS[(i+27)%28].c}</button><button class="btn" onclick="practiceLetter(${i})">${ic("target")} M'entraîner</button><button class="btn ghost" onclick="traceLetter(${i})">${ic("pen")} Tracer</button><button class="btn ghost" onclick="letterCards(${i})">${ic("cards")} Fiches</button><button class="btn ghost" onclick="letterView(${(i+1)%28})">${LETTERS[(i+1)%28].c} ←</button></div>`;
+  <div class="row center"><button class="btn ghost" onclick="letterView(${(i+27)%28},-1)">→ ${LETTERS[(i+27)%28].c}</button><button class="btn" onclick="practiceLetter(${i})">${ic("target")} M'entraîner</button><button class="btn ghost" onclick="traceLetter(${i})">${ic("pen")} Tracer</button><button class="btn ghost" onclick="letterCards(${i})">${ic("cards")} Fiches</button><button class="btn ghost" onclick="letterView(${(i+1)%28},1)">${LETTERS[(i+1)%28].c} ←</button></div></div>`;
+  dragSwipe($("#lview"), ()=>$("#lview"), ()=>{ haptic(); letterView((i+1)%28, 1); playLetter((i+1)%28); }, ()=>{ haptic(); letterView((i+27)%28, -1); playLetter((i+27)%28); });
   toTop();
 }
 function practiceLetter(i){

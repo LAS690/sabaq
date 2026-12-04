@@ -41,6 +41,53 @@ function onSwipe(el, left, right){
   el.addEventListener("touchend", e=>{ if(x0===null) return; const dx = e.changedTouches[0].clientX-x0, dy = e.changedTouches[0].clientY-y0; x0 = null;
     if(Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)*1.4) (dx<0 ? left : right)(); }, {passive:true});
 }
+/* ---------- Glisser en suivant le doigt ----------
+   La carte suit le pouce (et peut se balader un peu en hauteur), mais seulement si le geste part nettement à
+   l'horizontale : un geste vertical laisse la page défiler (zone en touch-action:pan-y). Lâchée assez loin ou d'un
+   coup sec, la carte s'envole et la suivante arrive ; sinon elle revient en place. Un vrai glisser n'ouvre rien. */
+function dragSwipe(zone, getCard, next, prev){
+  let st = null, mute = false;
+  zone.classList.add("dragz");
+  zone.addEventListener("pointerdown", e=>{
+    if(e.pointerType==="mouse" && e.button!==0) return;
+    if(e.target.closest("input,textarea,select,canvas,.noswipe")) return;
+    st = {x:e.clientX, y:e.clientY, id:e.pointerId, on:false};
+  });
+  zone.addEventListener("pointermove", e=>{
+    if(!st || e.pointerId!==st.id) return;
+    const dx = e.clientX-st.x, dy = e.clientY-st.y;
+    if(!st.on){
+      if(Math.hypot(dx,dy) < 14) return;                              // petit tremblement : rien ne bouge
+      if(Math.abs(dx) < Math.abs(dy)*1.4){ st = null; return; }       // geste vertical : défilement normal
+      const c = getCard(); if(!c){ st = null; return; }
+      st.on = true; st.c = c; st.ox = Math.sign(dx)*14; st.lx = dx; st.lt = e.timeStamp; st.vx = 0;
+      c.style.transition = "none"; c.style.willChange = "transform";
+      try{ zone.setPointerCapture(e.pointerId); }catch(_){}
+    }
+    const mx = dx - st.ox, my = dy*.4;
+    const dt = Math.max(1, e.timeStamp - st.lt); st.vx = .7*st.vx + .3*((dx - st.lx)/dt); st.lx = dx; st.lt = e.timeStamp;
+    st.mx = mx; st.my = my;
+    st.c.style.transform = `translate(${mx}px,${my}px) rotate(${mx/24}deg)`;
+  });
+  const end = e=>{
+    if(!st || e.pointerId!==st.id) return;
+    const s0 = st; st = null; if(!s0.on) return;
+    mute = true; setTimeout(()=>mute=false, 60);
+    const c = s0.c, w = zone.clientWidth || innerWidth, mx = s0.mx||0;
+    const go = e.type!=="pointercancel" && (Math.abs(mx) > w*.28 || (Math.abs(s0.vx) > .55 && Math.abs(mx) > 30 && Math.sign(s0.vx)===Math.sign(mx)));
+    if(go){
+      const d = Math.sign(mx);
+      c.style.transition = "transform .2s ease-in, opacity .2s ease-in";
+      c.style.transform = `translate(${d*w*1.2}px,${(s0.my||0)*1.5}px) rotate(${d*16}deg)`; c.style.opacity = "0";
+      setTimeout(()=>{ c.style.transition = c.style.transform = c.style.opacity = c.style.willChange = ""; (d<0 ? next : prev)(); }, 190);
+    } else {
+      c.style.transition = "transform .35s cubic-bezier(.2,.9,.25,1.25)"; c.style.transform = "";
+      setTimeout(()=>{ c.style.transition = c.style.willChange = ""; }, 360);
+    }
+  };
+  zone.addEventListener("pointerup", end); zone.addEventListener("pointercancel", end);
+  zone.addEventListener("click", e=>{ if(mute){ e.stopPropagation(); e.preventDefault(); } }, true);
+}
 function fullScreen(html, keepAudio){ if(!keepAudio) stopAudio(); document.body.classList.add("in-session"); $("#app").innerHTML = html; toTop(); }
 function fsClose(fn){ document.body.classList.remove("in-session"); if(!NOW) stopAudio(); fn(); }
 
@@ -52,7 +99,7 @@ function letterCards(i=0){
     <div id="lcard" class="lcard"></div>
     <div class="lcnav"><button class="btn ghost icon lg" onclick="cardGo(-1)" aria-label="Précédente">${ic("back")}</button><button class="btn icon lg" onclick="playLetter(LC);haptic()" aria-label="Écouter">${ic("speaker")}</button><button class="btn ghost icon lg" onclick="cardGo(1)" aria-label="Suivante">${ic("chev")}</button></div>
     <p class="center small mut">Glisse pour changer de lettre · touche la lettre pour l'entendre</p></div>`);
-  onSwipe($(".lcards"), ()=>cardGo(1), ()=>cardGo(-1));
+  dragSwipe($(".lcards"), ()=>$("#lcard"), ()=>cardGo(1), ()=>cardGo(-1));
   drawCard(0);
 }
 function drawCard(dir){
@@ -65,6 +112,69 @@ function drawCard(dir){
     <div class="row center"><button class="btn ghost sm" onclick="fsClose(()=>letterView(LC))">Tout savoir</button><button class="btn ghost sm" onclick="traceLetter(LC,'cards')">${ic("pen")} Tracer</button></div>`;
 }
 function cardGo(d){ LC = (LC + d + 28) % 28; haptic(); drawCard(d); playLetter(LC); }
+
+/* ---------- Alphabet caché : noms masqués, désordre, deux tests ----------
+   « Dis son nom » : une lettre à la fois, on la prononce à voix haute puis on vérifie (audio + nom), et on dit
+   honnêtement si on l'avait. « Retrouve la lettre » : on entend le nom, on touche la bonne lettre parmi les 28.
+   Chaque réponse compte dans la répétition espacée de la lettre ; une erreur de « Retrouve » note la confusion. */
+const AH = {hide:false, mix:false, order:null, rev:new Set()};
+const ahOrder = () => AH.mix ? (AH.order ||= shuffle(ALL_L)) : ALL_L;
+function ahToggle(k){ AH[k] = !AH[k]; if(k==="mix") AH.order = null; AH.rev.clear(); haptic(); learnTab("alpha"); }
+function ahTap(i, b){
+  if(!AH.hide) return letterView(i);
+  playLetter(i); haptic();
+  AH.rev.has(i) ? AH.rev.delete(i) : AH.rev.add(i); b.classList.toggle("rev", AH.rev.has(i));
+}
+let AQ = null;
+function aqStart(mode, list){
+  const ids = list || (mode==="say" ? shuffle(ALL_L) : shuffle(ALL_L).slice(0,10));
+  AQ = {mode, ids, k:0, ok:0, miss:[], tried:false, grid:shuffle(ALL_L)};
+  setTab("learn"); aqDraw();
+}
+function aqBar(){ return `<div class="fsbar"><button class="x" onclick="fsClose(()=>learnTab('alpha'))" aria-label="Fermer">${ic("close")}</button><span class="mut small">${AQ.mode==="say"?"Dis son nom":"Retrouve la lettre"} · ${Math.min(AQ.k+1,AQ.ids.length)} / ${AQ.ids.length}</span><span style="width:38px"></span></div>`; }
+function aqDraw(){
+  if(AQ.k >= AQ.ids.length) return aqEnd();
+  const i = AQ.ids[AQ.k];
+  if(AQ.mode==="say"){
+    fullScreen(`<div class="fs aq">${aqBar()}
+      <div id="lcard" class="lcard in-l"><div class="lglyph ar">${LETTERS[i].c}</div>
+        <div id="aqa"><h2 class="mut">?</h2><p class="small mut">Dis son nom à voix haute, puis vérifie.</p></div></div>
+      <div id="aqb" class="row center"><button class="btn wide" onclick="aqReveal()">${ic("speaker")} Vérifier</button></div></div>`);
+  } else {
+    fullScreen(`<div class="fs aq">${aqBar()}
+      <div class="center aqq"><button class="say big" onclick="playLetter(${i});haptic()" aria-label="Réécouter">${ic("speaker")}</button>
+      <p class="small mut">Écoute le nom, puis touche la bonne lettre.</p></div>
+      <div class="aqgrid">${AQ.grid.map(k=>`<button class="ar" id="aq${k}" onclick="aqPick(${k})">${LETTERS[k].c}</button>`).join("")}</div></div>`);
+    AQ.tried = false; setTimeout(()=>playLetter(i), 250);
+  }
+}
+function aqReveal(){
+  const i = AQ.ids[AQ.k]; playLetter(i); haptic();
+  $("#aqa").innerHTML = `<h2>${LETTERS[i].n} <small class="mut">${soundLabel(i)}</small></h2>`;
+  $("#aqb").innerHTML = `<button class="btn ghost" onclick="aqSelf(false)">Pas encore</button><button class="btn" onclick="aqSelf(true)">${ic("check")} Je l'avais</button>`;
+}
+function aqSelf(ok){ const i = AQ.ids[AQ.k]; grade("L"+i, ok); if(ok){ AQ.ok++; addXP(1); } else AQ.miss.push(i); save(); AQ.k++; aqDraw(); }
+function aqPick(k){
+  const i = AQ.ids[AQ.k], b = $("#aq"+k); if(!b || AQ.lock) return;
+  if(k===i){
+    b.classList.add("ok"); sfx("ok");
+    if(!AQ.tried){ AQ.ok++; addXP(1); } grade("L"+i, !AQ.tried); save();
+    AQ.lock = true; setTimeout(()=>{ AQ.lock = false; AQ.k++; aqDraw(); }, 650);
+  } else {
+    b.classList.add("ko"); setTimeout(()=>b.classList.remove("ko"), 500); sfx("ko");
+    if(!AQ.tried){ AQ.tried = true; AQ.miss.push(i); noteConfusion(i, k); }
+    if(AQ.tried) setTimeout(()=>playLetter(i), 400);
+  }
+}
+function aqEnd(){
+  const n = AQ.ids.length, miss = uniq(AQ.miss);
+  fullScreen(`<div class="fs aq">${aqBar()}<div class="lcard in-l"><div class="bignum">${AQ.ok} / ${n}</div>
+    <p class="mut">${AQ.ok===n ? "Parfait, mâ shâ' Allâh !" : AQ.ok >= n*.7 ? "Très bien, encore un petit effort." : "Continue, ça vient à force de répéter."}</p>
+    ${miss.length ? `<p class="small mut">À revoir :</p><div class="row center">${miss.map(k=>`<button class="chip ar" onclick="playLetter(${k})">${LETTERS[k].c}<small>${LETTERS[k].n}</small></button>`).join("")}</div>` : ""}</div>
+    <div class="row center">${miss.length ? `<button class="btn" onclick="aqStart('${AQ.mode}',shuffle([${miss}]))">Revoir ces lettres</button>` : ""}<button class="btn ${miss.length?"ghost":""}" onclick="aqStart('${AQ.mode}')">${ic("refresh")} Recommencer</button></div>
+    <div class="row center"><button class="btn ghost sm" onclick="fsClose(()=>learnTab('alpha'))">Retour à l'alphabet</button></div></div>`);
+  sfx("win");
+}
 
 /* ---------- Tracer une lettre au doigt ---------- */
 let TR = null;
