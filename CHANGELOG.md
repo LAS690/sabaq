@@ -2,6 +2,10 @@
 
 Les versions les plus récentes en premier. L'app en ligne : https://sabaq.fr/
 
+## v2.26
+
+Quiz (leçons, révisions, 99 Noms, alphabet, tajwîd, 100 mots) : bouton « Je ne sais pas », qui montre la réponse avec son explication sans compter plus qu'une erreur (la question revient plus tard). Après une erreur, une phrase dit ce qu'était le choix fait (« Tu as choisi د : c'est dâl… ») avant l'explication de la bonne réponse ; le tajwîd explique comment prononcer la règle.
+
 ## v2.25
 
 Le numéro affiché dans Moi (Nouveautés) est maintenant la version réellement chargée ; le panneau Nouveautés suit sa propre liste.

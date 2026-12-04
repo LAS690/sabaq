@@ -91,13 +91,13 @@ const GEN = {
   /* ---- Mots ---- */
   wread(id){ const k=+id.slice(1), w=WORDS[k]; const o=shuffle(WORDS.filter(x=>x.k!==k)).slice(0,3);
     return {prompt:`<p class="q">Comment se lit ce mot ?</p>${big(w.ar,"word")}`, play:()=>playWord(w.s,w.a,w.w,w.ar), silent:1,
-      opts:shuffle([w,...o]).map(x=>({h:x.tr,ok:x.k===k})), explain:`<span class="ar inl">${w.ar}</span> = « <b>${w.tr}</b> » · ${w.fr} <small>(${SUR(w.s)?.name||"sourate "+w.s} ${w.s}:${w.a})</small>`}; },
+      opts:shuffle([w,...o]).map(x=>({h:x.tr,ok:x.k===k,w:x.k})), explain:`<span class="ar inl">${w.ar}</span> = « <b>${w.tr}</b> » · ${w.fr} <small>(${SUR(w.s)?.name||"sourate "+w.s} ${w.s}:${w.a})</small>`}; },
   whear(id){ const k=+id.slice(1), w=WORDS[k]; const o=shuffle(WORDS.filter(x=>x.k!==k && stripMarks(x.ar)!==stripMarks(w.ar))).slice(0,3);
     return {prompt:`<p class="q">Quel mot entends-tu ?</p>${sayBtn("CUR.play()")}`, play:()=>playWord(w.s,w.a,w.w,w.ar),
-      opts:shuffle([w,...o]).map(x=>({h:x.ar,ok:x.k===k,ar:1})), explain:`C'était <span class="ar inl">${w.ar}</span> « ${w.tr} » · ${w.fr}`}; },
+      opts:shuffle([w,...o]).map(x=>({h:x.ar,ok:x.k===k,ar:1,w:x.k})), explain:`C'était <span class="ar inl">${w.ar}</span> « ${w.tr} » · ${w.fr}`}; },
   wmean(id){ const k=+id.slice(1), w=WORDS[k]; const o=shuffle(WORDS.filter(x=>x.k!==k && x.fr!==w.fr)).slice(0,3);
     return {prompt:`<p class="q">Que veut dire ce mot ?</p>${big(w.ar,"word")}<p class="tr">${w.tr}</p>`, play:()=>playWord(w.s,w.a,w.w,w.ar), silent:1,
-      opts:shuffle([w,...o]).map(x=>({h:x.fr,ok:x.k===k})), explain:`<span class="ar inl">${w.ar}</span> = ${w.fr}`}; },
+      opts:shuffle([w,...o]).map(x=>({h:x.fr,ok:x.k===k,w:x.k})), explain:`<span class="ar inl">${w.ar}</span> = ${w.fr}`}; },
   wbuild(id){ const k=+id.slice(1), w=WORDS[k]; const ans=clusters(w.ar);
     if(ans.length>7) return GEN.wread(id);
     const bases = new Set(ans.map(c=>c[0]));
@@ -112,7 +112,7 @@ const GEN = {
     const overlap = t => t.ex.some(x=>{ const a=stripMarks(x[0]), b=stripMarks(e[0]); return a.includes(b)||b.includes(a); });
     const o=shuffle(TAJWID.filter(t=>t.id!==r.id && !also.includes(t.id) && !overlap(t))).slice(0,3);
     return {prompt:`<p class="q">Quelle règle s'applique ici ? <small class="mut">(regarde : ${e[1]})</small></p>${big(e[0],"word")}<div class="center">${sayBtn(`playRefs([[${e[2]},${e[3]}]])`)}</div>`,
-      opts:shuffle([r,...o]).map(t=>({h:t.t,ok:t.id===r.id})), explain:`<b>${r.t}</b> — ${r.d}`}; },
+      opts:shuffle([r,...o]).map(t=>({h:t.t,ok:t.id===r.id,tj:t.id})), explain:`<b>${r.t}</b> — ${r.d}`}; },
   /* ---- Associer des paires ---- */
   pairs(ids){
     const side = id => { const p=id[0]; if(p==="L") return [LETTERS[+id.slice(1)].c, nameOf(+id.slice(1))];
@@ -187,7 +187,7 @@ function renderStep(){
   const q = step.type==="pairs" ? GEN.pairs(step.ids) : GEN[step.type](step.h || step.id, step);
   if(step.pool && step.type==="letter"){ // vérification limitée aux lettres déjà présentées
     const i=+step.id.slice(1); const pool=shuffle(step.pool.filter(k=>k!==i)).slice(0,3);
-    q.opts = shuffle([i,...pool]).map(k=>({h:LETTERS[k].c, ok:k===i, ar:1}));
+    q.opts = shuffle([i,...pool]).map(k=>({h:LETTERS[k].c, ok:k===i, ar:1, l:k}));
   }
   CUR = Object.assign(q, {step, answered:false});
   const kind = q.kind || "mcq";
@@ -196,6 +196,7 @@ function renderStep(){
   if(kind==="pairs"){ const L1=shuffle(q.items), R1=shuffle(q.items); body = `<div class="pairs"><div>${L1.map(x=>`<button class="pc ar" data-id="${x.id}" data-s="a" onclick="pairTap(this)">${x.a}</button>`).join("")}</div><div>${R1.map(x=>`<button class="pc" data-id="${x.id}" data-s="b" onclick="pairTap(this)">${x.b}</button>`).join("")}</div></div>`; CUR.sel=null; CUR.left=q.items.length; CUR.err=new Set(); }
   if(kind==="build"){ CUR.built=[]; body = `<div class="build ar" id="built"></div><div class="tiles ar">${q.tiles.map((t,j)=>`<button class="tile" id="tl${j}" onclick="tileTap(${j})">${t}</button>`).join("")}</div><div class="center"><button class="btn ghost" onclick="tileUndo()">↶ Effacer</button></div>`; }
   if(kind==="order"){ CUR.ord=[]; CUR.sh=shuffle(q.items); body = `<div id="ordd" class="ordd"></div><div class="ordl">${CUR.sh.map((x,j)=>`<button class="ordi ar" id="or${j}" onclick="ordTap(${j})">${x.h}</button>`).join("")}</div>`; }
+  if(kind==="mcq" || kind==="build" || kind==="order") body += `<div class="center"><button class="btn ghost sm idkb" onclick="dontKnow()">${ic("bulb")} Je ne sais pas</button></div>`;
   if(kind==="self") body = `<div id="rev"></div><div class="center" id="revb"><button class="btn" onclick="selfReveal()">👁 Vérifier</button>${q.refs && window.isSecureContext ? ` <button class="btn mic-s" onclick="selfMic()">${ic("mic")} Réciter au micro</button>` : ""}</div>`;
   toTop(); $("#app").innerHTML = `<div class="session">${sessionTop()}<div class="qbox">${q.prompt}${body}</div><div id="fb" class="fb"></div></div>`;
   if(q.play && !q.silent) setTimeout(()=>{ if(CUR===q) q.play(); }, 250);
@@ -212,8 +213,28 @@ function answer(j, btn){
   const ok = CUR.opts[j].ok;
   if(!ok && CUR.opts[j].l!=null){ const r = CUR.opts.find(o=>o.ok); if(r && r.l!=null) noteConfusion(r.l, CUR.opts[j].l); }   // « Mes confusions »
   $$(".opt").forEach((b,k)=>{ b.disabled=true; if(CUR.opts[k].ok) b.classList.add("ok"); });
-  if(!ok) btn.classList.add("ko");
+  if(!ok){ btn.classList.add("ko"); CUR.wrongNote = wrongNote(CUR.opts[j]); }
   result(ok);
+}
+/* « Tu as choisi X : c'est … » (lettre, mot, règle de tajwîd, Nom d'Allah) */
+function wrongNote(o){
+  try{
+    if(o.l!=null) return `Tu as choisi <span class="ar inl">${LETTERS[o.l].c}</span> : c'est <b>${nameOf(o.l)}</b>, son ${soundLabel(o.l)}.`;
+    if(o.w!=null){ const w = WORDS[o.w]; return `Tu as choisi <span class="ar inl">${w.ar}</span> « ${w.tr} » : ${w.fr}.`; }
+    if(o.tj){ const t = TAJWID.find(x=>x.id===o.tj); return `Tu as choisi <b>${t.t}</b> : ${t.d.split(/(?<=\.) /)[0]}`; }
+    if(o.n!=null) return `Tu as choisi <span class="ar inl">${NAMES[o.n].ar}</span> ${NAMES[o.n].tr} : ${NAMES[o.n].fr}.`;
+  }catch(e){}
+  return "";
+}
+/* « Je ne sais pas » : on montre la réponse et l'explication, sans pénaliser plus qu'une erreur (la question revient plus tard) */
+function dontKnow(){
+  if(!CUR || CUR.answered) return; CUR.answered = true; CUR.idk = true; stopAudio();
+  const kind = CUR.kind || "mcq";
+  if(kind==="mcq") $$(".opt").forEach((b,k)=>{ b.disabled = true; if(CUR.opts[k].ok) b.classList.add("ok"); });
+  if(kind==="build"){ $("#built").innerHTML = CUR.answer.join(""); $("#built").classList.add("ok"); $$(".tile").forEach(t=>t.disabled = true); }
+  if(kind==="order"){ $$(".ordi").forEach(t=>t.disabled = true); CUR.explain = CUR.items.map(i=>`<div class="ar small">${i.h} ﴿${i.n}﴾</div>`).join(""); }
+  $(".idkb")?.remove();
+  result(false);
 }
 function result(ok, partialIds){
   const step = CUR.step, ids = step.type==="pairs" ? step.ids : step.id ? [step.id] : [];
@@ -223,14 +244,15 @@ function result(ok, partialIds){
   });
   if(SES.log && !step.requeued) SES.log.push({u:step.u, ok});
   if(ok){ SES.ok++; SES.combo++; SES.best=Math.max(SES.best,SES.combo); sfx("ok"); if(S.set.kid && SES.combo%3===0) confetti(); const x=SES.combo>=5?2:1; SES.xp=(SES.xp||0)+x; addXP(x); }
-  else { SES.ko++; SES.combo=0; sfx("ko");
+  else { SES.ko++; SES.combo=0; sfx(CUR.idk ? "tap" : "ko");
     if(!step.requeued && !SES.noRequeue){ SES.queue.splice(Math.min(SES.queue.length, SES.k+4), 0, Object.assign({}, step, {requeued:true, pool:null})); } }
   save();
   const praise = S.set.kid ? pick(["Bravo ! ⭐","Super ! 🎉","Génial ! 🌟","Trop fort ! 💪","Mâ shâ' Allâh ! ✨"]) : pick(["Excellent !","Bravo !","Parfait !","Très bien !","Mâ shâ' Allâh !","Bien joué !"]);
-  const ex = CUR.explain ? `<div class="exp">${CUR.explain}</div>` : "";
+  const ex = (CUR.wrongNote && !ok ? `<div class="exp wn">${CUR.wrongNote}</div>` : "") + (CUR.explain ? `<div class="exp">${CUR.explain}</div>` : "");
+  $(".idkb")?.remove();
   const fb = $("#fb");
-  fb.className = "fb on " + (ok?"good":"bad");
-  fb.innerHTML = `<div class="fbh">${ok?ic("check")+" "+praise:ic("close")+" Pas tout à fait"}${CUR.play?` <button class="say sm" onclick="CUR.play()" aria-label="Écouter">${ic("speaker")}</button>`:""}</div>${ok&&!CUR.step.type?.startsWith("h")?"":ex}<button class="btn wide ${ok?"":"red"}" id="cont" onclick="nextStep()">Continuer</button>`;
+  fb.className = "fb on " + (ok?"good":CUR.idk?"idk":"bad");
+  fb.innerHTML = `<div class="fbh">${ok?ic("check")+" "+praise:CUR.idk?ic("bulb")+" Pas de souci, voici la réponse":ic("close")+" Pas tout à fait"}${CUR.play?` <button class="say sm" onclick="CUR.play()" aria-label="Écouter">${ic("speaker")}</button>`:""}</div>${ok&&!CUR.step.type?.startsWith("h")?"":ex}<button class="btn wide ${ok||CUR.idk?"":"red"}" id="cont" onclick="nextStep()">Continuer</button>`;
   if(ok && CUR.play && CUR.silent) CUR.play();
   $("#cont").focus();
 }

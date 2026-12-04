@@ -9,6 +9,10 @@
 const APP_VER = (document.querySelector("script[src*=\"core.js\"]")?.src.match(/v=([\d.]+)/) || [,"?"])[1];
 const NEWS_VER = () => NEWS[0][0];
 const NEWS = [
+  ["2.26", [
+    ["bulb", "Quiz : un bouton « Je ne sais pas » qui montre la réponse et l'explique"],
+    ["check", "Après une erreur : ce qu'était ta réponse, et la bonne expliquée en une ou deux phrases"],
+  ]],
   ["2.22", [
     ["medal", "25 nouveaux badges (Al-Mulk, Yâ-Sîn, 100 jours, zéro faute au micro…) et tes prochains objectifs dans Moi"],
     ["star", "Les niveaux ont un titre et chaque niveau t'offre un gel de série"],

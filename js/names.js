@@ -83,16 +83,16 @@ const nameExplain = i => `<span class="ar inl">${NAMES[i].ar}</span> <b>${NAMES[
 Object.assign(GEN, {
   nmean(id){ const i=+id.slice(1);
     return {prompt:`<p class="q">Que signifie ce nom ?</p>${big(NAMES[i].ar,"word")}<p class="tr">${NAMES[i].tr}</p>`, play:NAMES[i].ref?()=>playName(i):null, silent:1,
-      opts:shuffle([i,...nameOthers(i,"fr")]).map(k=>({h:NAMES[k].fr,ok:k===i})), explain:nameExplain(i)}; },
+      opts:shuffle([i,...nameOthers(i,"fr")]).map(k=>({h:NAMES[k].fr,ok:k===i,n:k})), explain:nameExplain(i)}; },
   nname(id){ const i=+id.slice(1);
     return {prompt:`<p class="q">Quel nom signifie…</p><div class="ask">${NAMES[i].fr}</div>`,
-      opts:shuffle([i,...nameOthers(i,"ar")]).map(k=>({h:`<span class="ar">${NAMES[k].ar}</span>`,ok:k===i})), explain:nameExplain(i)}; },
+      opts:shuffle([i,...nameOthers(i,"ar")]).map(k=>({h:`<span class="ar">${NAMES[k].ar}</span>`,ok:k===i,n:k})), explain:nameExplain(i)}; },
   ntr(id){ const i=+id.slice(1);
     return {prompt:`<p class="q">Comment se lit ce nom ?</p>${big(NAMES[i].ar,"word")}`, play:NAMES[i].ref?()=>playName(i):null, silent:1,
-      opts:shuffle([i,...nameOthers(i,"tr")]).map(k=>({h:NAMES[k].tr,ok:k===i})), explain:nameExplain(i)}; },
+      opts:shuffle([i,...nameOthers(i,"tr")]).map(k=>({h:NAMES[k].tr,ok:k===i,n:k})), explain:nameExplain(i)}; },
   nlisten(id){ const i=+id.slice(1); if(!NAMES[i].ref) return GEN.nname(id);
     return {prompt:`<p class="q">Quel nom entends-tu ?</p>${sayBtn("CUR.play()")}`, play:()=>playName(i),
-      opts:shuffle([i,...nameOthers(i,"ar").filter(k=>NAMES[k].ref)]).map(k=>({h:`<span class="ar">${NAMES[k].ar}</span>`,ok:k===i})), explain:nameExplain(i)}; },
+      opts:shuffle([i,...nameOthers(i,"ar").filter(k=>NAMES[k].ref)]).map(k=>({h:`<span class="ar">${NAMES[k].ar}</span>`,ok:k===i,n:k})), explain:nameExplain(i)}; },
 });
 
 /* ---------- Branchements : fiche « nouveau », description, onglet ---------- */

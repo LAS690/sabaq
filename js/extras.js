@@ -162,18 +162,19 @@ function aqDraw(){
     fullScreen(`<div class="fs aq">${aqBar()}
       <div id="lcard" class="lcard in-l"><div class="lglyph ar">${LETTERS[i].c}</div>
         <div id="aqa"><h2 class="mut">?</h2><p class="small mut">Dis son nom à voix haute, puis vérifie.</p></div></div>
-      <div id="aqb" class="row center"><button class="btn wide" onclick="aqReveal()">${ic("speaker")} Vérifier</button></div></div>`);
+      <div id="aqb" class="row center"><button class="btn ghost" onclick="aqReveal()">${ic("bulb")} Je ne sais pas</button><button class="btn" onclick="aqReveal()">${ic("speaker")} Vérifier</button></div></div>`);
   } else {
     fullScreen(`<div class="fs aq">${aqBar()}
       <div class="center aqq"><button class="say big" onclick="playLetter(${i});haptic()" aria-label="Réécouter">${ic("speaker")}</button>
-      <p class="small mut">Écoute le nom, puis touche la bonne lettre.</p></div>
-      <div class="aqgrid">${AQ.grid.map(k=>`<button class="ar" id="aq${k}" onclick="aqPick(${k})">${LETTERS[k].c}</button>`).join("")}</div></div>`);
+      <p class="small mut" id="aqmsg">Écoute le nom, puis touche la bonne lettre.</p></div>
+      <div class="aqgrid">${AQ.grid.map(k=>`<button class="ar" id="aq${k}" onclick="aqPick(${k})">${LETTERS[k].c}</button>`).join("")}</div>
+      <div class="center" id="aqidk"><button class="btn ghost sm" onclick="aqIdk()">${ic("bulb")} Je ne sais pas</button></div></div>`);
     AQ.tried = false; setTimeout(()=>playLetter(i), 250);
   }
 }
 function aqReveal(){
   const i = AQ.ids[AQ.k]; playLetter(i); haptic();
-  $("#aqa").innerHTML = `<h2>${LETTERS[i].n} <small class="mut">${soundLabel(i)}</small></h2>`;
+  $("#aqa").innerHTML = `<h2>${LETTERS[i].n} <small class="mut">${soundLabel(i)}</small></h2><p class="small mut">${LETTERS[i].h}</p>`;
   $("#aqb").innerHTML = `<button class="btn ghost" onclick="aqSelf(false)">Pas encore</button><button class="btn" onclick="aqSelf(true)">${ic("check")} Je l'avais</button>`;
 }
 function aqSelf(ok){ const i = AQ.ids[AQ.k]; grade("L"+i, ok); if(ok) AQ.ok++; else AQ.miss.push(i); save(); AQ.k++; aqDraw(); }
@@ -186,8 +187,17 @@ function aqPick(k){
   } else {
     b.classList.add("ko"); setTimeout(()=>b.classList.remove("ko"), 500); sfx("ko");
     if(!AQ.tried){ AQ.tried = true; AQ.miss.push(i); noteConfusion(i, k); }
+    const m = $("#aqmsg"); if(m) m.innerHTML = `Tu as touché <span class="ar inl">${LETTERS[k].c}</span> : c'est <b>${LETTERS[k].n}</b>, son ${soundLabel(k)}. Réécoute et réessaie.`;
     if(AQ.tried) setTimeout(()=>playLetter(i), 400);
   }
+}
+/* « Je ne sais pas » : la bonne lettre s'allume, avec son nom, son son et un repère pour la reconnaître */
+function aqIdk(){
+  const i = AQ.ids[AQ.k]; if(AQ.lock) return; AQ.lock = true;
+  if(!AQ.tried){ AQ.tried = true; AQ.miss.push(i); grade("L"+i, false); save(); }
+  $$(".aqgrid button").forEach(b=>b.disabled = true); $("#aq"+i)?.classList.add("ok"); playLetter(i); sfx("tap");
+  const m = $("#aqmsg"); if(m) m.innerHTML = `C'était <span class="ar inl">${LETTERS[i].c}</span> <b>${LETTERS[i].n}</b>, son ${soundLabel(i)}. ${LETTERS[i].h}`;
+  $("#aqidk").innerHTML = `<button class="btn" onclick="AQ.lock=false;AQ.k++;aqDraw()">Continuer</button>`;
 }
 function aqEnd(){ use("alphabet-test");
   const n = AQ.ids.length, miss = uniq(AQ.miss), xp = Math.ceil(AQ.ok/3);

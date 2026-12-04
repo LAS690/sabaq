@@ -899,3 +899,9 @@ html.fits{overscroll-behavior:none}
 .shimg{display:block;width:min(260px,70%);margin:6px auto 14px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.2)}
 .bkc .btn{align-self:flex-start}.bkc .grow{display:flex;flex-direction:column}
 #rdh .rdht{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+
+/* ---------- v2.26 : « Je ne sais pas » et correction expliquée ---------- */
+.idkb{margin-top:14px;color:var(--mut);background:none}
+.idkb .ic{width:16px;height:16px}
+.fb.idk .fbh{color:var(--am)}
+.exp.wn{color:var(--mut);border-left:3px solid var(--ko);padding-left:10px;margin-bottom:8px}

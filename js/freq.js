@@ -56,19 +56,21 @@ function freqDraw(){
   else body = `<p class="q">${q.type==="ear" ? "Écoute, puis choisis le mot entendu" : `Quel mot veut dire « ${q.x.fr} » ?`}</p>
     ${q.type==="ear" ? `<div class="center"><button class="say big" onclick="playWord(${q.x.ref.join(",")})" aria-label="Écouter">${ic("speaker")}</button></div>` : ""}
     <div class="opts g2">${q.opts.map((o,j)=>`<button class="opt ar" onclick="freqAnswer(${j},this)">${o.ar}</button>`).join("")}</div>`;
+  body += `<div class="center"><button class="btn ghost sm idkb" onclick="freqAnswer(-1)">${ic("bulb")} Je ne sais pas</button></div>`;
   toTop(); $("#app").innerHTML = `<div class="session">${top}<div class="qbox">${body}</div><div id="fb" class="fb"></div></div>`;
   if(q.type==="ear") setTimeout(()=>{ if(FQ && FQ.Q[FQ.i]===q) playWord(...q.x.ref); }, 300);
   toTop();
 }
 function freqAnswer(j, el){
   const q = FQ.Q[FQ.i]; if(q.done) return; q.done = true;
-  const ok = q.opts[j]===q.x; if(ok) FQ.ok++;
-  $$(".opts .opt").forEach((b,k)=>{ if(q.opts[k]===q.x) b.classList.add("ok"); }); if(!ok) el.classList.add("ko");
-  sfx(ok?"ok":"ko"); if(q.type!=="ear") playWord(...q.x.ref);
-  $("#fb").className = "fb on " + (ok?"good":"bad");
-  $("#fb").innerHTML = `<div class="fbh">${ok?ic("check")+" Bien !":ic("close")+" Pas tout à fait"}</div>
+  const idk = j<0, ok = !idk && q.opts[j]===q.x, w = idk ? null : q.opts[j]; if(ok) FQ.ok++; $(".idkb")?.remove();
+  $$(".opts .opt").forEach((b,k)=>{ b.disabled = true; if(q.opts[k]===q.x) b.classList.add("ok"); }); if(!ok && el) el.classList.add("ko");
+  sfx(ok?"ok":idk?"tap":"ko"); if(q.type!=="ear" || idk) playWord(...q.x.ref);
+  $("#fb").className = "fb on " + (ok?"good":idk?"idk":"bad");
+  $("#fb").innerHTML = `<div class="fbh">${ok?ic("check")+" Bien !":idk?ic("bulb")+" Pas de souci, voici la réponse":ic("close")+" Pas tout à fait"}</div>
+    ${!ok && !idk ? `<p class="small exp wn">Tu as choisi <span class="ar inl">${w.ar}</span> : ${w.fr}.</p>` : ""}
     <p class="small"><span class="ar inl">${q.x.ar}</span> · ${freqPh(q.x)} : <b>${q.x.fr}</b> (${q.x.n.toLocaleString("fr-FR")} fois dans le Coran)</p>
-    <button class="btn wide ${ok?"":"red"}" onclick="FQ.i++;stopAudio();freqDraw()">Continuer</button>`;
+    <button class="btn wide ${ok||idk?"":"red"}" onclick="FQ.i++;stopAudio();freqDraw()">Continuer</button>`;
 }
 function freqEnd(){
   const {g, ok, Q} = FQ; FQ = null; document.body.classList.remove("in-session");

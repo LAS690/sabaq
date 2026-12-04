@@ -122,29 +122,38 @@ function tjDraw(){
       <div class="verse ar tjfind">${W.map((cl,w)=>`<span class="tjpw" id="tjw${w}" onclick="tjFind(${w})">${cl.map(c=>c.b+c.m).join("")}</span>`).join(" ")} <span class="vn">﴿${q.x.a}﴾</span></div>
       <p class="center small mut">${SUR(q.x.s).name} ${q.x.a}</p>`;
   }
+  body += `<div class="center"><button class="btn ghost sm idkb" onclick="tjIdk()">${ic("bulb")} Je ne sais pas</button></div>`;
   toTop(); $("#app").innerHTML = `<div class="session">${top}<div class="qbox">${body}</div><div id="fb" class="fb"></div></div>`;
   toTop();
+}
+function tjIdk(){
+  const q = TJQ.Q[TJQ.i]; if(q.done) return; q.done = true;
+  if(q.type==="which"){ $$(".opts .opt").forEach((b,k)=>{ b.disabled = true; if(q.opts[k]===q.L) b.classList.add("ok"); }); $(".tjbig").innerHTML = tjWordHTML(q.x, true); }
+  else { const W = tajTokens(verseText([q.x.s,q.x.a])); q.good.forEach((g,k)=>{ const e = $("#tjw"+k); e.innerHTML = W[k]; if(g) e.classList.add("good"); }); }
+  tjFeedback(false, q, "idk");
 }
 function tjAnswer(j, el){
   const q = TJQ.Q[TJQ.i]; if(q.done) return; q.done = true;
   const ok = q.opts[j]===q.L; $$(".opts .opt").forEach((b,k)=>{ if(q.opts[k]===q.L) b.classList.add("ok"); });
   if(!ok) el.classList.add("ko");
   $(".tjbig").innerHTML = tjWordHTML(q.x, true);
-  tjFeedback(ok, q);
+  tjFeedback(ok, q, ok ? "" : `Tu as choisi <b>${q.opts[j].t}</b> : ${tjAr(q.opts[j].sub).toLowerCase()}.`);
 }
 function tjFind(w){
   const q = TJQ.Q[TJQ.i]; if(q.done) return; q.done = true;
   const ok = q.good[w], W = tajTokens(verseText([q.x.s,q.x.a]));
   q.good.forEach((g,k)=>{ const e = $("#tjw"+k); e.innerHTML = W[k]; if(g) e.classList.add("good"); });
   if(!ok) $("#tjw"+w).classList.add("bad");
-  tjFeedback(ok, q);
+  tjFeedback(ok, q, ok ? "" : "Ce mot n'a pas cette règle : les mots en vert l'ont.");
 }
-function tjFeedback(ok, q){
-  if(ok) TJQ.ok++; sfx(ok?"ok":"ko");
-  $("#fb").className = "fb on " + (ok?"good":"bad");
-  $("#fb").innerHTML = `<div class="fbh">${ok?ic("check")+" Bien vu !":ic("close")+" Pas tout à fait"} <button class="say sm" onclick="playRefs([[${q.x.s},${q.x.a}]])" aria-label="Écouter le verset">${ic("speaker")}</button></div>
-    <p class="small">${q.L.t} : ${tjAr(q.L.sub)}.</p>
-    <button class="btn wide ${ok?"":"red"}" onclick="TJQ.i++;stopAudio();tjDraw()">Continuer</button>`;
+function tjFeedback(ok, q, note){
+  const idk = note==="idk"; $(".idkb")?.remove();
+  if(ok) TJQ.ok++; sfx(ok?"ok":idk?"tap":"ko");
+  $("#fb").className = "fb on " + (ok?"good":idk?"idk":"bad");
+  $("#fb").innerHTML = `<div class="fbh">${ok?ic("check")+" Bien vu !":idk?ic("bulb")+" Pas de souci, voici la réponse":ic("close")+" Pas tout à fait"} <button class="say sm" onclick="playRefs([[${q.x.s},${q.x.a}]])" aria-label="Écouter le verset">${ic("speaker")}</button></div>
+    ${!ok && !idk && note ? `<p class="small exp wn">${note}</p>` : ""}
+    <p class="small"><b>${q.L.t}</b> (${tjAr(q.L.sub).toLowerCase()}) : ${tjAr(q.L.how)}</p>
+    <button class="btn wide ${ok||idk?"":"red"}" onclick="TJQ.i++;stopAudio();tjDraw()">Continuer</button>`;
 }
 function tjEnd(){
   const {id, ok, Q} = TJQ; TJQ = null; document.body.classList.remove("in-session");
