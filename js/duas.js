@@ -131,9 +131,9 @@ function duaFinish(){
   const id = DS.id, c = duaCat(id); DS = null; document.body.classList.remove("in-session");
   const first = !duaDone(id);
   S.adhkar = S.adhkar || {}; S.adhkar[today()] = Object.assign(S.adhkar[today()]||{}, {[id]:1});
-  if(first) addXP(5); save(); sfx("win");
+  if(first) addXP(4); save(); sfx("win");
   $("#app").innerHTML = `<div class="done-screen"><div class="dn-big">${c.e}</div><h2>${c.t} : terminé</h2>
-    <p class="mut">Qu'Allah accepte tes invocations.${first?" +5 XP":""}</p>
+    <p class="mut">Qu'Allah accepte tes invocations.${first?" +4 XP":""}</p>
     <button class="btn wide" onclick="go('douas')">Continuer</button></div>`;
   toTop();
 }

@@ -275,7 +275,7 @@ async function memoMode(key){
   if(!await loadPassage(key)) return;
   document.body.classList.add("in-session");
   const p = P(key), T = hifzPlan(key), h = H(key), cur = T.find(x=>(h.st[x.id]||0)<x.n), nd = planDone(key);
-  if(!cur && !h.done){ markMemorized(key); addXP(30); confetti(); sfx("win"); }
+  if(!cur && !h.done){ markMemorized(key); addXP(Math.min(30, 10 + p.refs.length)); confetti(); sfx("win"); }
   if(!cur){ $("#app").innerHTML = `${fullTop(`passageView('${key}')`, p.title, 100)}<div class="card center"><div class="stars">${ic("trophy","on")}</div><h2>Passage mémorisé !</h2>
     <p class="mut">Il rejoint tes récitations : l'app te demandera de le réciter demain, puis à intervalles de plus en plus longs.</p>
     <button class="btn wide" onclick="startPassageTest('${key}')">${ic("target")} Me tester maintenant</button><button class="btn ghost wide" onclick="go('quran')">Retour au Coran</button></div>`; return; }
@@ -371,7 +371,7 @@ function rateSurah(key,q){ _rateSurahStat();
   r.iv = q===0 ? 1 : q===1 ? Math.max(1,Math.round(r.iv*1.3)) : Math.min(60,Math.max(2,Math.round(r.iv*2.3)));
   r.due = addDays(today(), r.iv); r.last = today(); r.n=(r.n||0)+1; S.surSrs[key]=r;
   markMemorized(key);
-  addXP(q===2?15:10); save(); sfx(q===0?"ko":"win");
+  addXP([3,5,8][q]); save(); sfx(q===0?"ko":"win");
   toast(q===0?"Pas grave : on le reprend demain":`Prochaine récitation dans ${r.iv} jour${r.iv>1?"s":""}`);
   const next = pasDue()[0];
   if(next) reciteMode(next); else go(curTab==="today"?"today":"quran");

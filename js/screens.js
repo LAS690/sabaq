@@ -143,15 +143,19 @@ function alphaHTML(){
   <div class="lgrid ${AH.hide?"hid":""}">${ahOrder().map(i=>`<button class="lc ${sClass("L"+i)} ${AH.rev.has(i)?"rev":""}" onclick="ahTap(${i},this)"><span class="ar">${LETTERS[i].c}</span><small>${LETTERS[i].n}</small></button>`).join("")}</div>
   <div class="card"><h3>Les familles de lettres</h3><p class="small mut">Même corps, souvent seuls les points changent : apprends-les ensemble.</p><div class="fam">${SIMILAR.map(g=>`<span class="ar">${[...g].join(" ")}</span>`).join("")}</div></div>`;
 }
-function letterView(i, dir=0){
-  setTab("learn");
+function letterBody(i){
   const l=LETTERS[i], c=l.c, sims=nearLetters(i);
-  $("#app").innerHTML = `${back("learnTab('alpha')","Alphabet")}<div id="lview" class="lview ${dir>0?"in-l":dir<0?"in-r":""}"><p class="small mut center lvhint">${i+1} / 28 · glisse pour changer de lettre</p><div class="card teach">${teachHTML({k:"letter",i})}</div>
+  return `<p class="small mut center lvhint">${i+1} / 28 · glisse pour changer de lettre</p><div class="card teach">${teachHTML({k:"letter",i})}</div>
   <div class="card"><h3>${NOCONN.includes(c)?"Ses 2 formes":"Les 4 formes"}</h3><div class="forms ar">${(NOCONN.includes(c)?["s","f"]:["i","m","f","s"]).map(p=>`<span>${formOf(c,p)}<small>${POS[p]}</small></span>`).join("")}</div>${NOCONN.includes(c)?`<p class="small mut">Ne s'attache pas à la lettre suivante : seule, ou attachée à celle d'avant (fin et milieu de mot s'écrivent pareil).</p>`:""}</div>
   ${i>0?`<div class="card"><h3>Avec toutes les voyelles</h3><div class="stable ar">${["fa","ki","da","su","sh","an","in","un","ma","mi","mu"].map(v=>{const s=syl(i,v);return `<span>${s.ar}<small>${s.tr}</small></span>`}).join("")}</div></div>`:""}
   ${sims.length?`<div class="card"><h3>À ne pas confondre avec</h3><div class="row">${sims.map(k=>`<button class="chip ar" onclick="letterView(${k})">${LETTERS[k].c}<small>${LETTERS[k].n}</small></button>`).join("")}</div></div>`:""}
-  <div class="row center"><button class="btn ghost" onclick="letterView(${(i+27)%28},-1)">→ ${LETTERS[(i+27)%28].c}</button><button class="btn" onclick="practiceLetter(${i})">${ic("target")} M'entraîner</button><button class="btn ghost" onclick="traceLetter(${i})">${ic("pen")} Tracer</button><button class="btn ghost" onclick="letterCards(${i})">${ic("cards")} Fiches</button><button class="btn ghost" onclick="letterView(${(i+1)%28},1)">${LETTERS[(i+1)%28].c} ←</button></div></div>`;
-  dragSwipe($("#lview"), ()=>$("#lview"), ()=>{ haptic(); letterView((i+1)%28, 1); playLetter((i+1)%28); }, ()=>{ haptic(); letterView((i+27)%28, -1); playLetter((i+27)%28); });
+  <div class="row center"><button class="btn ghost" onclick="letterView(${(i+27)%28},-1)">→ ${LETTERS[(i+27)%28].c}</button><button class="btn" onclick="practiceLetter(${i})">${ic("target")} M'entraîner</button><button class="btn ghost" onclick="traceLetter(${i})">${ic("pen")} Tracer</button><button class="btn ghost" onclick="letterCards(${i})">${ic("cards")} Fiches</button><button class="btn ghost" onclick="letterView(${(i+1)%28},1)">${LETTERS[(i+1)%28].c} ←</button></div>`;
+}
+function letterView(i, dir=0){
+  setTab("learn");
+  $("#app").innerHTML = `${back("learnTab('alpha')","Alphabet")}<div id="lview" class="lview ${dir>0?"in-l":dir<0?"in-r":""}">${letterBody(i)}</div>`;
+  dragSwipe($("#lview"), ()=>$("#lview"), ()=>{ haptic(); letterView((i+1)%28, 1); playLetter((i+1)%28); }, ()=>{ haptic(); letterView((i+27)%28, -1); playLetter((i+27)%28); },
+    d=>({cls:"lview", html:letterBody(d<0 ? (i+1)%28 : (i+27)%28)}));
   toTop();
 }
 function practiceLetter(i){
@@ -239,7 +243,7 @@ function meView(){
 
   <h3 class="sec">Mon rythme</h3>
   <div class="group">
-    ${set("Objectif quotidien", `<select onchange="S.goal=+this.value;save()">${opt([[20,"~5 min"],[30,"~10 min"],[50,"~15 min"],[80,"~25 min"]],S.goal)}</select>`)}
+    ${set("Objectif quotidien", `<select onchange="S.goal=+this.value;save()">${opt([[15,"~5 min"],[25,"~10 min"],[40,"~15 min"],[60,"~25 min"]],S.goal)}</select>`)}
     <button class="set lnkrow" onclick="remindView()"><span>Rappels (adhkâr, séance, manzil)</span><span class="mut small">${remList().filter(r=>r.on).length} actif${remList().filter(r=>r.on).length>1?"s":""} ${ic("chev")}</span></button>
     ${set("Lecture du Coran", `<select onchange="S.read.goal=+this.value;save()">${opt(READ_GOALS,S.read.goal)}</select>`)}
     ${set("Programme", `<select onchange="const [m,o]=this.value.split('|');S.hifzMode=m;S.hifzOrder=o;save()">${opt([["surah|amma","Juz ʿAmma d'abord"],["surah|mushaf","Ordre du Mushaf"],["rub|amma","Quarts de hizb · 30 → 1"],["rub|mushaf","Quarts de hizb · 1 → 30"]],prog)}</select>`)}

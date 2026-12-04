@@ -222,7 +222,7 @@ function result(ok, partialIds){
     if(!SES.noGrade && APPLIES[id[0]]) grade(id, step.type==="pairs" ? !(partialIds||new Set()).has(id) : ok);
   });
   if(SES.log && !step.requeued) SES.log.push({u:step.u, ok});
-  if(ok){ SES.ok++; SES.combo++; SES.best=Math.max(SES.best,SES.combo); sfx("ok"); if(S.set.kid && SES.combo%3===0) confetti(); const x=SES.combo>=5?3:2; SES.xp=(SES.xp||0)+x; addXP(x); }
+  if(ok){ SES.ok++; SES.combo++; SES.best=Math.max(SES.best,SES.combo); sfx("ok"); if(S.set.kid && SES.combo%3===0) confetti(); const x=SES.combo>=5?2:1; SES.xp=(SES.xp||0)+x; addXP(x); }
   else { SES.ko++; SES.combo=0; sfx("ko");
     if(!step.requeued && !SES.noRequeue){ SES.queue.splice(Math.min(SES.queue.length, SES.k+4), 0, Object.assign({}, step, {requeued:true, pool:null})); } }
   save();
@@ -269,7 +269,7 @@ function finishSession(){
   const total = SES.ok+SES.ko, acc = total ? Math.round(SES.ok/total*100) : 100;
   const firstTry = SES.ko===0;
   const before = xpToday() >= S.goal;
-  let bonus = 10 + (firstTry?5:0); addXP(bonus);
+  let bonus = 5 + (firstTry?3:0); addXP(bonus);
   if(SES.onDone) try{ SES.onDone(); }catch(e){}
   if(SES.lesson && SES.ko===0 && SES.ok>0) stat("perfect");
   if(SES.lesson){ const prev=S.done[SES.lesson]; S.done[SES.lesson] = {d:today(), acc:Math.max(acc, prev?.acc||0)}; save(); }

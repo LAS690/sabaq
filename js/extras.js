@@ -45,7 +45,7 @@ function onSwipe(el, left, right){
    La carte suit le pouce (et peut se balader un peu en hauteur), mais seulement si le geste part nettement à
    l'horizontale : un geste vertical laisse la page défiler (zone en touch-action:pan-y). Lâchée assez loin ou d'un
    coup sec, la carte s'envole et la suivante arrive ; sinon elle revient en place. Un vrai glisser n'ouvre rien. */
-function dragSwipe(zone, getCard, next, prev){
+function dragSwipe(zone, getCard, next, prev, peek){
   let st = null, mute = false;
   zone.classList.add("dragz");
   zone.addEventListener("pointerdown", e=>{
@@ -53,6 +53,18 @@ function dragSwipe(zone, getCard, next, prev){
     if(e.target.closest("input,textarea,select,canvas,.noswipe") || e.clientX < 28) return;   // bord gauche : geste « retour »
     st = {x:e.clientX, y:e.clientY, id:e.pointerId, on:false};
   });
+  const under = (s0, d)=>{                      // la carte voisine, posée sous celle qu'on fait glisser
+    if(!peek) return;
+    if(!s0.u){
+      const r = s0.c.getBoundingClientRect(), top = Math.max(0, r.top);
+      s0.u = document.createElement("div");
+      Object.assign(s0.u.style, {position:"fixed", left:r.left+"px", top:top+"px", width:r.width+"px", height:Math.min(r.bottom, innerHeight)-top+"px", margin:"0", zIndex:"0", overflow:"hidden", pointerEvents:"none", transformOrigin:"50% 30%"});
+      document.body.appendChild(s0.u);
+      s0.c.style.position = "relative"; s0.c.style.zIndex = "1";
+    }
+    if(s0.pd !== d){ const pk = peek(d); s0.u.className = pk.cls + " peek"; s0.u.innerHTML = pk.html; s0.pd = d; }
+  };
+  const clean = s0=>{ s0.u?.remove(); s0.c.style.position = s0.c.style.zIndex = ""; };
   zone.addEventListener("pointermove", e=>{
     if(!st || e.pointerId!==st.id) return;
     const dx = e.clientX-st.x, dy = e.clientY-st.y;
@@ -68,6 +80,7 @@ function dragSwipe(zone, getCard, next, prev){
     const dt = Math.max(1, e.timeStamp - st.lt); st.vx = .7*st.vx + .3*((dx - st.lx)/dt); st.lx = dx; st.lt = e.timeStamp;
     st.mx = mx; st.my = my;
     st.c.style.transform = `translate(${mx}px,${my}px) rotate(${mx/24}deg)`;
+    if(mx){ under(st, mx<0 ? -1 : 1); if(st.u){ const p = Math.min(1, Math.abs(mx)/((zone.clientWidth||innerWidth)*.5)); st.u.style.opacity = .35 + .65*p; st.u.style.transform = `scale(${.94 + .06*p})`; } }
   });
   const end = e=>{
     if(!st || e.pointerId!==st.id) return;
@@ -79,10 +92,16 @@ function dragSwipe(zone, getCard, next, prev){
       const d = Math.sign(mx);
       c.style.transition = "transform .2s ease-in, opacity .2s ease-in";
       c.style.transform = `translate(${d*w*1.2}px,${(s0.my||0)*1.5}px) rotate(${d*16}deg)`; c.style.opacity = "0";
-      setTimeout(()=>{ c.style.transition = c.style.transform = c.style.opacity = c.style.willChange = ""; (d<0 ? next : prev)(); }, 190);
+      if(s0.u){ s0.u.style.transition = "transform .2s ease-out, opacity .2s ease-out"; s0.u.style.transform = "none"; s0.u.style.opacity = "1"; }
+      setTimeout(()=>{
+        c.style.transition = c.style.transform = c.style.opacity = c.style.willChange = ""; clean(s0);
+        (d<0 ? next : prev)();
+        if(s0.u){ const n = getCard(); n?.classList.remove("in-l","in-r"); }   // la voisine était déjà visible : pas de 2e animation
+      }, 190);
     } else {
       c.style.transition = "transform .35s cubic-bezier(.2,.9,.25,1.25)"; c.style.transform = "";
-      setTimeout(()=>{ c.style.transition = c.style.willChange = ""; }, 360);
+      if(s0.u){ s0.u.style.transition = "opacity .3s"; s0.u.style.opacity = "0"; }
+      setTimeout(()=>{ c.style.transition = c.style.willChange = ""; clean(s0); }, 360);
     }
   };
   zone.addEventListener("pointerup", end); zone.addEventListener("pointercancel", end);
@@ -99,17 +118,21 @@ function letterCards(i=0){
     <div id="lcard" class="lcard"></div>
     <div class="lcnav"><button class="btn ghost icon lg" onclick="cardGo(-1)" aria-label="Précédente">${ic("back")}</button><button class="btn icon lg" onclick="playLetter(LC);haptic()" aria-label="Écouter">${ic("speaker")}</button><button class="btn ghost icon lg" onclick="cardGo(1)" aria-label="Suivante">${ic("chev")}</button></div>
     <p class="center small mut">Glisse pour changer de lettre · touche la lettre pour l'entendre</p></div>`);
-  dragSwipe($(".lcards"), ()=>$("#lcard"), ()=>cardGo(1), ()=>cardGo(-1));
+  dragSwipe($(".lcards"), ()=>$("#lcard"), ()=>cardGo(1), ()=>cardGo(-1), d=>({cls:"lcard", html:cardBody((LC + (d<0?1:-1) + 28) % 28)}));
   drawCard(0);
 }
-function drawCard(dir){
-  const l = LETTERS[LC], el = $("#lcard"); if(!el) return;
-  $("#lcn").textContent = `${LC+1} / 28`;
-  el.className = "lcard" + (dir>0?" in-l":dir<0?" in-r":"");
-  el.innerHTML = `<button class="lglyph ar" onclick="playLetter(LC);haptic()">${l.c}</button>
-    <h2>${l.n} <small class="mut">${soundLabel(LC)}</small></h2>
+function cardBody(i){
+  const l = LETTERS[i];
+  return `<button class="lglyph ar" onclick="playLetter(LC);haptic()">${l.c}</button>
+    <h2>${l.n} <small class="mut">${soundLabel(i)}</small></h2>
     <div class="forms mini ar">${["i","m","f","s"].map(p=>`<span>${formOf(l.c,p)}<small>${POS[p]}</small></span>`).join("")}</div>
     <div class="row center"><button class="btn ghost sm" onclick="fsClose(()=>letterView(LC))">Tout savoir</button><button class="btn ghost sm" onclick="traceLetter(LC,'cards')">${ic("pen")} Tracer</button></div>`;
+}
+function drawCard(dir){
+  const el = $("#lcard"); if(!el) return;
+  $("#lcn").textContent = `${LC+1} / 28`;
+  el.className = "lcard" + (dir>0?" in-l":dir<0?" in-r":"");
+  el.innerHTML = cardBody(LC);
 }
 function cardGo(d){ LC = (LC + d + 28) % 28; haptic(); drawCard(d); playLetter(LC); }
 
@@ -153,12 +176,12 @@ function aqReveal(){
   $("#aqa").innerHTML = `<h2>${LETTERS[i].n} <small class="mut">${soundLabel(i)}</small></h2>`;
   $("#aqb").innerHTML = `<button class="btn ghost" onclick="aqSelf(false)">Pas encore</button><button class="btn" onclick="aqSelf(true)">${ic("check")} Je l'avais</button>`;
 }
-function aqSelf(ok){ const i = AQ.ids[AQ.k]; grade("L"+i, ok); if(ok){ AQ.ok++; addXP(1); } else AQ.miss.push(i); save(); AQ.k++; aqDraw(); }
+function aqSelf(ok){ const i = AQ.ids[AQ.k]; grade("L"+i, ok); if(ok) AQ.ok++; else AQ.miss.push(i); save(); AQ.k++; aqDraw(); }
 function aqPick(k){
   const i = AQ.ids[AQ.k], b = $("#aq"+k); if(!b || AQ.lock) return;
   if(k===i){
     b.classList.add("ok"); sfx("ok");
-    if(!AQ.tried){ AQ.ok++; addXP(1); } grade("L"+i, !AQ.tried); save();
+    if(!AQ.tried) AQ.ok++; grade("L"+i, !AQ.tried); save();
     AQ.lock = true; setTimeout(()=>{ AQ.lock = false; AQ.k++; aqDraw(); }, 650);
   } else {
     b.classList.add("ko"); setTimeout(()=>b.classList.remove("ko"), 500); sfx("ko");
@@ -167,9 +190,10 @@ function aqPick(k){
   }
 }
 function aqEnd(){
-  const n = AQ.ids.length, miss = uniq(AQ.miss);
+  const n = AQ.ids.length, miss = uniq(AQ.miss), xp = Math.ceil(AQ.ok/3);
+  if(!AQ.paid){ AQ.paid = true; if(xp) addXP(xp); }
   fullScreen(`<div class="fs aq">${aqBar()}<div class="lcard in-l"><div class="bignum">${AQ.ok} / ${n}</div>
-    <p class="mut">${AQ.ok===n ? "Parfait, mâ shâ' Allâh !" : AQ.ok >= n*.7 ? "Très bien, encore un petit effort." : "Continue, ça vient à force de répéter."}</p>
+    <p class="mut">${AQ.ok===n ? "Parfait, mâ shâ' Allâh !" : AQ.ok >= n*.7 ? "Très bien, encore un petit effort." : "Continue, ça vient à force de répéter."}${xp?` <b class="xpg">+${xp} XP</b>`:""}</p>
     ${miss.length ? `<p class="small mut">À revoir :</p><div class="row center">${miss.map(k=>`<button class="chip ar" onclick="playLetter(${k})">${LETTERS[k].c}<small>${LETTERS[k].n}</small></button>`).join("")}</div>` : ""}</div>
     <div class="row center">${miss.length ? `<button class="btn" onclick="aqStart('${AQ.mode}',shuffle([${miss}]))">Revoir ces lettres</button>` : ""}<button class="btn ${miss.length?"ghost":""}" onclick="aqStart('${AQ.mode}')">${ic("refresh")} Recommencer</button></div>
     <div class="row center"><button class="btn ghost sm" onclick="fsClose(()=>learnTab('alpha'))">Retour à l'alphabet</button></div></div>`);
@@ -236,7 +260,7 @@ function traceCheck(){
   const nx = (TR.i+1)%28;
   $("#tact").innerHTML = `${stars<2?`<button class="btn ghost" onclick="traceLetter(TR.i,TR.from)">${ic("refresh")} Réessayer</button>`:""}<button class="btn" onclick="traceLetter(${nx},TR.from)">Lettre suivante : ${LETTERS[nx].n} ${ic("chev")}</button>`;
   $("#tres").innerHTML = `<div class="stars pop">${[0,1,2].map(j=>ic("star",j<stars?"on":"")).join("")}</div><p class="small ${stars>=2?"":"mut"}">${stars===3?"Superbe tracé !":stars===2?"Bien ! Encore un peu plus précis.":stars===1?"Pas mal : suis bien la forme grise.":"Essaie de repasser sur toute la lettre."}</p>`;
-  if(stars===3){ confetti(); addXP(3); stat("trace3"); }
+  if(stars===3){ confetti(); addXP(2); stat("trace3"); }
 }
 
 /* ---------- Lecture du Coran en plein écran (pages du Mushaf de Médine) ---------- */
@@ -281,18 +305,31 @@ function readPlay(from=0, page){
 }
 
 /* ---------- Revenir en arrière en glissant depuis le bord gauche ----------
-   Pouce posé tout à gauche de l'écran (moins de 24 px), puis glissé vers la droite : la page suit le doigt
-   comme une feuille qu'on écarte ; lâchée assez loin (ou d'un geste vif), on revient à l'écran précédent
-   (le bouton « < Retour » de l'écran), sinon elle reprend sa place. Rien ne se passe sur les écrans sans retour. */
+   Pouce posé tout à gauche (moins de 24 px), glissé vers la droite : la page actuelle s'écarte avec le doigt et
+   l'écran précédent, déjà affiché dessous, glisse en place (comme sur iPhone). Dès que le geste est reconnu, la page
+   actuelle passe dans un calque et le bouton « < Retour » dessine l'écran précédent dans #app. Lâchée assez loin
+   (ou d'un geste vif) : on y reste. Sinon la page actuelle revient, intacte (mêmes éléments, même défilement). */
 (function(){
   let st = null;
-  const app = () => $("#app");
-  const backBtn = () => !document.body.classList.contains("in-session") && !$(".sheetbg") ? $("#app > .back, #app .back") : null;
+  const app = () => document.getElementById("app");
+  const backBtn = () => !document.body.classList.contains("in-session") && !$(".sheetbg") ? $("#app .back") : null;
+  function lift(s0){
+    const a = app(), y = scrollY0();
+    s0.saved = {y, tab:curTab, page:CURPAGE, cls:document.body.className};
+    const ov = document.createElement("div"); ov.className = "edgeold";
+    const m = document.createElement("main"); m.style.marginTop = (-y) + "px";
+    while(a.firstChild) m.appendChild(a.firstChild);
+    ov.appendChild(m); document.body.appendChild(ov);
+    s0.ov = ov; s0.m = m;
+    a.style.transition = "none"; a.style.transform = "translateX(-28%)"; a.classList.add("edgeunder");
+    s0.b.click();                                                     // dessine l'écran précédent dessous
+    scrollToY(0);
+  }
   addEventListener("touchstart", e=>{
-    const t = e.touches[0]; st = null;
+    const t = e.touches[0]; if(st && st.on) return; st = null;
     if(e.touches.length > 1 || t.clientX > 24) return;
     const b = backBtn(); if(!b) return;
-    st = {x:t.clientX, y:t.clientY, on:false, b, lx:t.clientX, lt:e.timeStamp, vx:0};
+    st = {x:t.clientX, y:t.clientY, on:false, b, lx:t.clientX, lt:e.timeStamp, vx:0, dx:0};
   }, {passive:true});
   addEventListener("touchmove", e=>{
     if(!st) return;
@@ -300,27 +337,32 @@ function readPlay(from=0, page){
     if(!st.on){
       if(Math.hypot(dx, dy) < 10) return;
       if(dx <= 0 || Math.abs(dy) > dx){ st = null; return; }      // geste vertical : défilement normal
-      st.on = true; const a = app(); a.style.transition = "none"; document.body.classList.add("edging");
+      st.on = true; lift(st);
     }
+    if(st.done) return;
     e.preventDefault();
     const dt = Math.max(1, e.timeStamp - st.lt); st.vx = .7*st.vx + .3*((t.clientX - st.lx)/dt); st.lx = t.clientX; st.lt = e.timeStamp;
-    st.dx = Math.max(0, dx); app().style.transform = `translateX(${st.dx}px)`;
+    st.dx = Math.max(0, dx); const p = Math.min(1, st.dx/innerWidth);
+    st.ov.style.transform = `translateX(${st.dx}px)`;
+    app().style.transform = `translateX(${-28*(1-p)}%)`;
   }, {passive:false});
   const end = ()=>{
-    if(!st) return; const s0 = st; st = null; if(!s0.on) return;
-    const a = app(), w = innerWidth, go = (s0.dx||0) > w*.33 || (s0.vx > .5 && (s0.dx||0) > 40);
-    a.style.transition = "transform .22s cubic-bezier(.2,.8,.2,1)";
-    a.style.transform = go ? `translateX(${w}px)` : "";
+    if(!st || !st.on || st.done) { if(st && !st.on) st = null; return; }
+    const s0 = st; s0.done = true;
+    const a = app(), w = innerWidth, go = s0.dx > w*.33 || (s0.vx > .5 && s0.dx > 40);
+    const ease = "transform .25s cubic-bezier(.2,.8,.2,1)";
+    s0.ov.style.transition = ease; a.style.transition = ease;
+    s0.ov.style.transform = go ? `translateX(${w}px)` : "translateX(0)";
+    a.style.transform = go ? "translateX(0)" : "translateX(-28%)";
     setTimeout(()=>{
-      a.style.transition = ""; document.body.classList.remove("edging");
-      if(!go) return;
-      a.style.visibility = "hidden"; a.style.transform = ""; haptic();
-      const before = a.firstElementChild; s0.b.click();
-      let n = 0; (function show(){                                     // attend le nouvel écran (certains se chargent en différé)
-        if(a.firstElementChild === before && n++ < 40) return requestAnimationFrame(show);
-        a.style.visibility = ""; a.classList.remove("pgback"); void a.offsetWidth; a.classList.add("pgback");
-      })();
-    }, 220);
+      if(go){ haptic(); }
+      else {                                                         // annulé : on remet la page telle qu'elle était
+        a.innerHTML = ""; while(s0.m.firstChild) a.appendChild(s0.m.firstChild);
+        document.body.className = s0.saved.cls; setTab(s0.saved.tab); CURPAGE = s0.saved.page; scrollToY(s0.saved.y);
+      }
+      s0.ov.remove(); a.style.transition = a.style.transform = ""; a.classList.remove("enter"); a.classList.remove("edgeunder");
+      st = null; fitsSoon();
+    }, 260);
   };
   addEventListener("touchend", end); addEventListener("touchcancel", end);
 })();

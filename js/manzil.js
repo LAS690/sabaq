@@ -60,7 +60,7 @@ function manzilView(){
 function mzListen(){ const m = mzToday(); if(m) playRefs(m.refs); }
 function mzDone(){
   const o = mzSet(), m = mzToday(); if(!m) return;
-  if(!o.done[today()]){ o.done[today()] = 1; addXP(5); sfx("win"); toast("Manzil du jour fait, qu'Allah te le fasse garder"); }
+  if(!o.done[today()]){ o.done[today()] = 1; addXP(5 + Math.min(15, Math.round(m.refs.length/10))); sfx("win"); toast("Manzil du jour fait, qu'Allah te le fasse garder"); }
   save(); manzilView();
 }
 function mzCardHTML(){

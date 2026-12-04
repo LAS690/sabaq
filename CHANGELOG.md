@@ -2,6 +2,10 @@
 
 Les versions les plus récentes en premier. L'app en ligne : https://sabaq.fr/
 
+## v2.19
+
+Barème d'XP revu, environ 2 à 3 XP par minute d'effort : 1 XP par bonne réponse (2 en série de 5), fin de leçon 5 (+3 sans faute), passage mémorisé 10 + 1 par verset (max 30), récitation de mémoire 3 / 5 / 8 selon la note, manzil 5 à 20 selon sa longueur, tests de l'alphabet 1 XP pour 3 bonnes réponses ; objectifs du jour recalés sur la même durée (15 / 25 / 40 / 60 XP), l'XP déjà gagnée ne change pas. Geste retour depuis le bord gauche : l'écran précédent est affiché sous la page qu'on écarte. Fiches de lettres : la lettre voisine apparaît sous la carte pendant le glisser.
+
 ## v2.18
 
 Plus de défilement inutile : la marge sous le contenu correspond juste à la barre d'onglets, les écrans plein écran tiennent dans l'écran, et une page qui tient dans l'écran ne rebondit plus. Nouvelle page « Mes versets » (en touchant le compteur de versets dans Coran) : les versets sus, sourate par sourate, et la correction verset par verset ; on peut dire qu'on ne connaît qu'une partie d'une sourate (« Je connais les versets 1 à N », ou « Une partie seulement » depuis la page d'une sourate). Les révisions et le manzil suivent ces corrections.

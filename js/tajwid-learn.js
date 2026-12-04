@@ -149,7 +149,7 @@ function tjFeedback(ok, q){
 function tjEnd(){
   const {id, ok, Q} = TJQ; TJQ = null; document.body.classList.remove("in-session");
   if(id){ S.tj = S.tj || {}; S.tj[id] = Math.max(S.tj[id]||0, ok); }
-  addXP(ok>=6 ? 8 : 4); save(); if(ok>=7){ sfx("win"); confetti(); }
+  addXP(ok>=6 ? 5 : 3); save(); if(ok>=7){ sfx("win"); confetti(); }
   $("#app").innerHTML = `<div class="done-screen"><div class="dn-big">${ok>=7?"🌟":ok>=5?"👍":"📖"}</div><h2>${ok} / ${Q.length}</h2>
     <p class="mut">${ok>=7?"Excellent, cette règle est acquise.":ok>=6?"Leçon validée ! Encore un petit tour pour bien la fixer.":ok>=5?"Bien ! Encore un petit tour pour la fixer.":"Relis la leçon et écoute les exemples, puis réessaie."}</p>
     <button class="btn wide" onclick="${id?`tjLesson('${id}')`:"learnTab('tajwid')"}">Continuer</button>

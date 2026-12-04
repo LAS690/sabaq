@@ -23,7 +23,7 @@ const clusters = w => { const o=[]; for(const ch of w){ if((AR_MARK.test(ch)||ch
 const KEY = "sabaq_v1";
 const KEY_V1 = "iqra_v1";     // clé des versions ≤ 2.11 : reprise automatique, jamais effacée avant d'avoir été recopiée
 const DEFAULTS = {
-  xp:0, days:{}, goal:30, read:{goal:0, days:{}, marks:[]}, conf:{}, freeze:1, frozen:{}, remind:"19:00", placement:null, done:{}, srs:{}, hifz:{}, surSrs:{}, mem:{}, unlockAll:false, onboarded:false,
+  xp:0, days:{}, goal:25, read:{goal:0, days:{}, marks:[]}, conf:{}, freeze:1, frozen:{}, remind:"19:00", placement:null, done:{}, srs:{}, hifz:{}, surSrs:{}, mem:{}, unlockAll:false, onboarded:false,
   hifzMode:"surah", hifzOrder:"amma",
   set:{ rec:"Husary_Muallim_128kbps", sp:1, gap:700, rpt:3, loops:1, B:3, r1:3, r2:3, sfx:true,
         phon:true, arSize:1, theme:"auto", translit:true, rptOn:false, lmode:"", wbw:true, accent:"vert", haptic:true, kid:false }
@@ -36,6 +36,9 @@ function load(){
   s = Object.assign(structuredClone(DEFAULTS), s);
   s.set = Object.assign(structuredClone(DEFAULTS.set), s.set||{});
   s.read = Object.assign(structuredClone(DEFAULTS.read), s.read||{});
+  /* v2.19 : barème d'XP revu (environ 2 à 3 XP par minute d'effort) ; l'objectif du jour suit la même durée.
+     L'XP déjà gagnée ne change pas. */
+  if(!s.xpv){ s.goal = ({20:15, 30:25, 50:40, 80:60})[s.goal] || s.goal; s.xpv = 2; }
   return s;
 }
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));

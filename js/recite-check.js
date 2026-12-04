@@ -187,7 +187,7 @@ function errMic(){
   }});
 }
 function errEnd(){
-  const n = EQ.fixed, key = EQ.key; EQ = null; document.body.classList.remove("in-session"); addXP(3); save();
+  const n = EQ.fixed, key = EQ.key; EQ = null; document.body.classList.remove("in-session"); addXP(2); save();
   $("#app").innerHTML = `<div class="done-screen"><div class="dn-big">🎯</div><h2>Révision terminée</h2><p class="mut">${n} verset${n>1?"s":""} réussi${n>1?"s":""} sans faute. ${errWordCount()?`Il reste ${errWordCount()} mot${errWordCount()>1?"s":""} à retravailler.`:"Plus aucune erreur en attente !"}</p>
     <button class="btn wide" onclick="${key?`passageView('${key}')`:"go('quran')"}">Continuer</button></div>`;
   toTop();

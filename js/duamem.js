@@ -50,7 +50,7 @@ function dmNext(){
 function dmRate(q){
   const st = S.duaMem[DMX.key];
   st.b = q===0 ? 0 : q===1 ? Math.max(0, st.b) : Math.min(DM_DAYS.length-1, st.b+1);
-  st.due = addDays(today(), q===0 ? 1 : DM_DAYS[st.b]); save(); haptic(); addXP(q===2?3:1);
+  st.due = addDays(today(), q===0 ? 1 : DM_DAYS[st.b]); save(); haptic(); addXP(q===2?2:1);
   const next = dmDue().find(k=>k!==DMX.key);
   if(next) return duaMemo(next, "review");
   dmDone(q===0?"On la reprend demain":"Révision terminée", "Qu'Allah te fasse retenir ce que tu apprends.");

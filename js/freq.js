@@ -72,7 +72,7 @@ function freqAnswer(j, el){
 }
 function freqEnd(){
   const {g, ok, Q} = FQ; FQ = null; document.body.classList.remove("in-session");
-  S.freq = S.freq || {}; S.freq[g] = Math.max(S.freq[g]||0, ok); addXP(ok>=8 ? 8 : 4); save();
+  S.freq = S.freq || {}; S.freq[g] = Math.max(S.freq[g]||0, ok); addXP(ok>=8 ? 5 : 3); save();
   if(ok>=8){ sfx("win"); confetti(); }
   $("#app").innerHTML = `<div class="done-screen"><div class="dn-big">${ok>=8?"🌟":ok>=6?"👍":"📖"}</div><h2>${ok} / ${Q.length}</h2>
     <p class="mut">${ok>=8?`Groupe maîtrisé ! Tu reconnais maintenant ${Math.round(freqCover(freqKnown())*100)} % des mots du Coran.`:"Réécoute les mots du groupe, puis réessaie : 8 bonnes réponses pour le valider."}</p>
