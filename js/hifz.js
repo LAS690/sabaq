@@ -96,13 +96,13 @@ async function passageView(key, legacyTab, keep){ track("sourate","Sourate ouver
   let main;
   if(st==="done") main = `<div class="status ok">${ic("check")} Mémorisé${sr?` · prochaine récitation ${dueLabel(sr.due)}`:""}</div>
     <button class="btn wide big" onclick="reciteMode('${key}')">${ic("refresh")} Réciter de mémoire</button>
-    <div class="row center"><button class="btn ghost sm" onclick="startPassageTest('${key}')">${ic("target")} Me tester</button><button class="btn ghost sm" onclick="if(confirm('Réapprendre ce passage depuis le début ?')){S.hifz['${key}']={st:{}};save();memoMode('${key}')}">Réapprendre</button></div>`;
+    <div class="row center"><button class="btn ghost sm" onclick="startPassageTest('${key}')">${ic("target")} Me tester</button><button class="btn ghost sm" onclick="restartMemo('${key}',1)">Réapprendre</button></div>`;
   else if(st==="prog") main = `<div class="status">En cours · étape ${nd+1} sur ${T.length}</div><div class="bar"><i style="width:${nd/T.length*100}%"></i></div>
     <button class="btn wide big" onclick="memoMode('${key}')">${ic("play")} Continuer à mémoriser</button>
     <div class="row center"><button class="btn ghost sm" onclick="startPassageTest('${key}')">${ic("target")} Me tester</button></div>`;
   else main = `<div class="status">${st==="part"?"Une partie de ces versets est déjà mémorisée.":"Pas encore mémorisé. Écoute-le d'abord, puis lance la mémorisation guidée."}</div>
     <button class="btn wide big" onclick="memoMode('${key}')">${ic("brain")} Mémoriser ce passage</button>
-    <div class="row center"><button class="btn ghost sm" onclick="if(confirm('Tu connais déjà ce passage par cœur ? Il sera ajouté à tes récitations.')){markMemorized('${key}',2);toast('Ajouté à tes récitations');passageView('${key}')}">${ic("check")} Je le connais déjà</button></div>`;
+    <div class="row center"><button class="btn ghost sm" onclick="knownAsk('${key}')">${ic("check")} Je le connais déjà</button></div>`;
   $("#app").innerHTML = `${back(`stopAudio();${parentOf(key)}`, key[0]==="R"?"Juz "+p.juz:parts?SUR(+key.slice(1).split(".")[0]).name:"Coran")}
   <div class="shead"><div><h2>${p.title}</h2><small class="mut">${p.sub}${/versets? \d|\d+ versets?/.test(p.sub)?"":` · ${p.refs.length} verset${p.refs.length>1?"s":""}`}</small></div>${key[0]==="S"?`<span class="ar sname">${SUR(p.refs[0][0]).ar.replace("سُورَةُ ","")}</span>`:""}</div>
   <div class="card">${main}</div>
@@ -231,6 +231,23 @@ function hifzPlan(key){
   return T;
 }
 const planDone = key => { const st = H(key).st; return hifzPlan(key).filter(t=>(st[t.id]||0)>=t.n).length; };
+/* « Je le connais déjà » : panneau de confirmation, puis la suggestion suivante tout de suite (on peut enchaîner). */
+function knownAsk(key){
+  sheet(`<h3>Tu connais déjà ${P(key).title} par cœur ?</h3><p class="mut">Il sera ajouté à tes récitations : Sabaq te le fera réciter de mémoire de temps en temps pour ne pas l'oublier.</p>
+    <button class="btn wide" onclick="knownYes('${key}')">${ic("check")} Oui, je le connais</button><button class="btn ghost wide" onclick="closeSheet()">Annuler</button>`);
+}
+function knownYes(key){
+  markMemorized(key, 2); sfx("ok");
+  const nx = passageOrder().find(k=>!pasStatus(k) || pasStatus(k)==="part");
+  if(CURPAGE===key) passageView(key, null, true);
+  sheetSet(`<div class="sheetok">${ic("check")}</div><h3>${P(key).title} est dans tes récitations</h3>
+    ${nx ? `<p class="mut">Suivant dans ton programme :</p><div class="task sheetnx"><span class="grow"><b>${P(nx).title}</b><small>${P(nx).sub}</small></span></div>
+      <button class="btn wide" onclick="closeSheet();passageView('${nx}')">${ic("brain")} Voir et le mémoriser</button>
+      <button class="btn ghost wide" onclick="knownYes('${nx}')">${ic("check")} Je le connais aussi</button>`
+    : `<p class="mut">Tout le Coran est mémorisé, mâ shâ' Allâh ! 🎉</p>`}
+    <button class="btn ghost wide" onclick="closeSheet()">Fermer</button>`);
+}
+function restartMemo(key, again){ ask(again ? "Réapprendre ce passage ?" : "Recommencer ce passage ?", "La mémorisation guidée de ce passage repart de la première étape.", again ? "Réapprendre" : "Recommencer à zéro", ()=>{ S.hifz[key]={st:{}}; save(); memoMode(key); }, true); }
 function markMemorized(key, iv=1){
   const h = H(key); h.done = h.done || today();
   P(key).refs.forEach(r=>{ if(!S.mem[rk(r)]) S.mem[rk(r)] = today(); });
@@ -277,7 +294,7 @@ async function memoMode(key){
     <p class="small mut center">${cur.hid?"Bloqué ? Prends un indice, puis recommence : c'est l'effort pour se souvenir qui fixe la mémoire.":"Lis à voix haute en imitant le récitant."}</p>
   </div>
   <details class="card small"><summary>Réglages de la méthode</summary><div class="row">Blocs de <select onchange="S.set.B=+this.value;save();memoMode('${key}')">${opt([1,2,3,4,5],S.set.B)}</select> versets · lire <select onchange="S.set.r1=+this.value;save();memoMode('${key}')">${opt([1,3,5,7,10],S.set.r1)}</select> fois · réciter <select onchange="S.set.r2=+this.value;save();memoMode('${key}')">${opt([1,2,3,5,10],S.set.r2)}</select> fois</div>
-    <a href="#" onclick="skipStep('${key}','${cur.id}');return false">Passer cette étape</a> · <a href="#" onclick="if(confirm('Recommencer ce passage depuis le début ?')){S.hifz['${key}']={st:{}};save();memoMode('${key}')}return false">Recommencer à zéro</a></details></div>`;
+    <a href="#" onclick="skipStep('${key}','${cur.id}');return false">Passer cette étape</a> · <a href="#" onclick="restartMemo('${key}');return false">Recommencer à zéro</a></details></div>`;
   toTop();
 }
 function memoCheck(key, id){

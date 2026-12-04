@@ -128,7 +128,7 @@ function pathHTML(){
         <span class="dot">${done?ic("check"):un?(l.check?ic("trophy"):k+1):ic("lock")}</span><span class="nl"><b>${l.title}</b><small>${l.sub}</small>${done?`<span class="st3">${[0,1,2].map(j=>ic("star",j<stars?"on":"")).join("")}</span>`:""}</span>${cur?`<span class="pill new">À faire</span>`:""}</button>`; }).join("")}</div></details>`;
   }).join("");
 }
-function openLocked(id){ if(confirm("Cette leçon s'appuie sur les précédentes. L'ouvrir quand même ?")) startLesson(id); }
+function openLocked(id){ ask("Ouvrir cette leçon ?", "Elle s'appuie sur les précédentes.", "L'ouvrir quand même", ()=>startLesson(id)); }
 
 /* -- Alphabet : référence des 28 lettres -- */
 const sClass = id => { const b=strength(id); return b<0?"":b>=3?"s3":b>=1?"s1":"s0"; };
@@ -288,7 +288,7 @@ function meView(){
   <p class="foot" style="text-align:left">Ta progression reste sur cet appareil. Texte coranique : Tanzil (uthmani). Récitations : EveryAyah.com et Quran.com. Nom des lettres : Wikipédia arabe, licence GFDL (audio/CREDITS.md). Chaque texte écrit par l'app a été vérifié dans des sources reconnues : <a href="relecture/sources.html" target="_blank" rel="noopener">sources et vérifications</a>.</p>`;
   offlineInfo();
 }
-function clearAudio(){ if(confirm("Supprimer tout l'audio des récitants téléchargé ?")) caches.delete(AUDIO_CACHE).then(()=>{ toast("Audio supprimé"); meView(); }); }
+function clearAudio(){ ask("Supprimer l'audio téléchargé ?", "L'audio des récitants enregistré pour le hors-ligne sera effacé. Ta progression n'est pas touchée.", "Supprimer", ()=>caches.delete(AUDIO_CACHE).then(()=>{ toast("Audio supprimé"); meView(); }), true); }
 /* Les 28 lettres, une seule voix : pour écouter et vérifier */
 function voicesView(){
   setTab("me");
@@ -306,7 +306,7 @@ function importData(f){
   r.onload=()=>{ try{ const o=JSON.parse(r.result); if(typeof o.xp!=="number"||!o.srs) throw 0; S=Object.assign(structuredClone(DEFAULTS),o); S.set=Object.assign(structuredClone(DEFAULTS.set),o.set||{}); save(); toast("Progression importée ✔"); go("me"); }catch(e){ toast("Fichier invalide"); } };
   r.readAsText(f);
 }
-function resetAll(){ if(confirm("Effacer toute ta progression ? Cette action est définitive.")){ localStorage.removeItem(KEY); localStorage.removeItem(KEY_V1); S=structuredClone(DEFAULTS); save(); go("today"); } }
+function resetAll(){ ask("Effacer toute ta progression ?", "Cette action est définitive. Pense à exporter ta progression avant.", "Tout effacer", ()=>{ localStorage.removeItem(KEY); localStorage.removeItem(KEY_V1); S=structuredClone(DEFAULTS); save(); go("today"); }, true); }
 async function offlineInfo(){
   const el = $("#offinfo"); if(!el) return;
   try{

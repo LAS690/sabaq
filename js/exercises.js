@@ -171,8 +171,8 @@ function startSession(cfg){ track("lecon","Leçon ou quiz");
   document.body.classList.add("in-session");
   renderStep();
 }
-function quitSession(){
-  if(SES && SES.k>0 && !confirm("Quitter la session ? Ta progression dans cette session sera perdue.")) return;
+function quitSession(sure){
+  if(!sure && SES && SES.k>0) return ask("Quitter la séance ?", "Ta progression dans cette séance sera perdue.", "Quitter", ()=>quitSession(true), true);
   const after = SES?.log ? null : SES?.after; endSessionUI(); SES=null; if(after) eval(after); else go(curTab);
 }
 function endSessionUI(){ stopAudio(); document.body.classList.remove("in-session"); }

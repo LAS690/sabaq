@@ -105,7 +105,7 @@ function planSetupDraw(){
   <div class="card plansum">${left ? `<b>${left} verset${left>1?"s":""} à apprendre</b> sur ${refs.length}<br>soit <b>${per} verset${per>1?"s":""} par jour</b> jusqu'au <b>${fmtLong(end)}</b> (${days} jour${days>1?"s":""})${per>10?`<p class="small warn">C'est beaucoup : 3 à 5 versets bien ancrés par jour valent mieux qu'un grand nombre vite oubliés.</p>`:""}` : `<b>Tout est déjà mémorisé ici</b>, mâ shâ' Allâh. Choisis un autre objectif.`}</div>
   <p class="small mut">Les révisions continuent à côté (onglet Coran › À réciter aujourd'hui) : c'est ce qui garde les sourates en mémoire. Si tu prends du retard, les versets restants sont répartis sur les jours qui restent.</p>
   <button class="btn wide big" ${left?"":"disabled"} onclick="planSave('${end}')">${S.plan ? "Mettre à jour mon plan" : "Commencer ce plan"}</button>
-  ${S.plan ? `<button class="btn ghost wide" onclick="if(confirm('Arrêter ce plan ? Tes versets mémorisés restent mémorisés.')){S.plan=null;save();go('quran')}">Arrêter le plan</button>` : ""}`;
+  ${S.plan ? `<button class="btn ghost wide" onclick="ask('Arrêter ce plan ?','Tes versets mémorisés restent mémorisés.','Arrêter le plan',()=>{S.plan=null;save();go('quran')},true)">Arrêter le plan</button>` : ""}`;
 }
 function planPick(v){
   if(v==="juz:x") v = "juz:" + (PS.scope.startsWith("juz:") && !["juz:29","juz:30"].includes(PS.scope) ? PS.scope.split(":")[1] : "1");

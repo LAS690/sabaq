@@ -2,6 +2,10 @@
 
 Les versions les plus récentes en premier. L'app en ligne : https://sabaq.fr/
 
+## v2.17
+
+Tests de l'alphabet sur une seule page, sans défilement ; les fenêtres de confirmation de Safari remplacées par un panneau en bas d'écran ; « Je le connais déjà » propose aussitôt la sourate suivante du programme (la voir, ou dire qu'on la connaît aussi, à la suite) ; retour à l'écran précédent en glissant depuis le bord gauche, la page suivant le doigt.
+
 ## v2.16
 
 Alphabet : la fiche suit le pouce quand on glisse (seulement si le geste part à l'horizontale, pour ne pas gêner le défilement), en plein écran comme sur la fiche d'une lettre dans Alphabet ; noms cachés et lettres dans le désordre sur la grille (on touche pour entendre et révéler) ; deux tests : « Dis son nom » (on prononce, puis on vérifie) et « Retrouve la lettre » (on entend le nom, on touche la bonne lettre), comptés dans la répétition espacée et dans « Mes confusions ».

@@ -100,3 +100,23 @@ addEventListener("resize", fixGap); addEventListener("orientationchange", ()=>se
    La taille du texte coranique se règle dans Moi › Affichage. */
 ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t, e=>e.preventDefault(), {passive:false}));
 document.addEventListener("touchmove", e=>{ if(e.touches.length>1) e.preventDefault(); }, {passive:false});
+
+/* ---------- Panneau du bas (remplace les fenêtres confirm() de Safari) ---------- */
+function sheet(html){
+  closeSheet(true);
+  const bg = document.createElement("div"); bg.className = "sheetbg"; bg.onclick = e=>{ if(e.target===bg) closeSheet(); };
+  bg.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div><div id="sheetin">${html}</div></div>`;
+  document.body.appendChild(bg); requestAnimationFrame(()=>bg.classList.add("on")); haptic();
+}
+function sheetSet(html){ const x = $("#sheetin"); if(x){ x.innerHTML = html; x.classList.remove("swap"); void x.offsetWidth; x.classList.add("swap"); } }
+function closeSheet(now){
+  $$(".sheetbg").forEach(bg=>{ if(now){ bg.remove(); return; } bg.classList.remove("on"); setTimeout(()=>bg.remove(), 280); });
+}
+/* Demander une confirmation : ask(titre, texte, bouton, action, danger) */
+let ASK_FN = null;
+function ask(title, msg, ok, fn, danger){
+  ASK_FN = fn;
+  sheet(`<h3>${title}</h3>${msg?`<p class="mut">${msg}</p>`:""}
+    <button class="btn wide ${danger?"danger":""}" onclick="const f=ASK_FN;ASK_FN=null;closeSheet();f&&f()">${ok}</button>
+    <button class="btn ghost wide" onclick="closeSheet()">Annuler</button>`);
+}

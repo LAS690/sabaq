@@ -50,7 +50,7 @@ function dragSwipe(zone, getCard, next, prev){
   zone.classList.add("dragz");
   zone.addEventListener("pointerdown", e=>{
     if(e.pointerType==="mouse" && e.button!==0) return;
-    if(e.target.closest("input,textarea,select,canvas,.noswipe")) return;
+    if(e.target.closest("input,textarea,select,canvas,.noswipe") || e.clientX < 28) return;   // bord gauche : geste « retour »
     st = {x:e.clientX, y:e.clientY, id:e.pointerId, on:false};
   });
   zone.addEventListener("pointermove", e=>{
@@ -279,3 +279,48 @@ function readPlay(from=0, page){
   }});
   nowSet({kind:"page", page:p, v:from});
 }
+
+/* ---------- Revenir en arrière en glissant depuis le bord gauche ----------
+   Pouce posé tout à gauche de l'écran (moins de 24 px), puis glissé vers la droite : la page suit le doigt
+   comme une feuille qu'on écarte ; lâchée assez loin (ou d'un geste vif), on revient à l'écran précédent
+   (le bouton « < Retour » de l'écran), sinon elle reprend sa place. Rien ne se passe sur les écrans sans retour. */
+(function(){
+  let st = null;
+  const app = () => $("#app");
+  const backBtn = () => !document.body.classList.contains("in-session") && !$(".sheetbg") ? $("#app > .back, #app .back") : null;
+  addEventListener("touchstart", e=>{
+    const t = e.touches[0]; st = null;
+    if(e.touches.length > 1 || t.clientX > 24) return;
+    const b = backBtn(); if(!b) return;
+    st = {x:t.clientX, y:t.clientY, on:false, b, lx:t.clientX, lt:e.timeStamp, vx:0};
+  }, {passive:true});
+  addEventListener("touchmove", e=>{
+    if(!st) return;
+    const t = e.touches[0], dx = t.clientX - st.x, dy = t.clientY - st.y;
+    if(!st.on){
+      if(Math.hypot(dx, dy) < 10) return;
+      if(dx <= 0 || Math.abs(dy) > dx){ st = null; return; }      // geste vertical : défilement normal
+      st.on = true; const a = app(); a.style.transition = "none"; document.body.classList.add("edging");
+    }
+    e.preventDefault();
+    const dt = Math.max(1, e.timeStamp - st.lt); st.vx = .7*st.vx + .3*((t.clientX - st.lx)/dt); st.lx = t.clientX; st.lt = e.timeStamp;
+    st.dx = Math.max(0, dx); app().style.transform = `translateX(${st.dx}px)`;
+  }, {passive:false});
+  const end = ()=>{
+    if(!st) return; const s0 = st; st = null; if(!s0.on) return;
+    const a = app(), w = innerWidth, go = (s0.dx||0) > w*.33 || (s0.vx > .5 && (s0.dx||0) > 40);
+    a.style.transition = "transform .22s cubic-bezier(.2,.8,.2,1)";
+    a.style.transform = go ? `translateX(${w}px)` : "";
+    setTimeout(()=>{
+      a.style.transition = ""; document.body.classList.remove("edging");
+      if(!go) return;
+      a.style.visibility = "hidden"; a.style.transform = ""; haptic();
+      const before = a.firstElementChild; s0.b.click();
+      let n = 0; (function show(){                                     // attend le nouvel écran (certains se chargent en différé)
+        if(a.firstElementChild === before && n++ < 40) return requestAnimationFrame(show);
+        a.style.visibility = ""; a.classList.remove("pgback"); void a.offsetWidth; a.classList.add("pgback");
+      })();
+    }, 220);
+  };
+  addEventListener("touchend", end); addEventListener("touchcancel", end);
+})();
