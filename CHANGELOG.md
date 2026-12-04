@@ -1,0 +1,121 @@
+# Historique des versions
+
+Les versions les plus récentes en premier. L'app en ligne : https://sabaq.fr/
+
+## v2.15
+
+Mesure d'audience anonyme GoatCounter (sabaq.goatcounter.com, sans cookie) : une ouverture par lancement (« / » navigateur, « /app » installée) et, une fois par lancement, les fonctions utilisées (sourate, mot à mot, Tilawa, leçon, écoute, tasbîḥ, soutenir, partage). Jamais de donnée de progression.
+
+## v2.14
+
+Dons via Ko-fi (don unique par défaut) à la place de Liberapay.
+
+## v2.13
+
+Don unique expliqué (renouvellement manuel sur Liberapay), remplacé ensuite par Ko-fi.
+
+## v2.12
+
+Domaine sabaq.fr ; dons via Liberapay, avis par e-mail (contact@sabaq.fr) ; le navigateur est prié de ne pas effacer la progression (stockage persistant) ; reprise automatique de la progression des versions précédentes
+
+## v2.11
+
+Écran « Soutenir Sabaq » dans Moi (facultatif : tout reste gratuit, un don ne débloque rien ; dons pour le nom de domaine, le reste en sadaqa, bilan publié chaque année), partage de l'app, lien vers « Sources et vérifications » ; audio des invocations vérifié (47 enregistrements comparés), dossier de relecture réduit à 2 écoutes
+
+## v2.10
+
+Relecture sourcée des 881 textes écrits par l'app (recherche puis contre-vérification) : 726 confirmés, 153 corrigés (points d'articulation, règles de tajwîd, références et jugements des hadiths, sens des mots fréquents, 99 Noms…), page publique « Sources et vérifications » (`relecture/sources.html`) et dossier réduit pour les enseignants
+
+## v2.9
+
+Rappels discrets (adhkâr du matin 8 h, du soir 21 h, coucher, séance, manzil : heures au choix, ajoutés à l'agenda du téléphone, le rappel ouvre la bonne séance) ; révision « manzil » (tout l'acquis relu par roulement en 3 à 30 jours) ; tafsîr court repliable sous les versets (Résumé de l'Exégèse, al-Mukhtaṣar, via QuranEnc) ; douas apprises en écoute mains libres (voiture) ; écran « Régularité » (calendrier de 6 mois, séries, adhkâr et manzil sur 30 jours)
+
+## v2.8
+
+Invocations traduites d'après « La Citadelle du Musulman » (traduction officielle de Ḥiṣn al-Muslim publiée par la Présidence des deux Saintes Mosquées), versions du matin et du soir distinctes, source affichée ; invocations repliées (titre + description, on déplie pour l'arabe, la traduction et l'audio ; « tout déplier ») ; écran « Par cœur » avec les invocations apprises, en cours et à réviser ; tasbîḥ : audio humain pour chaque formule et sens en français
+
+## v2.7
+
+Traduction française des sens du Coran (M. Hamidullah, édition du Complexe du Roi Fahd, via QuranEnc) sous les versets, dans le Mushaf plein écran, le verset du jour, les invocations coraniques, les 99 Noms, la recherche, les modes mains libres et « Ma voix » (notes consultables, désactivable) ; chaque nouvelle question s'affiche en haut de l'écran ; tasbîḥ : pouce à droite, plus caché, phonétique complète ; contrôle automatique des textes qui dépassent ou se chevauchent sur tous les écrans à la largeur d'un iPhone (99 Noms, quiz de tajwîd et des 100 mots, exemples corrigés)
+
+## v2.6
+
+Plan de mémorisation (objectif + date ou versets par jour, versets du jour fixés le matin, avance/retard, tâche dans « Aujourd'hui ») ; carte du Coran (30 juz, puis les sourates d'un juz colorées : à apprendre, en cours, mémorisée, à réviser, solide) ; écrans d'apprentissage en Noto Naskh (tanwîn kasr et double damma lisibles) ; vérification automatique de l'affichage des 2 356 questions (aucun signe coupé) ; question soukoun/shadda sans ambiguïté (lettre visée en couleur) ; leçon de tajwîd qui restait sur « Chargement… » corrigée
+
+## v2.5
+
+Mode mains libres (trajets) : chaque verset × N, pause pour le répéter, passage en boucle, qui continue écran verrouillé (les silences sont un vrai fichier audio muet) et se pilote depuis les écouteurs ; « Ma voix » : s'enregistrer sur un verset, réécouter, comparer avec le récitant (formes d'onde à la même échelle, rythme), mots vérifiés par Tilawa
+
+## v2.4
+
+Mushaf Warsh (texte du Complexe du Roi Fahd, 2 récitants, numérotation alignée sur Ḥafṣ) ; historique des erreurs au micro (mots soulignés, révision dédiée) ; talqîn + Tilawa (le récitant relit le verset tant qu'il n'est pas juste) ; les 100 mots les plus fréquents du Coran (44 % du texte, fiches + quiz) ; recherche à plusieurs mots ; audio des invocations désactivable, enregistrements avec fond sonore retirés
+
+## v2.3
+
+Tilawa partout où l'on récite du Coran (page d'une sourate, Mushaf plein écran, tests de mémorisation, invocations coraniques) ; tasbîḥ à la voix qui reconnaît la formule (reconnaissance vocale du téléphone) ou suit le rythme sans pause marquée ; vérification approximative des invocations par cœur ; audio de 52 invocations (Ḥiṣn al-Muslim) ; recherche globale (loupe) et recherche dans les invocations, catégories en tuiles ; tajwîd interactif (9 leçons, exemples de Juz ʿAmma, quiz) ; choix du style d'écriture du Mushaf (polices libres hébergées avec l'app)
+
+## v2.2
+
+En ligne en https sur GitHub Pages ; vérification de la récitation au micro avec Tilawa (tilawa.dev, code MIT, modèle « lite » CC BY 4.0) dans « Réciter de mémoire » et les étapes « sans regarder » de la mémorisation
+
+## v2.1
+
+Retour au défilement normal de la page (Safari iOS 26 : plus de bande vide sous la barre d'adresse), mémorisation des invocations (5 étapes + répétition espacée), compteur de tasbîḥ (doigts / toucher / écoute au micro), lien vers la mosquée Mawaqit de l'utilisateur
+
+## v2.0
+
+Onglet « Douas » (93 invocations du Coran et de la Sunna, d'après La Citadelle du Musulman, avec la référence de chaque hadith : matin, soir, réveil, coucher, prière, maison, voyage, épreuves, Ramadan, invocations coraniques ; source + explication ; mode guidé avec compteur), tajwîd en couleur (ghunna, madd, qalqala, lettres muettes), mot à mot limité aux 9 récitants à synchro garantie, correction de l'écart en bas d'écran sur iPhone (mode app)
+
+## v1.9
+
+Talqîn (écoute puis silence pour répéter), mot à mot pendant la récitation (horodatage Quran.com pour 10 récitants, estimation pour les autres), les 99 Noms d'Allah (sens, quand les invoquer, verset, audio, quiz, répétition espacée), 22 badges
+
+## v1.8
+
+Nom Sabaq, mini-lecteur flottant + écran verrouillé, « Mes confusions », objectif de lecture et signets, mode enfant
+
+## v1.7
+
+Nouveau logo, flou léger en bas d'écran, tracé figé après vérification, zoom bloqué
+
+## v1.5
+
+- Barre d'onglets stable sur iPhone + contour en thème sombre
+- Titre compact au défilement, accueil revu, verset du jour, lecteur en boutons ronds
+- Écoute simple d'une sourate (une fois, avec pause/reprise) ; mode « Répéter » séparé pour mémoriser
+- Choix du récitant directement sur la page d'une sourate
+- Lecture plein écran page par page (604 pages du Mushaf de Médine), avec écoute de la page
+- Fiches lettres plein écran (glisser), tracé des lettres au doigt avec note
+- Écran de fin de leçon animé, anneaux de la semaine, couleur d'accent, retours haptiques
+- Icône et écrans de lancement iPhone (clair/sombre)
+
+## v1.4
+
+- Audio des lettres harmonisé : une seule voix, une seule source, 28 fichiers
+- 22 récitants, dont les maîtres du tajwîd et leurs versions d'enseignement
+- Refonte visuelle dans l'esprit Apple : barre flottante (mobile) / latérale (ordinateur), grands titres, listes groupées
+
+## v1.3
+
+- Navigation refondue : 4 onglets (Aujourd'hui, Apprendre, Coran, Moi)
+- Coran : liste avec recherche, page de passage avec un bouton principal, modes Mémoriser / Réciter en plein écran
+- Audio de ز corrigé (voix « zây ») + choix de la voix pour les lettres qui en ont plusieurs
+- Quiz : libellés de sons sans ambiguïté, plus de question de tajwîd à deux bonnes réponses
+- « Leçon suivante » directement en fin de leçon ; « Passer cette étape » en mémorisation
+
+## v1.2
+
+- Audio des lettres : enregistrements humains libres de droits (Lingua Libre), plus aucune synthèse vocale
+- Hors-ligne : interface, texte complet et lettres préchargés ; audio des récitants téléchargeable par passage
+- Accueil + test de niveau (valide automatiquement les unités maîtrisées)
+- Gel de série (1 offert, +1 tous les 7 jours, max 2)
+- Rappel quotidien via l'agenda (.ics, sans compte ni serveur)
+- Icônes PNG (iPhone / Android)
+
+## v1.1
+
+- Coran complet : 114 sourates, programme par sourate ou par juz / hizb / quart, ordre ʿAmma ou Mushaf
+- Phonétique sous les versets (et comme indice pendant la récitation)
+- Entraînement « à la carte » + leçons verrouillées ouvrables
+- « Je la connais déjà » pour ajouter des sourates connues aux révisions
+- Thème clair / sombre, taille du texte coranique, police corrigée pour les voyelles
