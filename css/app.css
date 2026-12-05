@@ -921,6 +921,10 @@ html.fits{overscroll-behavior:none}
 .msvg .ayahPolygon:active{fill-opacity:.1}
 .mload{display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--mut);font-size:14px}
 .mload svg{width:34px;height:34px;opacity:.5}
+.mbar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:4px 0 2px}
+.msvg .mmask{fill:#ebe7dd;fill-rule:evenodd;stroke:#d8d2c4;stroke-width:.6;cursor:pointer;transition:fill .25s}
+.msvg .mmask.hl{fill:color-mix(in srgb,var(--ac) 22%,#ebe7dd)}
+.msvg .mmask.off{display:none}
 .msrc{text-align:center;font-size:11px;color:var(--mut);margin:6px 0 18px}
 :root[data-theme=dark] .msvg svg{filter:invert(1) hue-rotate(180deg)}
 @media (prefers-color-scheme: dark){ :root[data-theme=auto] .msvg svg{filter:invert(1) hue-rotate(180deg)} }

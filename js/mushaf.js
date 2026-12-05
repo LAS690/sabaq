@@ -64,7 +64,7 @@ function rvHL(k, scroll){
 /* Dessine la page p dans el (appelé par readMode) */
 async function mushafDraw(p, el, refs){
   const ed = mEd(); MRV = {};
-  el.innerHTML = `<div class="mpage"><div class="msvg" id="msvg"><div class="mload">${ic("quran")}<span>Page ${p}…</span></div></div></div><div class="rpn">${p}</div>${frOn() ? `<div class="rfr"><h3 class="sec sm">Traduction des sens · page ${p}</h3>${refs.map(r=>`<div class="rfrv"><span class="vn">${SUR(r[0]).name} ${r[1]}</span>${frHTML(r)}</div>`).join("")}<p class="frsrc">${FR_SRC}</p></div>` : ""}<p class="msrc">Mushaf ${ed === "warsh" ? "Warsh" : "Ḥafṣ"} du Complexe du Roi Fahd · pages : quran.ws</p>`;
+  el.innerHTML = `<div class="mbar" id="mbar" onclick="event.stopPropagation()">${mHideBar()}</div><div class="mpage"><div class="msvg" id="msvg"><div class="mload">${ic("quran")}<span>Page ${p}…</span></div></div></div><div class="rpn">${p}</div>${frOn() ? `<div class="rfr"><h3 class="sec sm">Traduction des sens · page ${p}</h3>${refs.map(r=>`<div class="rfrv"><span class="vn">${SUR(r[0]).name} ${r[1]}</span>${frHTML(r)}</div>`).join("")}<p class="frsrc">${FR_SRC}</p></div>` : ""}<p class="msrc">Mushaf ${ed === "warsh" ? "Warsh" : "Ḥafṣ"} du Complexe du Roi Fahd · pages : quran.ws</p>`;
   let svg;
   try{ svg = await mSvg(ed, p); }
   catch(e){ if(RD.p === p) $("#msvg").innerHTML = `<div class="mload"><span>Page indisponible hors connexion.</span><button class="btn ghost sm" onclick="readMode(${p})">Réessayer</button></div>`; return; }
@@ -81,6 +81,7 @@ async function mushafDraw(p, el, refs){
     ks.forEach(k => (MRV[k] ||= []).push(pl));
     if(ks.length) pl.addEventListener("click", e => { e.stopPropagation(); readPlay(ks[0]); });
   });
+  MLH = 0; if(mHideOn()) polys.forEach(pl => mAddMask(pl));
   if(p <= 2 && polys.length){                       // pages d'ouverture : le cadre déclaré est presque vide, on recadre
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
     polys.forEach(pl => { const b = pl.getBBox(); x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y); x1 = Math.max(x1, b.x+b.width); y1 = Math.max(y1, b.y+b.height); });
@@ -88,6 +89,46 @@ async function mushafDraw(p, el, refs){
   }
   if(PLAYING && NOW?.kind === "page" && NOW.page === p) rvHL(NOW.v || 0);
   if(p < 604) mSvg(ed, p+1).catch(()=>{});          // page suivante préchargée
+}
+/* Mémorisation : versets cachés sur la page (S.set.mhide). Un cache par verset, posé par-dessus l'écriture ;
+   1er toucher : le début du verset apparaît (indice), 2e toucher : le verset entier. L'écoute reste possible. */
+const MNS = "http://www.w3.org/2000/svg";
+const mHideOn = () => !!S.set.mhide;
+function mHideBar(){
+  return mHideOn()
+    ? `<button class="btn ghost sm" onclick="mHideAll()">${ic("eyeoff")} Tout recacher</button><button class="btn ghost sm" onclick="mHideToggle()">${ic("eye")} Tout afficher</button>`
+    : `<button class="btn ghost sm" onclick="mHideToggle()">${ic("eyeoff")} Cacher les versets</button>`;
+}
+function mAddMask(pl){
+  const m = document.createElementNS(MNS, "path"), d = pl.getAttribute("d");
+  m.setAttribute("d", d); m.setAttribute("class", "rv mmask"); m.dataset.d = d;
+  m.addEventListener("click", e => { e.stopPropagation(); mPeek(m); });
+  pl.ownerSVGElement.appendChild(m);
+  Object.values(MRV).forEach(a => { if(a.includes(pl)) a.push(m); });
+}
+/* hauteur d'une ligne de la page : médiane des bandes d'une seule ligne (32 à 40 unités selon les pages) */
+let MLH = 0;
+const mBandH = sp => { const ys = (sp.match(/-?[\d.]+\s+(-?[\d.]+)/g) || []).map(t => +t.trim().split(/\s+/)[1]); return ys.length ? Math.max(...ys) - Math.min(...ys) : 0; };
+function mLineH(svg){
+  if(MLH) return MLH;
+  const hs = [...svg.querySelectorAll(".ayahPolygon")].flatMap(pl => pl.getAttribute("d").split(/(?=M)/).map(mBandH)).filter(h => h > 20 && h < 55).sort((a,b) => a - b);
+  return MLH = hs.length ? hs[hs.length >> 1] : 37;
+}
+function mPeek(m){
+  if(m.classList.contains("peek")){ m.classList.add("off"); return; }
+  const d = m.dataset.d, j = d.slice(1).search(/[Mm]/), first = j < 0 ? d : d.slice(0, j + 1);
+  const t = document.createElementNS(MNS, "path"); t.setAttribute("d", first); m.parentNode.appendChild(t);
+  const b = t.getBBox(); m.parentNode.removeChild(t);
+  const w = Math.min(b.width, Math.max(36, b.width * .3)), x = b.x + b.width - w;   // l'écriture va de droite à gauche
+  const h = b.height / Math.max(1, Math.round(b.height / mLineH(m.parentNode)));     // la première ligne seulement
+  m.setAttribute("d", `${d} M ${x} ${b.y} H ${b.x + b.width} V ${b.y + h} H ${x} Z`); m.classList.add("peek");
+}
+function mHideAll(){ $$("#msvg .mmask").forEach(m => { m.setAttribute("d", m.dataset.d); m.classList.remove("peek", "off"); }); }
+function mHideToggle(){
+  S.set.mhide = !mHideOn(); save();
+  if(typeof use === "function") use(mHideOn() ? "mushaf-cacher" : "mushaf-montrer");
+  if(mHideOn() && !S.mhideTip){ S.mhideTip = 1; save(); toast(`${ic("eyeoff")} Récite de mémoire. Touche un verset caché : 1 fois pour le début, 2 fois pour tout le verset.`); }
+  readMode(RD.p);
 }
 /* Bascule Texte / Page du Mushaf */
 async function mushafToggle(){

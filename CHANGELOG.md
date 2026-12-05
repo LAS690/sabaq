@@ -2,6 +2,10 @@
 
 Les versions les plus récentes en premier. L'app en ligne : https://sabaq.fr/
 
+## v2.28 — Cacher les versets sur la page du Mushaf
+- Page du Mushaf : bouton « Cacher les versets » au-dessus de la page. Chaque verset est recouvert ; 1er toucher : les premiers mots apparaissent (indice), 2e toucher : le verset entier. « Tout recacher » et « Tout afficher ».
+- Le choix est retenu (`S.set.mhide`) ; l'écoute marque le verset en cours même caché.
+
 ## v2.27 — Pages du Mushaf
 - Lire le Coran : nouveau bouton pour afficher les vraies pages imprimées du Complexe du Roi Fahd (Ḥafṣ et Warsh), à la place du texte. La vue texte reste celle par défaut ; le choix est retenu (`S.set.mview`).
 - Sur la page : écoute avec le verset en surbrillance, toucher un verset pour l'écouter, répétition, signet, objectif, traduction sous la page, mode sombre. ~160 pages gardées hors-ligne.

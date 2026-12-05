@@ -23,10 +23,10 @@ const clusters = w => { const o=[]; for(const ch of w){ if((AR_MARK.test(ch)||ch
 const KEY = "sabaq_v1";
 const KEY_V1 = "iqra_v1";     // clé des versions ≤ 2.11 : reprise automatique, jamais effacée avant d'avoir été recopiée
 const DEFAULTS = {
-  xp:0, days:{}, goal:25, read:{goal:0, days:{}, marks:[]}, conf:{}, freeze:1, frozen:{}, remind:"19:00", placement:null, done:{}, srs:{}, hifz:{}, surSrs:{}, mem:{}, unlockAll:false, onboarded:false, seenVer:"", instHide:"", lvSeen:0, lastExport:"", firstDay:"", statDay:"", useDay:{}, mushafTip:0,
+  xp:0, days:{}, goal:25, read:{goal:0, days:{}, marks:[]}, conf:{}, freeze:1, frozen:{}, remind:"19:00", placement:null, done:{}, srs:{}, hifz:{}, surSrs:{}, mem:{}, unlockAll:false, onboarded:false, seenVer:"", instHide:"", lvSeen:0, lastExport:"", firstDay:"", statDay:"", useDay:{}, mushafTip:0, mhideTip:0,
   hifzMode:"surah", hifzOrder:"amma",
   set:{ rec:"Husary_Muallim_128kbps", sp:1, gap:700, rpt:3, loops:1, B:3, r1:3, r2:3, sfx:true,
-        phon:true, arSize:1, theme:"auto", translit:true, rptOn:false, lmode:"", wbw:true, accent:"vert", haptic:true, kid:false, mview:"text" }
+        phon:true, arSize:1, theme:"auto", translit:true, rptOn:false, lmode:"", wbw:true, accent:"vert", haptic:true, kid:false, mview:"text", mhide:false }
 };
 /* v2.27 : rappel affiché au micro, dans le tajwîd et la présentation */
 const SHEIKH = "Pour valider ta lecture, récite devant un cheikh ou un professeur qualifié : Sabaq t'aide à t'entraîner, il ne remplace pas un enseignant.";
