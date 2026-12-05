@@ -2,6 +2,18 @@
 
 Les versions les plus récentes en premier. L'app en ligne : https://sabaq.fr/
 
+## v4.0 — Le micro vérifie la prononciation (QuranLab)
+- Récitation vérifiée au micro (pages des sourates, Mushaf, révision, Me tester, Manzil, invocations du Coran, erreurs) : QuranLab (quranlab.ai) remplace Tilawa. Le modèle tourne sur le téléphone ; Sabaq compare, son par son (consonnes, voyelles brèves et longues), ce qu'il entend à la référence QuranLab de chaque verset.
+  - Ce qui n'est pas encore récité n'est jamais compté ; arrêt (waqf) et enchaînement (waṣl) tolérés ; ta'awwudh, basmala et répétitions ignorés ; un son entendu avec peu d'assurance n'est pas compté.
+  - Les mots fautifs passent en rouge pendant la récitation (jugés dès qu'on les a dépassés d'environ un mot, revus à la fin), avec le détail en français sous le résultat et au toucher.
+  - Avertissement permanent : la vérification automatique peut se tromper ; le tajwîd (shadda, ghunna, qalqala) n'est pas vérifié.
+  - Repli automatique sur Tilawa (mots seulement) si QuranLab ne se charge pas. Clés web QuranLab par domaine (`QL_KEYS`).
+- Talqîn (écoute de la répétition) et « imiter le récitant » : même vérification, via le son poussé au modèle (`qlPushCheck`).
+- Alphabet : micro à côté du haut-parleur (répéter le nom de la lettre), syllabes à prononcer (cartes des lettres et des voyelles), « Dis son nom » au micro, exercice « à voix haute » dans les leçons (un échec ne pénalise pas la révision). Jugement sur les scores image par image du modèle (`decoded.frames`) : 27 noms de lettres de référence sur 28 reconnus.
+- Correctif : en mode texte affiché, les mots en erreur restaient noirs au lieu de rouges.
+- Quiz : la question (« Trouve la lettre ») n'a plus l'allure d'une réponse.
+- Réglages : ligne sur QuranLab (analyse sur le téléphone, statistiques anonymes de son outil, partage d'un enregistrement seulement avec accord).
+
 ## v3.3 — Chargement au premier lancement (discrète)
 - Un utilisateur Android voyait « Impossible de charger les données… lance python -m http.server » : `data/meta.json` n'avait pas pu être téléchargé au premier lancement (rien encore en cache, connexion faible ou navigateur intégré d'une appli).
 - `loadMeta()` : 3 essais (le 2e et le 3e sans cache), réponse vérifiée.

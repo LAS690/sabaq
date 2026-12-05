@@ -9,6 +9,13 @@
 const APP_VER = (document.querySelector("script[src*=\"core.js\"]")?.src.match(/v=([\d.]+)/) || [,"?"])[1];
 const NEWS_VER = () => NEWS[0][0];
 const NEWS = [
+  ["4.0", [
+    ["mic", "Le micro vérifie maintenant ta prononciation, pas seulement les mots : les mots mal prononcés passent en rouge pendant que tu récites. Touche un mot rouge pour savoir ce qui a été entendu (« ou » au lieu de « i », voyelle trop courte…)"],
+    ["repeat", "Talqîn et « imiter le récitant » : ta répétition est vérifiée de la même façon, mots et prononciation"],
+    ["text", "Alphabet : un micro à côté du haut-parleur pour répéter le nom de chaque lettre, des syllabes à prononcer, « Dis son nom » au micro, et des exercices à voix haute dans les leçons"],
+    ["check", "Quiz : la question ne ressemble plus à une réponse"],
+    ["bulb", "La vérification automatique peut se tromper (un mot juste en rouge, une faute qui passe) : elle t'aide à t'entraîner, elle ne remplace pas un professeur"],
+  ], "Merci à QuranLab (quranlab.ai) qui nous permet d'utiliser gratuitement son modèle de reconnaissance de la récitation ♥"],
   ["3.1", [
     ["eye", "Page du Mushaf sur iPhone : « Tout dévoiler » et le dernier verset dévoilé ne restent plus flous"],
   ]],

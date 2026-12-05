@@ -34,8 +34,8 @@ function wordBreakdown(ar){
 function teachHTML(c){
   if(c.k==="letter"){ const l=LETTERS[c.i];
     return `${big(l.c,"xl")}<h2 class="center">${l.n} <span class="pill ${HEAVY.includes(c.i)?"heavy":""}">${soundLabel(c.i)}</span></h2>
-    <div class="center">${sayBtn(`playLetter(${c.i})`)}<p class="small mut center">Écoute le nom de la lettre, puis répète-le.</p></div>
-    ${c.i>0?`<div class="row center">${["fa","ki","da"].map(v=>{const s=syl(c.i,v);return `<span class="chip ar">${s.ar}<small>${s.tr}</small></span>`}).join("")}</div>`:""}
+    <div class="center"><div class="saypair">${sayBtn(`playLetter(${c.i})`)}${qlOn()?micBtn(`sayNameMic(${c.i})`):""}</div><p class="small mut center">Écoute le nom de la lettre, puis répète-le${qlOn()?" : touche le micro pour vérifier (il peut se tromper)":""}.</p></div>
+    ${c.i>0?`<div class="row center">${["fa","ki","da"].map(v=>sylChip(c.i,v)).join("")}</div>`:""}${sayHint()}
     <div class="info"><b>👀 La reconnaître :</b> ${l.h}</div>
     <div class="info"><b>👄 La prononcer :</b> ${l.a}<div class="zones">${ZONES.map((z,k)=>`<span class="${k===l.z?"on":""}">${z}</span>`).join("")}</div></div>`; }
   if(c.k==="form"){ const l=LETTERS[c.i];
@@ -44,7 +44,7 @@ function teachHTML(c){
   if(c.k==="concept") return `${c.ar?big(c.ar,"word"):""}<h2>${c.title}</h2><div class="info">${c.html}</div>
     ${c.pairs?`<div class="lh">${c.pairs.map(p=>`<div>${p.map(i=>`<button class="chip ar ${HEAVY.includes(i)?"heavy":""}" onclick="playLetter(${i})">${LETTERS[i].c}<small>${soundLabel(i)}</small></button>`).join("")}</div>`).join("")}</div>`:""}`;
   if(c.k==="vowel"){ const v=VOW[c.v]; const ex=[1,23,12].map(i=>syl(i,c.v));
-    return `${big(syl(1,c.v).ar,"xl")}<h2 class="center">${v.n}</h2><div class="info">${v.d}</div><div class="row center">${ex.map(s=>`<span class="chip ar">${s.ar}<small>${s.tr}</small></span>`).join("")}</div>`; }
+    return `${big(syl(1,c.v).ar,"xl")}<h2 class="center">${v.n}</h2><div class="info">${v.d}</div><div class="row center">${[1,23,12].map(i=>sylChip(i,c.v)).join("")}</div>${qlOn()&&SAY_V[c.v]?`<p class="small mut center">Touche une syllabe, puis dis-la : QuranLab vérifie la lettre et la voyelle (il peut se tromper).</p>`:""}${sayHint()}`; }
   if(c.k==="table") return `<h2>Lis à voix haute</h2><div class="stable ar">${c.ids.map(i=>{const s=syl(i,c.v);return `<span>${s.ar}<small>${s.tr}</small></span>`}).join("")}</div><p class="small mut">Astuce : lis chaque ligne de droite à gauche, comme dans la Qaida.</p>`;
   if(c.k==="word"){ const w=WORDS[c.w];
     return `${big(w.ar,"word xl")}<h2 class="center">« ${w.tr} »</h2><p class="center mut">${w.fr} · <small>${SUR(w.s)?.name||""} ${w.s}:${w.a}</small></p><div class="center">${sayBtn(`playWord(${w.s},${w.a},${w.w},'${w.ar}')`)}<p class="small mut center">Audio : le mot du Coran, d'après l'enregistrement mot à mot de Quran.com.</p></div>${wordBreakdown(w.ar)}`; }
@@ -164,6 +164,7 @@ function practiceLetter(i){
   const ids = ["L"+i, ...nearLetters(i).slice(0,2).map(k=>"L"+k)];
   const q = []; for(let k=0;k<6;k++) q.push({id:k%2?pick(ids):"L"+i, type:pick(["name","letter","sound","similar","listen"])});
   q.push({id:"F"+i,type:"form"},{id:"F"+i,type:"formpick"});
+  if(qlOn()) q.push({id:"L"+i, type:"say"});
   startSession({title:"Entraînement : "+LETTERS[i].n, queue:q, after:`letterView(${i})`});
 }
 
@@ -308,7 +309,7 @@ function meView(){
     <button class="set link" onclick="resetAll()"><span style="color:var(--ko)">Tout réinitialiser</span></button>
   </div>
   <input id="imp" type="file" accept=".json" hidden onchange="importData(this.files[0])">
-  <p class="foot" style="text-align:left">Ta progression reste sur cet appareil. Seules des statistiques anonymes sont envoyées, sans cookie ni identifiant (tranches de progression, fonctions utilisées, erreurs techniques) pour améliorer l'app. Texte coranique : Tanzil (uthmani). Récitations : EveryAyah.com et Quran.com. Nom des lettres : Wikipédia arabe, licence GFDL (audio/CREDITS.md). Chaque texte écrit par l'app a été vérifié dans des sources reconnues : <a href="relecture/sources.html" target="_blank" rel="noopener">sources et vérifications</a>.</p>`;
+  <p class="foot" style="text-align:left">Ta progression reste sur cet appareil. Seules des statistiques anonymes sont envoyées, sans cookie ni identifiant (tranches de progression, fonctions utilisées, erreurs techniques) pour améliorer l'app. Vérification au micro : QuranLab (quranlab.ai) analyse ta voix sur ton téléphone ; son outil compte son utilisation de façon anonyme, et un enregistrement n'est partagé que si tu l'acceptes quand il te le propose (pour améliorer son modèle). À défaut, Tilawa (tilawa.dev, mots seulement). Texte coranique : Tanzil (uthmani). Récitations : EveryAyah.com et Quran.com. Nom des lettres : Wikipédia arabe, licence GFDL (audio/CREDITS.md). Chaque texte écrit par l'app a été vérifié dans des sources reconnues : <a href="relecture/sources.html" target="_blank" rel="noopener">sources et vérifications</a>.</p>`;
   offlineInfo();
 }
 function clearAudio(){ ask("Supprimer l'audio téléchargé ?", "L'audio des récitants enregistré pour le hors-ligne sera effacé. Ta progression n'est pas touchée.", "Supprimer", ()=>caches.delete(AUDIO_CACHE).then(()=>{ toast("Audio supprimé"); meView(); }), true); }

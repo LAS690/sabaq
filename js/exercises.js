@@ -60,6 +60,10 @@ const GEN = {
     const ch = letterChoices(i).filter(k=> pos==="f" || !NOCONN.includes(LETTERS[k].c) || k===i);
     return {prompt:`<p class="q">Comment s'écrit <b>${nameOf(i)}</b> en <b>${POS[pos]}</b> de mot ?</p>${big(c,"sm")}`,
       opts:ch.map(k=>({h:formOf(LETTERS[k].c,pos),ok:k===i,l:k,ar:1})), explain:formsHTML(c)}; },
+  /* ---- Prononcer (QuranLab) : la lettre avec fatha, ou la syllabe ---- */
+  say(id){ const t = id[0]==="L" ? nameTarget(+id.slice(1)) : sayTarget(+id.slice(1).split("_")[0], id.split("_")[1]);
+    return {kind:"say", target:t, prompt:`<p class="q">${t.name ? "Dis le nom de cette lettre" : "Prononce à voix haute"}</p>${big(t.ar)}${t.name ? "" : `<p class="center mut">« ${t.tr} »</p>`}`,
+      play:id[0]==="L" ? ()=>playLetter(+id.slice(1)) : null, silent:1, explain:t.i>0 ? LETTERS[t.i].a : ""}; },
   /* ---- Syllabes ---- */
   sread(id){ const [i,v]=id.slice(1).split("_"); const s=syl(+i,v);
     const others = shuffle(["fa","ki","da","su","sh","an","in","un","ma","mi","mu"].filter(x=>x!==v)).slice(0,1).map(x=>syl(+i,x).tr);
@@ -142,6 +146,7 @@ const GEN = {
 };
 
 /* Construit la file de questions d'une leçon */
+const canSay = id => id[0]==="L" || /^S\d+_(fa|ki|da|ma|mi|mu)$/.test(id);
 function buildLessonQueue(les){
   const Q = [], taught = [];
   // 1) Présentation, avec une vérification après chaque carte (récupération immédiate)
@@ -158,6 +163,8 @@ function buildLessonQueue(les){
   // 3) Paires (ludique) + entrelacement avec 2 éléments déjà vus ailleurs
   if(les.pairs && les.items.length>=4) Q.splice(Math.min(Q.length, les.teach.length*2+3), 0, {type:"pairs", ids:shuffle(les.items).slice(0,4)});
   const old = shuffle(Object.keys(S.srs).filter(id=>!les.items.includes(id) && APPLIES[id[0]])).slice(0, les.check?0:2);
+  // 2 bis) Prononcer au micro (QuranLab) : 2 lettres ou syllabes de la leçon
+  if(qlOn() && !les.check) shuffle(les.items.filter(canSay)).slice(0, 2).forEach(id=>Q.push({id, type:"say"}));
   old.forEach(id=>{ const ts=APPLIES[id[0]].filter(x=>!NEEDS_TTS.includes(x)||canHear()).filter(x=>x!=="long"||/_(ma|mi|mu|fa|ki|da)$/.test(id)); Q.push({id, type:pick(ts)}); });
   return Q;
 }
@@ -177,7 +184,7 @@ function quitSession(sure){
   if(!sure && SES && SES.k>0) return ask("Quitter la séance ?", "Ta progression dans cette séance sera perdue.", "Quitter", ()=>quitSession(true), true);
   const after = SES?.log ? null : SES?.after; endSessionUI(); SES=null; if(after) eval(after); else go(curTab);
 }
-function endSessionUI(){ stopAudio(); document.body.classList.remove("in-session"); }
+function endSessionUI(){ stopAudio(); if(typeof sayStop==="function") sayStop(); document.body.classList.remove("in-session"); }
 function sessionTop(){
   const p = SES.k / SES.queue.length * 100;
   return `<div class="stop"><button class="x" onclick="quitSession()" aria-label="Quitter">${ic("close")}</button><div class="bar grow"><i style="width:${p}%"></i></div>${SES.combo>=3?`<span class="combo">${ic("flame")} ${SES.combo}</span>`:""}</div>`;
@@ -186,6 +193,7 @@ function renderStep(){
   if(SES.k >= SES.queue.length) return finishSession();
   const step = SES.queue[SES.k];
   if(step.teach) return renderTeach(step.teach);
+  if(step.type==="say" && (SES.noSay || !qlOn())){ SES.k++; return renderStep(); }   // « je ne peux pas parler maintenant »
   const q = step.type==="pairs" ? GEN.pairs(step.ids) : GEN[step.type](step.h || step.id, step);
   if(step.pool && step.type==="letter"){ // vérification limitée aux lettres déjà présentées
     const i=+step.id.slice(1); const pool=shuffle(step.pool.filter(k=>k!==i)).slice(0,3);
@@ -199,6 +207,8 @@ function renderStep(){
   if(kind==="build"){ CUR.built=[]; body = `<div class="build ar" id="built"></div><div class="tiles ar">${q.tiles.map((t,j)=>`<button class="tile" id="tl${j}" onclick="tileTap(${j})">${t}</button>`).join("")}</div><div class="center"><button class="btn ghost" onclick="tileUndo()">↶ Effacer</button></div>`; }
   if(kind==="order"){ CUR.ord=[]; CUR.sh=shuffle(q.items); body = `<div id="ordd" class="ordd"></div><div class="ordl">${CUR.sh.map((x,j)=>`<button class="ordi ar" id="or${j}" onclick="ordTap(${j})">${x.h}</button>`).join("")}</div>`; }
   if(kind==="mcq" || kind==="build" || kind==="order") body += `<div class="center"><button class="btn ghost sm idkb" onclick="dontKnow()">${ic("bulb")} Je ne sais pas</button></div>`;
+  if(kind==="say") body = `<div id="saybox" class="saybox"></div><div class="center" id="sayb"><button class="btn mic-s" onclick="sayQ()">${ic("mic")} Appuie, puis dis-le</button>${q.play?` <button class="btn ghost" onclick="CUR.play()">${ic("speaker")} Son nom</button>`:""}
+    <br><button class="btn ghost sm" onclick="sayStop();SES.noSay=true;nextStep()">Je ne peux pas parler maintenant</button></div>`;
   if(kind==="self") body = `<div id="rev"></div><div class="center" id="revb"><button class="btn" onclick="selfReveal()">👁 Vérifier</button>${q.refs && window.isSecureContext ? ` <button class="btn mic-s" onclick="selfMic()">${ic("mic")} Réciter au micro</button>` : ""}</div>`;
   toTop(); $("#app").innerHTML = `<div class="session">${sessionTop()}<div class="qbox">${q.prompt}${body}</div><div id="fb" class="fb"></div></div>`;
   if(q.play && !q.silent) setTimeout(()=>{ if(CUR===q) q.play(); }, 250);
@@ -242,12 +252,12 @@ function result(ok, partialIds){
   const step = CUR.step, ids = step.type==="pairs" ? step.ids : step.id ? [step.id] : [];
   ids.forEach(id=>{
     if(SES.first.has(id+step.type)) return; SES.first.add(id+step.type);
-    if(!SES.noGrade && APPLIES[id[0]]) grade(id, step.type==="pairs" ? !(partialIds||new Set()).has(id) : ok);
+    if(!SES.noGrade && APPLIES[id[0]] && !(step.type==="say" && !ok)) grade(id, step.type==="pairs" ? !(partialIds||new Set()).has(id) : ok);   // micro : un échec ne pénalise pas (il peut se tromper)
   });
   if(SES.log && !step.requeued) SES.log.push({u:step.u, ok});
   if(ok){ SES.ok++; SES.combo++; SES.best=Math.max(SES.best,SES.combo); sfx("ok"); if(S.set.kid && SES.combo%3===0) confetti(); const x=SES.combo>=5?2:1; SES.xp=(SES.xp||0)+x; addXP(x); }
   else { SES.ko++; SES.combo=0; sfx(CUR.idk ? "tap" : "ko");
-    if(!step.requeued && !SES.noRequeue){ SES.queue.splice(Math.min(SES.queue.length, SES.k+4), 0, Object.assign({}, step, {requeued:true, pool:null})); } }
+    if(!step.requeued && !SES.noRequeue && step.type!=="say"){ SES.queue.splice(Math.min(SES.queue.length, SES.k+4), 0, Object.assign({}, step, {requeued:true, pool:null})); } }
   save();
   const praise = S.set.kid ? pick(["Bravo ! ⭐","Super ! 🎉","Génial ! 🌟","Trop fort ! 💪","Mâ shâ' Allâh ! ✨"]) : pick(["Excellent !","Bravo !","Parfait !","Très bien !","Mâ shâ' Allâh !","Bien joué !"]);
   const ex = (CUR.wrongNote && !ok ? `<div class="exp wn">${CUR.wrongNote}</div>` : "") + (CUR.explain ? `<div class="exp">${CUR.explain}</div>` : "");
@@ -258,7 +268,7 @@ function result(ok, partialIds){
   if(ok && CUR.play && CUR.silent) CUR.play();
   $("#cont").focus();
 }
-function nextStep(){ stopAudio(); SES.k++; renderStep(); }
+function nextStep(){ stopAudio(); if(typeof sayStop==="function") sayStop(); SES.k++; renderStep(); }
 /* Paires */
 function pairTap(b){
   if(b.classList.contains("done")) return;
@@ -285,6 +295,17 @@ function selfMic(){
   const q = CUR; $("#revb").remove();
   tlStart(q.refs, $("#rev"), {onCancel:()=>renderStep(), onDone:r=>{ if(CUR!==q) return; const g = tlGrade(r); q.answered = true;
     $("#rev").insertAdjacentHTML("beforeend", `<p class="center"><b>${tlSummary(r)}</b></p>`); result(g===2); }});
+}
+/* Prononcer : bien → réussi ; faux → on peut réessayer ou continuer (compté comme erreur, sans baisser la révision) ; doute → réessayer */
+function sayQ(){
+  const q = CUR; if(!q || q.answered) return; q.tries = (q.tries||0) + 1;
+  $("#sayb").hidden = true;
+  sayStart(q.target, $("#saybox"), r=>{
+    if(CUR!==q) return;
+    if(r.ok){ q.answered = true; return result(true); }
+    $("#sayb").hidden = false; $("#sayb .mic-s").innerHTML = `${ic("mic")} Réessayer`;
+    if(r.ok===false && q.tries>=2 && !$("#saynext")) $("#sayb").insertAdjacentHTML("beforeend", ` <button class="btn ghost sm" id="saynext" onclick="CUR.answered=true;result(false)">Continuer</button>`);
+  });
 }
 function selfReveal(){ $("#rev").innerHTML = CUR.reveal; $("#revb").outerHTML = `<div class="center"><button class="btn red" onclick="CUR.answered=true;result(false)">Je ne savais pas</button> <button class="btn" onclick="CUR.answered=true;result(true)">Je savais ✔</button></div>`; CUR.play&&CUR.play(); }
 

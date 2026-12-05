@@ -148,11 +148,12 @@ async function vrWaves(){
   const e = $("#vrdur"); if(e && R){ const ratio = M.dur / R.dur, f = x => x.toFixed(1).replace(".",",");
     e.innerHTML = `Récitant ${f(R.dur)} s · toi ${f(M.dur)} s — ${ratio > 1.25 ? "tu es plus lent : c'est bien pour apprendre, garde les prolongations régulières" : ratio < 0.8 ? "tu vas plus vite que lui : prends le temps des prolongations (madd)" : "ton rythme est proche du sien 👍"}`; }
 }
-/* Tilawa vérifie les mots de l'enregistrement */
+/* QuranLab vérifie l'enregistrement (mots + prononciation) ; à défaut, Tilawa (mots seulement) */
 async function vrCheck(i){
   const rec = VR.recs[i], r = P(VR.key).refs[i];
   if(!rec?.buf || isWarsh() || !window.isSecureContext) return;
   const set = h => { rec.chk = h; if(VR?.i===i){ const e = $("#vrchk"); if(e) e.innerHTML = h; } };
+  if(qlOn()) try{ return await vrCheckQL(i, rec, r, set); }catch(e){ QL.failed = true; }   // QuranLab indisponible : Tilawa
   set(`${ic("mic")} Tilawa vérifie tes mots…`);
   try{
     const {t} = await tilawaLoad(); if(!VR) return;

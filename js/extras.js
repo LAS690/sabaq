@@ -161,8 +161,8 @@ function aqDraw(){
   if(AQ.mode==="say"){
     fullScreen(`<div class="fs aq">${aqBar()}
       <div id="lcard" class="lcard in-l"><div class="lglyph ar">${LETTERS[i].c}</div>
-        <div id="aqa"><h2 class="mut">?</h2><p class="small mut">Dis son nom à voix haute, puis vérifie.</p></div></div>
-      <div id="aqb" class="row center"><button class="btn ghost" onclick="aqReveal()">${ic("bulb")} Je ne sais pas</button><button class="btn" onclick="aqReveal()">${ic("speaker")} Vérifier</button></div></div>`);
+        <div id="aqa"><h2 class="mut">?</h2><p class="small mut">${qlOn()?"Touche le micro et dis son nom : QuranLab vérifie (il peut se tromper).":"Dis son nom à voix haute, puis vérifie."}</p></div><div id="saybox" class="saybox"></div></div>
+      <div id="aqb" class="row center">${qlOn()?`<button class="btn mic-s" onclick="aqMic()">${ic("mic")} Dire au micro</button>`:""}<button class="btn ghost" onclick="aqReveal()">${ic("bulb")} Je ne sais pas</button><button class="btn ${qlOn()?"ghost":""}" onclick="aqReveal()">${ic("speaker")} Vérifier</button></div></div>`);
   } else {
     fullScreen(`<div class="fs aq">${aqBar()}
       <div class="center aqq"><button class="say big" onclick="playLetter(${i});haptic()" aria-label="Réécouter">${ic("speaker")}</button>
@@ -173,9 +173,18 @@ function aqDraw(){
   }
 }
 function aqReveal(){
-  const i = AQ.ids[AQ.k]; playLetter(i); haptic();
+  const i = AQ.ids[AQ.k]; if(typeof sayStop==="function") sayStop(); playLetter(i); haptic();
   $("#aqa").innerHTML = `<h2>${LETTERS[i].n} <small class="mut">${soundLabel(i)}</small></h2><p class="small mut">${LETTERS[i].h}</p>`;
   $("#aqb").innerHTML = `<button class="btn ghost" onclick="aqSelf(false)">Pas encore</button><button class="btn" onclick="aqSelf(true)">${ic("check")} Je l'avais</button>`;
+}
+/* « Dis son nom » au micro : juste → compté et lettre suivante ; faux → la réponse s'affiche, on choisit ; doute → réessayer */
+function aqMic(){
+  const i = AQ.ids[AQ.k], aq = AQ, k = AQ.k;
+  sayStart(nameTarget(i), $("#saybox"), r=>{
+    if(AQ!==aq || AQ.k!==k) return;
+    if(r.ok){ grade("L"+i, true); AQ.ok++; save(); $("#aqa").innerHTML = `<h2>${LETTERS[i].n} <small class="mut">${soundLabel(i)}</small></h2>`; setTimeout(()=>{ if(AQ===aq && AQ.k===k){ AQ.k++; aqDraw(); } }, 1400); }
+    else if(r.ok===false) aqReveal();
+  });
 }
 function aqSelf(ok){ const i = AQ.ids[AQ.k]; grade("L"+i, ok); if(ok) AQ.ok++; else AQ.miss.push(i); save(); AQ.k++; aqDraw(); }
 function aqPick(k){

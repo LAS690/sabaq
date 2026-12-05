@@ -251,7 +251,7 @@ details.sect>.body{padding:0 16px 16px}
 .qbox.teach{padding-bottom:130px}
 .q{font-size:22px;font-weight:700;letter-spacing:-.02em;margin:10px 0 14px}
 .q small{font-weight:500;font-size:14px}
-.ask{font-size:26px;font-weight:700;letter-spacing:-.02em;text-align:center;margin:18px 0;background:var(--c1);border-radius:var(--r);padding:20px;box-shadow:var(--shadow)}
+.ask{font-size:30px;font-weight:800;letter-spacing:-.02em;text-align:center;margin:10px 0 22px;padding:6px 0;color:var(--ac);background:none;box-shadow:none}   /* v3.8 : la question ne ressemble plus à une réponse */
 .ask small{display:block;font-size:15px;color:var(--mut);font-weight:500;margin-top:4px}
 .ask.sm{font-size:17px;font-weight:500}
 .glyph{font-family:var(--arl);font-size:104px;line-height:1.6;text-align:center;margin:0 0 22px;color:var(--tx)}
@@ -967,3 +967,23 @@ html.fits{overscroll-behavior:none}
 @media (prefers-color-scheme: dark){ :root[data-theme=auto] .msvg svg{filter:invert(1) hue-rotate(180deg)} }
 
 .sheet .newsmsg{text-align:left;background:var(--c2);border-radius:14px;padding:10px 14px;margin:6px 0 10px;font-size:15px;line-height:1.45}
+/* v3.4 (dev) : QuranLab, détail des fautes */
+.tlw.ko,.tlw.show.ko{color:var(--ko);background:rgba(255,59,48,.12);cursor:pointer}
+.tlw.show.sus{box-shadow:0 0 0 2px var(--am)}
+.tldet{list-style:none;margin:6px 0 10px;padding:0;text-align:left;font-size:13px}
+.tldet li{display:flex;gap:10px;align-items:baseline;padding:5px 2px;border-top:1px solid var(--sep,rgba(128,128,128,.2))}
+.tldet li .ar{font-size:20px;color:var(--ko);flex:none;min-width:64px;text-align:right}
+.tq-sus{box-shadow:0 0 0 2px var(--am);border-radius:6px}
+/* v3.7 (dev) : prononcer une lettre au micro (QuranLab) */
+.saybox:empty{display:none}
+.saystat{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;font-weight:600}
+.saystat .ar.inl{font-size:26px}
+.sayres{text-align:center;padding:12px 14px;border-radius:var(--r-sm);margin:10px 0;background:var(--c2)}
+.sayres b{display:flex;align-items:center;justify-content:center;gap:6px;font-size:16px}.sayres p{margin:6px 0 0}
+.sayres.ok{background:var(--ac-t)}.sayres.ko{background:rgba(255,59,48,.1)}
+.sayrow .btn{gap:6px}.sayrow .ar{font-size:22px}
+/* v3.8 (dev) : micro à côté du haut-parleur, syllabes à prononcer */
+.saypair{display:flex;justify-content:center;align-items:center;gap:18px}.saypair .say{margin:0}
+.say.mic{background:var(--ko);color:#fff;box-shadow:0 6px 18px rgba(255,59,48,.3)}
+.saychip{border:none;cursor:pointer;font:inherit}.saychip small .ic{width:12px;height:12px;vertical-align:-1px;opacity:.7}
+.aq .saybox{margin:6px 16px}
