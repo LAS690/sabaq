@@ -9,9 +9,6 @@
 const APP_VER = (document.querySelector("script[src*=\"core.js\"]")?.src.match(/v=([\d.]+)/) || [,"?"])[1];
 const NEWS_VER = () => NEWS[0][0];
 const NEWS = [
-  ["2.28", [
-    ["eyeoff", "Page du Mushaf : cache les versets pour réviser ta mémorisation. Touche un verset caché une fois pour le début, deux fois pour le verset entier"],
-  ]],
   ["2.27", [
     ["quran", "Lire le Coran : les vraies pages du Mushaf, en Ḥafṣ et en Warsh. Touche le bouton livre en haut pour passer du texte à la page"],
     ["mic", "Pour valider ta lecture, récite devant un cheikh ou un professeur : Sabaq t'aide à t'entraîner"],
