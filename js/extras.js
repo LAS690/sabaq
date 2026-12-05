@@ -274,14 +274,15 @@ function traceCheck(){
 }
 
 /* ---------- Lecture du Coran en plein écran (pages du Mushaf de Médine) ---------- */
-const pageOf = ref => { let p = 1; META.pages.forEach((r,k)=>{ if(!refLt(ref,r)) p = k+1; }); return p; };
-const pageRefs = p => refsBetween(META.pages[p-1], META.pages[p]||null);
+const pageOf = ref => { if(typeof mReady==="function" && mReady()) return mPageOf(ref); let p = 1; META.pages.forEach((r,k)=>{ if(!refLt(ref,r)) p = k+1; }); return p; };
+const pageRefs = p => typeof mReady==="function" && mReady() ? mPageRefs(p) : refsBetween(META.pages[p-1], META.pages[p]||null);
 let RD = {p:1, ui:true};
 async function readMode(p){
   p = Math.max(1, Math.min(604, p || S.readPage || 1)); RD.p = p; S.readPage = p; save();
+  if(mushafOn() && !mReady()){ try{ await mIndex(); }catch(e){} if(RD.p !== p) return; }
   if(!document.querySelector(".fs.reader")){
     RD.from = CURPAGE && PASSAGES[CURPAGE] ? CURPAGE : curTab; setTab("quran"); if(!isWarsh()) tlPreload();
-    fullScreen(`<div class="fs reader ${RD.ui?"ui":""}"><div class="fsbar rtop"><button class="x" onclick="fsClose(readBack)" aria-label="Fermer">${ic("close")}</button><button id="rdh" class="small" onclick="fsClose(readHome)" aria-label="Aller à une sourate, un juz ou une page"></button><span id="rdgoal" class="pill"></span><button class="x" id="rdmark" onclick="toggleMark()" aria-label="Signet">${ic("bookmark")}</button>${isWarsh()?"":`<button class="x" onclick="readCheck()" aria-label="Lire à voix haute (vérification au micro)">${ic("mic")}</button>`}<button class="x" onclick="readLoopOpen()" aria-label="Répéter des versets">${ic("repeat")}</button><button class="x" id="rdplay" onclick="readPlay()" aria-label="Écouter la page">${ic("play")}</button></div>
+    fullScreen(`<div class="fs reader ${RD.ui?"ui":""}"><div class="fsbar rtop"><button class="x" onclick="fsClose(readBack)" aria-label="Fermer">${ic("close")}</button><button id="rdh" class="small" onclick="fsClose(readHome)" aria-label="Aller à une sourate, un juz ou une page"></button><span id="rdgoal" class="pill"></span><button class="x" id="rdmark" onclick="toggleMark()" aria-label="Signet">${ic("bookmark")}</button>${isWarsh()?"":`<button class="x" onclick="readCheck()" aria-label="Lire à voix haute (vérification au micro)">${ic("mic")}</button>`}<button class="x" id="rdview" onclick="mushafToggle()" aria-label="${mushafOn()?"Afficher le texte":"Afficher la page du Mushaf"}">${ic(mushafOn()?"text":"quran")}</button><button class="x" onclick="readLoopOpen()" aria-label="Répéter des versets">${ic("repeat")}</button><button class="x" id="rdplay" onclick="readPlay()" aria-label="Écouter la page">${ic("play")}</button></div>
       <div id="rdpage" class="rpage" onclick="readTap(event)"></div>
       <div class="fsbar rbot"><button class="btn ghost icon" onclick="readMode(RD.p+1)" aria-label="Page suivante">${ic("back")}</button><input type="range" id="rdr" min="1" max="604" dir="rtl" value="${p}" oninput="$('#rdh').textContent='Page '+this.value" onchange="readMode(+this.value)"><button class="btn ghost icon" onclick="readMode(RD.p-1)" aria-label="Page précédente">${ic("chev")}</button></div></div>`, true);
     onSwipe($(".reader"), ()=>readMode(RD.p-1), ()=>readMode(RD.p+1));     // Mushaf : la page suivante est à gauche → on glisse vers la droite
@@ -294,9 +295,10 @@ async function readMode(p){
   if(RD.p !== p) return;
   const s0 = SUR(refs[0][0]), juz = juzOf ? juzOf(refs[0]) : "";
   $("#rdh").innerHTML = `<span class="rdht">p. ${p} · ${s0.name}</span><span class="rdhc">${ic("chev")}</span>`; $("#rdh").title = `Juz ${juz}`; $("#rdr").value = p;
+  if(mushafOn() && mReady()){ el.classList.remove("turn"); void el.offsetWidth; el.classList.add("turn"); toTop(); ensureSurahs(surahsOf([...(META.pages[p]?pageRefs(p+1):[])])).catch(()=>{}); return mushafDraw(p, el, refs); }
   el.innerHTML = `<div class="rtext ar">${refs.map(([s,a],k)=>`${a===1?`<div class="surhead"><b>${SUR(s).name}</b><span class="ar">${SUR(s).ar}</span></div>${s!==1&&s!==9?`<div class="basmala ar">${basmalaShow()}</div>`:""}`:""}<span class="rv" id="rv${k}" onclick="event.stopPropagation();readPlay(${k})">${(tajOn()?tajTokens(verseText([s,a])):tokens(verseShow([s,a]))).map(w=>`<span class="tw">${w}</span>`).join(" ")} <span class="vn">﴿${a}﴾</span></span> `).join("")}</div><div class="rpn">${p}</div>${frOn() ? `<div class="rfr"><h3 class="sec sm">Traduction des sens · page ${p}</h3>${refs.map(r=>`<div class="rfrv"><span class="vn">${SUR(r[0]).name} ${r[1]}</span>${frHTML(r)}</div>`).join("")}<p class="frsrc">${FR_SRC}</p></div>` : ""}`;
   el.classList.remove("turn"); void el.offsetWidth; el.classList.add("turn");
-  if(playingHere){ const e = $("#rv"+(NOW.v||0)); if(e) e.classList.add("hl"); }
+  if(playingHere) rvHL(NOW.v||0);
   toTop();
   ensureSurahs(surahsOf([...(META.pages[p]?pageRefs(p+1):[])])).catch(()=>{});     // page suivante préchargée
 }
@@ -306,10 +308,10 @@ function readPlay(from=0, page){
   const p = page || (NOW?.kind==="page" && !document.querySelector(".fs.reader") ? NOW.page : RD.p);
   if(PLAYING && NOW?.kind==="page" && from===0 && !page){ stopAudio(); return; }
   const refs = pageRefs(p), open = () => document.querySelector(".fs.reader") && RD.p===p;
-  playRefs(refs.slice(from), {talqin: lmode()==="talqin", onGap:(v,g)=>talqinGap(open() ? $("#rv"+(v+from)) : null, g), onVerse:v=>{
+  playRefs(refs.slice(from), {talqin: lmode()==="talqin", onGap:(v,g)=>talqinGap(open() ? rvEls(v+from)[0] : null, g), onVerse:v=>{
     if(open()) $$(".rv").forEach(x=>x.classList.remove("hl"));
     if(v<0){ if(p<604){ S.readPage = p+1; save(); if(open()) readMode(p+1).then(()=>readPlay(0, p+1)); else ensureSurahs(surahsOf(pageRefs(p+1))).then(()=>readPlay(0, p+1)); } return; }   // la récitation enchaîne la page suivante
-    nowVerse(v+from); if(open()){ const e=$("#rv"+(v+from)); if(e){ e.classList.add("hl"); e.scrollIntoView({block:"center",behavior:"smooth"}); wordFollow(refs[v+from], e); } }
+    nowVerse(v+from); if(open()){ const e = rvHL(v+from, true); if(e) wordFollow(refs[v+from], e); }
   }});
   nowSet({kind:"page", page:p, v:from});
 }

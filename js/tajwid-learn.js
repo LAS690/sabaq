@@ -66,7 +66,8 @@ function tajwidHTML(){
   return `<div class="card tjintro"><div class="sp"><b>Le tajwîd pas à pas</b><span class="pill">${done}/${TJ_RULES.length}</span></div>
     <p class="small mut">Le tajwîd, c'est l'art de bien prononcer le Coran. Chaque leçon : la règle, des exemples à écouter dans les sourates courtes, puis un petit quiz. Les couleurs sont celles du Coran de l'app (réglage dans Moi).</p>
     <div class="tjleg">${TJ_LEGEND.map(([k,l])=>`<span class="tjc tj-${k}"><i></i>${l}</span>`).join("")}</div>
-    <p class="small mut">${TJ_LIMITS}</p></div>
+    <p class="small mut">${TJ_LIMITS}</p>
+    <p class="small tjsheikh">${SHEIKH}</p></div>
   <div class="slist">${TJ_RULES.map((L,k)=>{ const sc = (S.tj||{})[L.id]; return `<button class="srow ${sc>=6?"done":""}" onclick="tjLesson('${L.id}')"><span class="sn tjn tj-${L.c}">${k+1}</span><span class="grow"><b>${L.t} <span class="ar tjar">${L.ar}</span></b><small>${tjAr(L.sub)}</small></span>${sc!=null?`<span class="st3">${[0,1,2].map(j=>ic("star",j<(sc>=8?3:sc>=6?2:1)?"on":"")).join("")}</span>`:ic("chev")}</button>`; }).join("")}</div>
   <button class="btn wide" onclick="tjQuiz()">${ic("target")} Quiz sur toutes les règles</button>`;
 }

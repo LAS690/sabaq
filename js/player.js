@@ -217,7 +217,7 @@ function readLoopGo(){ use("lecture-boucle");
   playRefs(refs, {rep, loops, onVerse:v=>{
     if(open()) $$(".rv").forEach(x=>x.classList.remove("hl"));
     if(v<0){ toast("Répétition terminée"); return; }
-    nowVerse(a+v); if(open()){ const e = $("#rv"+(a+v)); if(e){ e.classList.add("hl"); e.scrollIntoView({block:"center",behavior:"smooth"}); wordFollow(all[a+v], e); } }
+    nowVerse(a+v); if(open()){ const e = rvHL(a+v, true); if(e) wordFollow(all[a+v], e); }
   }});
   nowSet({kind:"page", page:p, v:a});
   toast(`Versets ${SUR(refs[0][0]).name} ${refs[0][1]} à ${refs.at(-1)[1]} · ${loops} fois`);

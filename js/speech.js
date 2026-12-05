@@ -52,7 +52,7 @@ function srCheck(text, box, opts={}){
   box.innerHTML = `<div class="tlbox"><div class="tlstat" id="tlstat"><span class="tlrec"></span> Je t'écoute : récite à voix haute</div>
     <div class="tlwords ar">${words.map((w,i)=>`<span class="tlw ${opts.show?"show":""}" id="sr-${i}">${w}</span>`).join(" ")}</div>
     <div class="row center"><button class="btn red" onclick="srFinish()">${ic("stop")} Terminer</button><button class="btn ghost sm" onclick="srStop()">Annuler</button></div>
-    <p class="small mut center">Les mots apparaissent quand ils sont reconnus. <span class="tl-legend"><i class="ok"></i> reconnu <i class="ko"></i> sauté</span><br>Vérification <b>approximative</b> par la reconnaissance vocale de ton téléphone (Apple ou Google) : elle n'entend pas le tajwîd et peut se tromper sur un mot.</p></div>`;
+    <p class="small mut center">Les mots apparaissent quand ils sont reconnus. <span class="tl-legend"><i class="ok"></i> reconnu <i class="ko"></i> sauté</span><br>Vérification <b>approximative</b> par la reconnaissance vocale de ton téléphone (Apple ou Google) : elle n'entend pas le tajwîd et peut se tromper sur un mot.<br>${SHEIKH}</p></div>`;
   const me = SRC;
   me.h = srListen({onText: t => { if(SRC===me) srAlign(t); }, onError: () => { const s = document.getElementById("tlstat"); if(s) s.innerHTML = `${ic("close")} Micro ou reconnaissance vocale refusés : autorise-les dans les réglages.`; }});
 }

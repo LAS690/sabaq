@@ -905,3 +905,22 @@ html.fits{overscroll-behavior:none}
 .idkb .ic{width:16px;height:16px}
 .fb.idk .fbh{color:var(--am)}
 .exp.wn{color:var(--mut);border-left:3px solid var(--ko);padding-left:10px;margin-bottom:8px}
+
+/* v2.27 : rappel « fais valider ta lecture par un cheikh » */
+.tlsheikh{margin:10px 4px 0;line-height:1.4}
+.tjsheikh{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:var(--ac-t);color:var(--tx)}
+
+/* v2.27 : Page du Mushaf (vraies pages imprimées, SVG) */
+.mpage{max-width:520px;margin:0 auto;padding:6px 8px 0}
+.msvg{position:relative;min-height:60vh;display:flex;align-items:center;justify-content:center}
+.msvg svg{width:100%;height:auto;display:block}
+.msvg svg.open{max-width:420px}
+.msvg svg path:not(.ayahPolygon){pointer-events:none}
+.msvg .ayahPolygon{fill:var(--ac);fill-opacity:0;cursor:pointer;transition:fill-opacity .25s}
+.msvg .ayahPolygon.hl{fill-opacity:.18}
+.msvg .ayahPolygon:active{fill-opacity:.1}
+.mload{display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--mut);font-size:14px}
+.mload svg{width:34px;height:34px;opacity:.5}
+.msrc{text-align:center;font-size:11px;color:var(--mut);margin:6px 0 18px}
+:root[data-theme=dark] .msvg svg{filter:invert(1) hue-rotate(180deg)}
+@media (prefers-color-scheme: dark){ :root[data-theme=auto] .msvg svg{filter:invert(1) hue-rotate(180deg)} }

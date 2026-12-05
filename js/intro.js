@@ -9,6 +9,10 @@
 const APP_VER = (document.querySelector("script[src*=\"core.js\"]")?.src.match(/v=([\d.]+)/) || [,"?"])[1];
 const NEWS_VER = () => NEWS[0][0];
 const NEWS = [
+  ["2.27", [
+    ["quran", "Lire le Coran : les vraies pages du Mushaf, en Ḥafṣ et en Warsh. Touche le bouton livre en haut pour passer du texte à la page"],
+    ["mic", "Pour valider ta lecture, récite devant un cheikh ou un professeur : Sabaq t'aide à t'entraîner"],
+  ]],
   ["2.26", [
     ["bulb", "Quiz : un bouton « Je ne sais pas » qui montre la réponse et l'explique"],
     ["check", "Après une erreur : ce qu'était ta réponse, et la bonne expliquée en une ou deux phrases"],
@@ -76,7 +80,8 @@ let IN = 0;
 const INTRO = () => [
   `<img class="inimg" src="icons/apple-touch-icon.png" alt=""><h2>Bienvenue dans Sabaq</h2>
    <p>Apprendre à lire l'arabe du Coran, mémoriser des sourates et garder ses invocations, pas à pas, quelques minutes par jour.</p>
-   <p class="mut small">Gratuit, sans compte et sans publicité. Récitations de vrais récitants, aucune voix de synthèse.</p>`,
+   <p class="mut small">Gratuit, sans compte et sans publicité. Récitations de vrais récitants, aucune voix de synthèse.</p>
+   <p class="mut small">${SHEIKH}</p>`,
   `<h2>Cinq onglets</h2><div class="intabs">
    ${[["today","Aujourd'hui","ton programme du jour et ta série"],["learn","Apprendre","l'alphabet et la lecture, leçon après leçon"],["quran","Coran","lire, écouter, mémoriser, réciter au micro"],["dua","Douas","invocations du matin, du soir et du quotidien"],["me","Moi","objectifs, réglages, ta progression"]]
      .map(([i,t,d])=>`<div class="intab"><span class="tileic" style="--t:var(--ac)">${ic(i)}</span><span><b>${t}</b><small>${d}</small></span></div>`).join("")}</div>

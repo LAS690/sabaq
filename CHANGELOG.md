@@ -2,6 +2,13 @@
 
 Les versions les plus récentes en premier. L'app en ligne : https://sabaq.fr/
 
+## v2.27 — Pages du Mushaf
+- Lire le Coran : nouveau bouton pour afficher les vraies pages imprimées du Complexe du Roi Fahd (Ḥafṣ et Warsh), à la place du texte. La vue texte reste celle par défaut ; le choix est retenu (`S.set.mview`).
+- Sur la page : écoute avec le verset en surbrillance, toucher un verset pour l'écouter, répétition, signet, objectif, traduction sous la page, mode sombre. ~160 pages gardées hors-ligne.
+- Warsh : correspondance verset Warsh → numérotation Ḥafṣ de l'app (`data/mushaf/warsh-hafs.json`) pour l'audio et la surbrillance.
+- Pages servies par mushaf.sabaq.fr (copie allégée des SVG de quran-svg / KFGQPC), avec jsDelivr puis GitHub en secours.
+- Rappel « fais valider ta lecture par un cheikh ou un professeur qualifié » : résultat du micro, vérification au micro, tajwîd, présentation.
+
 ## v2.26
 
 Quiz (leçons, révisions, 99 Noms, alphabet, tajwîd, 100 mots) : bouton « Je ne sais pas », qui montre la réponse avec son explication sans compter plus qu'une erreur (la question revient plus tard). Après une erreur, une phrase dit ce qu'était le choix fait (« Tu as choisi د : c'est dâl… ») avant l'explication de la bonne réponse ; le tajwîd explique comment prononcer la règle.
