@@ -310,7 +310,7 @@ function finishSession(){
     <p class="mut">${SES.title||""} · ${pick(["Bientôt, chaque lettre du Coran que tu liras te vaudra une récompense.","Petit à petit, on remplit le vase.","La régularité vaut mieux que la quantité.","Continue ainsi, tu progresses !"])}</p>
     <div class="card goal fin"><div class="ring" id="finring" style="--p:${g0*100}"><span><b id="finxp">+0</b><small>XP</small></span></div><div class="grow"><div class="gt">${g1>=1?"Objectif du jour atteint":`Objectif : ${xpToday()} / ${S.goal} XP`}</div><p>${st?`${ic("flame")} Série de <b>${st} jour${st>1?"s":""}</b>${goalNow?" · bravo, la série continue !":""}`:"Reviens demain pour lancer ta série."}</p></div></div>
     <div class="kpis"><div><b>${acc}%</b><small>Précision</small></div><div><b>${SES.best}</b><small>Meilleure série</small></div><div><b>${total}</b><small>Questions</small></div><div><b>${mins} min</b><small>Durée</small></div></div>
-    ${SES.lesson && nextLesson() && nextLesson().id!==SES.lesson ? `<button class="btn wide" onclick="startLesson('${nextLesson().id}')">Leçon suivante : ${nextLesson().title} ›</button><button class="btn ghost wide" onclick="${after||"go('today')"}">Plus tard</button>` : `<button class="btn wide" onclick="${after||"go('today')"}">Continuer</button>`}
+    ${SES.lesson && nextLesson() && nextLesson().id!==SES.lesson ? `<button class="btn wide" onclick="startLesson('${nextLesson().id}')">Leçon suivante : ${nextLesson().title} ›</button><button class="btn ghost wide" data-back onclick="${after||"go('today')"}">Plus tard</button>` : `<button class="btn wide" data-back onclick="${after||"go('today')"}">Continuer</button>`}
   </div>`;
   LAST_SES = SES; SES = null;
   // animations : XP qui défilent, anneau de l'objectif qui se remplit

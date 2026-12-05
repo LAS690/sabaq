@@ -2,6 +2,17 @@
 
 Les versions les plus récentes en premier. L'app en ligne : https://sabaq.fr/
 
+## v3.0 — Coran : Lire, Apprendre, Écouter
+- Onglet Coran refait en trois parties séparées, chacune avec sa propre reprise (`S.readPage`, `S.learnPage`, `S.listen`) :
+  - **Lire** : la lecture ; toucher un verset le fait réciter. Phonétique sous les versets en option (`S.set.rphon`), choix du Mushaf et du style d'écriture dans un volet, sans quitter la page. Lecteur épuré (plus de barre du bas ni de bouton de page en haut).
+  - **Apprendre** : « Mémoriser » (nouvelle sourate, plan) et « Réviser » (réciter sur la page du Mushaf avec les versets floutés, toucher un verset pour vérifier, « Tout dévoiler »).
+  - **Écouter** : façon appli de musique (`js/listen.js`) : récitants et favoris, sourates enchaînées avec la basmala, lecteur plein écran, texte en option (mot à mot ou verset en surbrillance).
+- Flou des versets : seul l'intérieur des versets cachés est flouté ; « Tout dévoiler » vérifié sur les 604 pages en Ḥafṣ et en Warsh.
+- Pages du texte alignées sur le Mushaf KFGQPC (`data/meta.json`, 25 débuts de page corrigés) ; pagination Warsh suivie ; surbrillance recalée.
+- Retour en glissant depuis le bord gauche sur tous les écrans (plein écran, leçons, quiz avec confirmation, recherche, écrans de fin) ; dans Safari et sur Android, le geste ou la touche « retour » du système passent par l'historique.
+- Panneaux du bas et notifications : se ferment en les glissant vers le bas.
+- Numérotée 3.0 (et non 2.3) pour rester au-dessus de la 2.28, retirée mais déjà reçue par certains appareils.
+
 ## v2.27 — Pages du Mushaf
 - Lire le Coran : nouveau bouton pour afficher les vraies pages imprimées du Complexe du Roi Fahd (Ḥafṣ et Warsh), à la place du texte. La vue texte reste celle par défaut ; le choix est retenu (`S.set.mview`).
 - Sur la page : écoute avec le verset en surbrillance, toucher un verset pour l'écouter, répétition, signet, objectif, traduction sous la page, mode sombre. ~160 pages gardées hors-ligne.

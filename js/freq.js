@@ -79,7 +79,7 @@ function freqEnd(){
   $("#app").innerHTML = `<div class="done-screen"><div class="dn-big">${ok>=8?"🌟":ok>=6?"👍":"📖"}</div><h2>${ok} / ${Q.length}</h2>
     <p class="mut">${ok>=8?`Groupe maîtrisé ! Tu reconnais maintenant ${Math.round(freqCover(freqKnown())*100)} % des mots du Coran.`:"Réécoute les mots du groupe, puis réessaie : 8 bonnes réponses pour le valider."}</p>
     <button class="btn wide" onclick="${ok>=8 && g<9 ? `freqGroupView(${g+1})` : `freqGroupView(${g})`}">${ok>=8 && g<9 ? "Groupe suivant" : "Revoir les mots"}</button>
-    <button class="btn ghost wide" onclick="freqView()">Tous les groupes</button></div>`;
+    <button class="btn ghost wide" data-back onclick="freqView()">Tous les groupes</button></div>`;
   toTop();
 }
 function freqQuit(){ stopAudio(); const g = FQ?.g; FQ = null; document.body.classList.remove("in-session"); freqGroupView(g||0); }

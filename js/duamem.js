@@ -58,7 +58,7 @@ function dmRate(q){
 function dmDone(h, p){
   document.body.classList.remove("in-session"); const key = DMX.key; DMX = null;
   $("#app").innerHTML = `<div class="done-screen"><div class="dn-big">🤲</div><h2>${h}</h2><p class="mut">${p}</p>
-    <button class="btn wide" onclick="duaList('${key.split(".")[0]}')">Continuer</button></div>`;
+    <button class="btn wide" data-back onclick="duaList('${key.split(".")[0]}')">Continuer</button></div>`;
 }
 function dmQuit(){ stopAudio(); const key = DMX?.key, from = DMX?.mode; DMX = null; document.body.classList.remove("in-session"); from==="review" ? dmList() : key ? duaList(key.split(".")[0]) : go("douas"); }
 function dmReview(){ const k = dmDue()[0]; if(!k) return toast("Aucune invocation à réviser aujourd'hui"); duaMemo(k, "review"); }

@@ -9,6 +9,14 @@
 const APP_VER = (document.querySelector("script[src*=\"core.js\"]")?.src.match(/v=([\d.]+)/) || [,"?"])[1];
 const NEWS_VER = () => NEWS[0][0];
 const NEWS = [
+  ["3.0", [
+    ["quran", "Onglet Coran refait en trois parties : Lire, Apprendre et Écouter, chacune avec sa propre reprise"],
+    ["speaker", "Écouter : comme une appli de musique. Choisis un récitant (★ pour tes favoris), une sourate, et ça s'enchaîne. Le texte s'affiche en bas si tu veux"],
+    ["eyeoff", "Apprendre : récite sur la vraie page du Mushaf, versets floutés. Touche un verset pour vérifier, ou « Tout dévoiler »"],
+    ["text", "Lire : la phonétique sous chaque verset (réglages ⚙), et le choix de ton Mushaf et du style d'écriture sans quitter la page"],
+    ["target", "Surbrillance des versets recalée sur les pages du Mushaf (Ḥafṣ et Warsh), vérifiée page par page"],
+    ["back", "Retour en glissant depuis le bord gauche, partout dans l'app. Et les panneaux du bas se ferment en les glissant vers le bas"],
+  ], "Bienvenue à toutes celles et ceux qui nous ont rejoints ces dernières semaines, et merci à vous ♥ Vos messages font avancer Sabaq : qu'Allah facilite votre lecture et votre mémorisation."],
   ["2.27", [
     ["quran", "Lire le Coran : les vraies pages du Mushaf, en Ḥafṣ et en Warsh. Touche le bouton livre en haut pour passer du texte à la page"],
     ["mic", "Pour valider ta lecture, récite devant un cheikh ou un professeur : Sabaq t'aide à t'entraîner"],
@@ -109,7 +117,7 @@ function newsOpen(all){
   const list = all ? NEWS : NEWS.filter(([v])=>!S.seenVer || verLt(S.seenVer, v)).slice(0, S.seenVer ? 9 : 2);
   S.seenVer = NEWS_VER(); save();
   sheet(`<h3>Nouveautés de Sabaq</h3>
-    ${list.map(([v,items])=>`<div class="news"><small class="mut">Version ${v}</small>${items.map(([i,t])=>`<div class="newsi">${ic(i)}<span>${t}</span></div>`).join("")}</div>`).join("")}
+    ${list.map(([v,items,msg])=>`<div class="news"><small class="mut">Version ${v}</small>${msg?`<p class="newsmsg">${msg}</p>`:""}${items.map(([i,t])=>`<div class="newsi">${ic(i)}<span>${t}</span></div>`).join("")}</div>`).join("")}
     <div class="tip">Tu remarques un bug ou tu aimerais une nouvelle fonctionnalité ? Écris-nous : <a href="mailto:contact@sabaq.fr">contact@sabaq.fr</a></div>
     <button class="btn wide" onclick="closeSheet()">Super</button>`);
 }

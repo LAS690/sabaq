@@ -162,7 +162,7 @@ function tjEnd(){
   addXP(ok>=6 ? 5 : 3); save(); if(ok>=7){ sfx("win"); confetti(); }
   $("#app").innerHTML = `<div class="done-screen"><div class="dn-big">${ok>=7?"🌟":ok>=5?"👍":"📖"}</div><h2>${ok} / ${Q.length}</h2>
     <p class="mut">${ok>=7?"Excellent, cette règle est acquise.":ok>=6?"Leçon validée ! Encore un petit tour pour bien la fixer.":ok>=5?"Bien ! Encore un petit tour pour la fixer.":"Relis la leçon et écoute les exemples, puis réessaie."}</p>
-    <button class="btn wide" onclick="${id?`tjLesson('${id}')`:"learnTab('tajwid')"}">Continuer</button>
+    <button class="btn wide" data-back onclick="${id?`tjLesson('${id}')`:"learnTab('tajwid')"}">Continuer</button>
     <button class="btn ghost wide" onclick="tjQuiz(${id?`'${id}'`:""})">Recommencer</button></div>`;
   toTop();
 }

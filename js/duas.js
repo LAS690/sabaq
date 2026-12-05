@@ -135,6 +135,6 @@ function duaFinish(){
   if(first) addXP(4); save(); sfx("win");
   $("#app").innerHTML = `<div class="done-screen"><div class="dn-big">${c.e}</div><h2>${c.t} : terminé</h2>
     <p class="mut">Qu'Allah accepte tes invocations.${first?" +4 XP":""}</p>
-    <button class="btn wide" onclick="go('douas')">Continuer</button></div>`;
+    <button class="btn wide" data-back onclick="go('douas')">Continuer</button></div>`;
   toTop();
 }

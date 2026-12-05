@@ -20,31 +20,69 @@ const statusBadge = r => r===1 ? `<span class="badge ok">${ic("check")}</span>` 
 const dueLabel = d => { const n = daysBetween(today(), d); return n<=0 ? "aujourd'hui" : n===1 ? "demain" : `dans ${n} jours`; };
 
 /* =================== Écran principal =================== */
+/* v2.29 : l'onglet Coran en trois parties bien séparées, chacune avec sa propre reprise :
+   Lire (le lecteur, page par page) · Apprendre (mémorisation, révisions, page du Mushaf à versets cachés) · Écouter (récitants). */
+const QTABS = [["lire","Lire","quran"],["apprendre","Apprendre","brain"],["ecouter","Écouter","speaker"]];
+const qtab = () => QTABS.some(t => t[0] === S.set.qtab) ? S.set.qtab : "lire";
 function quranView(){
+  const t = qtab();
+  $("#app").innerHTML = largeTitle("Coran") + `<div class="seg qtabs">${QTABS.map(([k,l,i]) => `<button class="${t===k?"on":""}" onclick="qTab('${k}')">${ic(i)} ${l}</button>`).join("")}</div><div id="qsub"></div>`;
+  ({lire:qLire, apprendre:qLearn, ecouter:listenHome})[t]();
+}
+function qTab(t){ if(qtab() === t) return; S.set.qtab = t; save(); haptic(); quranView(); toTop(); }
+
+/* Lire : reprendre sa lecture, objectif, signets, aller à une sourate / un juz / une page */
+function qLire(){
+  const last = S.readPage, g = S.read.goal, n = readToday();
+  const opt = READ_GOALS.map(([v,l]) => `<option value="${v}" ${S.read.goal==v?"selected":""}>${l}</option>`).join("");
+  $("#qsub").innerHTML = `<div class="card readc">
+    ${last ? `<div class="task" style="padding:0">${tile("bookmarkon","var(--ac)")}<span class="grow"><b>Reprendre ma lecture</b><small>Page ${last} · ${SUR(pageRefs(last)[0][0]).name} · juz ${juzOf(pageRefs(last)[0])}</small></span><button class="btn sm" onclick="readMode(S.readPage,'read')">Reprendre</button></div>`
+      : `<div class="task" style="padding:0">${tile("quran","var(--ac)")}<span class="grow"><b>Commencer au début</b><small>Al-Fâtiḥa · page 1</small></span><button class="btn sm" onclick="readMode(1,'read')">Lire</button></div>`}
+    ${g ? `<div class="sp" style="margin-top:12px"><small class="mut">Aujourd'hui : <b>${n}/${g}</b> page${g>1?"s":""}</small><small class="mut">Khatm : page ${last||0}/604</small></div><div class="bar thin"><i style="width:${Math.min(1,n/g)*100}%"></i></div>` : ""}
+    ${S.read.marks.length ? `<div class="marks">${S.read.marks.slice(0,12).map(p => `<button onclick="readMode(${p},'read')">${ic("bookmarkon")} p. ${p} <small>${SUR(pageRefs(p)[0][0]).name}</small></button>`).join("")}</div>` : ""}
+  </div>
+  <h3 class="sec">Aller à</h3>
+  <div class="seg" id="rpseg">${readPickSeg()}</div>
+  <div id="rpick"></div>
+  <div class="group inset"><label class="set"><span>Objectif de lecture</span><select onchange="S.read.goal=+this.value;save();qLire()">${opt}</select></label></div>
+  <p class="small mut center">Touche un verset pour l'entendre. Pour écouter en continu, va dans « Écouter ».</p>`;
+  RD.pickCtx = "read"; readPickDraw();
+}
+
+/* Apprendre : mémorisation (révisions, en cours, plan, manzil, erreurs), révision sur la page du Mushaf, sourates */
+function qLearn(){
   const order = passageOrder(), due = pasDue(), prog = order.filter(k=>pasStatus(k)==="prog");
   const next = order.find(k=>!pasStatus(k) || pasStatus(k)==="part");
   const nm = memCount(), nSur = SURAHS.filter(s=>memRatio(surahRefs(s.n))===1).length;
   const row = (k, sub, btn, fn, t) => `<div class="task">${t}<span class="grow"><b>${P(k).title}</b><small>${sub}</small></span><button class="btn sm" onclick="${fn}">${btn}</button></div>`;
-  $("#app").innerHTML = largeTitle("Coran", "Lire · mémoriser · réciter") + `
+  const lp = S.learnPage;
+  const pick = `(pageOf(P(passageOrder().find(k=>pasStatus(k))||passageOrder()[0]).refs[0]))`;
+  $("#qsub").innerHTML = `
+  <h3 class="sec">Mémoriser</h3>
+  <p class="small mut qhint">Apprendre une nouvelle sourate pas à pas : écouter, répéter, réciter sans regarder.</p>
+  <div class="card tasks">${prog.length ? prog.map(k=>row(k, `En cours · étape ${planDone(k)+1} sur ${hifzPlan(k).length}`, "Continuer", `memoMode('${k}')`, tile("brain","#af52de"))).join("")
+    : next ? `<div class="task">${tile("spark","#007aff")}<span class="grow"><b>${P(next).title}</b><small>Prochaine sourate de ton programme · ${P(next).sub}</small></span><button class="btn sm" onclick="passageView('${next}')">Commencer</button></div>`
+    : `<p class="mut">Tout le Coran est mémorisé, mâ shâ' Allâh ! 🎉</p>`}</div>
+  ${planCardHTML()}
+  <h3 class="sec">Réviser</h3>
+  <p class="small mut qhint">Garder ce que tu connais déjà : réciter de mémoire, puis vérifier.</p>
+  ${due.length?`<div class="card tasks">${due.map(k=>row(k, "À réciter aujourd'hui", "Réciter", `reciteMode('${k}')`, tile("refresh","#ff9500"))).join("")}</div>`:""}
+  <div class="card"><div class="task" style="padding:0">${tile("eyeoff","#5856d6")}<span class="grow"><b>Réciter sur la page du Mushaf</b><small>Les versets sont flous : récite de mémoire, puis touche un verset pour vérifier${lp ? ` · page ${lp}` : ""}</small></span><button class="btn sm" onclick="readMode(${lp||pick},'learn')">${lp ? "Reprendre" : "Ouvrir"}</button></div>
+    <button class="link-sm" onclick="readJump('learn')">Choisir une sourate, un juz ou une page ›</button></div>
+  ${mzCardHTML()}
+  ${errWordCount() ? `<button class="card errcard" onclick="errReview()"><span class="tileic" style="--t:#ff9500">${ic("target")}</span><span class="grow"><b>Mes erreurs au micro</b><small>${errWordCount()} mot${errWordCount()>1?"s":""} à retravailler dans ${errRefs().length} verset${errRefs().length>1?"s":""}</small></span></button>` : ""}
+  <h3 class="sec">Ma progression</h3>
   <div class="card"><button class="bigstat link" onclick="memView()"><b>${nm}</b><span>verset${nm>1?"s":""} mémorisé${nm>1?"s":""}<small>${nSur} sourate${nSur>1?"s":""} complète${nSur>1?"s":""} · ${(nm/6236*100).toLocaleString("fr-FR",{maximumFractionDigits:1})} % du Coran</small></span><span class="chevr">${ic("chev")}</span></button><div class="bar"><i style="width:${nm/6236*100}%"></i></div>
     <details class="small how"><summary>Comment ça marche ?</summary>
-      <p>1. <b>Choisis</b> une sourate dans la liste (ou prends la suggestion).<br>2. <b>Mémorise-la</b> pas à pas : écouter, lire, réciter sans regarder, par petits blocs de versets.<br>3. Une fois apprise, l'app te la fait <b>réciter de mémoire</b> le lendemain, puis à intervalles de plus en plus longs (2 j, 5 j, 12 j…) : c'est la répétition espacée, une méthode moderne. Elle complète la méthode des écoles coraniques, où l'on revoit chaque jour le nouveau (<i>sabaq</i>), le récent (<i>sabqi</i>) et l'ancien par roulement (<i>manzil</i>, voir l'écran Manzil).</p></details>
+      <p>1. <b>Choisis</b> une sourate dans la liste (ou prends celle de ton programme).<br>2. <b>Mémorise-la</b> pas à pas : écouter, lire, réciter sans regarder, par petits blocs de versets.<br>3. Une fois apprise, l'app te la fait <b>réciter de mémoire</b> le lendemain, puis à intervalles de plus en plus longs (2 j, 5 j, 12 j…) : c'est la répétition espacée.</p></details>
   </div>
-  ${planCardHTML()}
-  ${mzCardHTML()}
-  ${readCardHTML()}
-  ${errWordCount() ? `<button class="card errcard" onclick="errReview()"><span class="tileic" style="--t:#ff9500">${ic("target")}</span><span class="grow"><b>Mes erreurs au micro</b><small>${errWordCount()} mot${errWordCount()>1?"s":""} à retravailler dans ${errRefs().length} verset${errRefs().length>1?"s":""}</small></span></button>` : ""}
-  ${due.length?`<h3 class="sec">À réciter aujourd'hui</h3><div class="card tasks">${due.map(k=>row(k, "Révision de mémoire", "Réciter", `reciteMode('${k}')`, tile("refresh","#ff9500"))).join("")}</div>`:""}
-  <h3 class="sec">En cours</h3>
-  <div class="card tasks">${prog.length ? prog.map(k=>row(k, `étape ${planDone(k)+1} sur ${hifzPlan(k).length}`, "Continuer", `memoMode('${k}')`, tile("brain","#af52de"))).join("")
-    : next ? `<div class="task">${tile("spark","#007aff")}<span class="grow"><b>Suggestion : ${P(next).title}</b><small>${P(next).sub} · suivant dans ton programme</small></span><button class="btn sm" onclick="passageView('${next}')">Voir</button></div>`
-    : `<p class="mut">Tout le Coran est mémorisé, mâ shâ' Allâh ! 🎉</p>`}</div>
   <h3 class="sec">Toutes les sourates</h3>
-  <div class="seg">${[["surah","Par sourate"],["juz","Par juz"]].map(([k,l])=>`<button class="${quranList===k?"on":""}" onclick="quranList='${k}';quranView()">${l}</button>`).join("")}<button onclick="juzMap()">${ic("grid")} Carte</button></div>
-  ${quranList==="surah" ? `<input class="search" type="search" placeholder="Rechercher une sourate (nom ou numéro)" value="${esc(quranQuery)}" oninput="quranQuery=this.value;drawSurahList()"><div id="slist" class="slist"></div>`
+  <div class="seg">${[["surah","Par sourate"],["juz","Par juz"]].map(([k,l])=>`<button class="${quranList!=="juz"&&k==="surah"||quranList===k?"on":""}" onclick="quranList='${k}';qLearn()">${l}</button>`).join("")}<button onclick="juzMap()">${ic("grid")} Carte</button></div>
+  ${quranList!=="juz" ? `<input class="search" type="search" placeholder="Rechercher une sourate (nom ou numéro)" value="${esc(quranQuery)}" oninput="quranQuery=this.value;drawSurahList()"><div id="slist" class="slist"></div>`
     : `<div class="slist">${Array.from({length:30},(_,k)=>k+1).map(j=>{ const r=juzRatio(j); return `<button class="srow ${r===1?"done":r>0?"prog":""}" onclick="juzPage(${j})"><span class="sn">${j}</span><span class="grow"><b>Juz ${j}</b><small>commence à ${SUR(META.juz[j-1][0]).name} ${META.juz[j-1][1]}</small></span>${statusBadge(r)}</button>`; }).join("")}</div>`}`;
-  if(quranList==="surah") drawSurahList();
+  if(quranList!=="juz") drawSurahList();
 }
+const memHub = () => { S.set.qtab = "apprendre"; save(); go("quran"); };
 const normalize = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[ʿ'’\- ]/g,"");
 function drawSurahList(){
   const q = normalize(quranQuery.trim()), el = $("#slist"); if(!el) return;

@@ -274,34 +274,112 @@ function traceCheck(){
 }
 
 /* ---------- Lecture du Coran en plein écran (pages du Mushaf de Médine) ---------- */
-const pageOf = ref => { if(typeof mReady==="function" && mReady()) return mPageOf(ref); let p = 1; META.pages.forEach((r,k)=>{ if(!refLt(ref,r)) p = k+1; }); return p; };
-const pageRefs = p => typeof mReady==="function" && mReady() ? mPageRefs(p) : refsBetween(META.pages[p-1], META.pages[p]||null);
-let RD = {p:1, ui:true};
-async function readMode(p){
-  p = Math.max(1, Math.min(604, p || S.readPage || 1)); RD.p = p; S.readPage = p; save();
-  if(mushafOn() && !mReady()){ try{ await mIndex(); }catch(e){} if(RD.p !== p) return; }
+const pageOf = ref => { if(typeof mPaging==="function" && mPaging()) return mPageOf(ref); let p = 1; META.pages.forEach((r,k)=>{ if(!refLt(ref,r)) p = k+1; }); return p; };
+const pageRefs = p => typeof mPaging==="function" && mPaging() ? mPageRefs(p) : refsBetween(META.pages[p-1], META.pages[p]||null);
+let RD = {p:1, ui:true, shown:new Set()};
+/* v2.29 : le lecteur a deux usages, chacun avec sa reprise (RD.ctx) :
+   · "read"  (Coran › Lire) : la lecture ; toucher un verset le fait réciter (le récitant choisi) ; options de lecture.
+   · "learn" (Coran › Apprendre › Réviser sur la page) : versets en flou à dévoiler, répétition, écoute de la page. */
+function readBarHTML(){
+  const learn = RD.ctx === "learn", b = (id, icn, fn, label) => `<button class="x"${id ? ` id="${id}"` : ""} onclick="${fn}" aria-label="${label}">${ic(icn)}</button>`;
+  const tools = learn
+    ? `${b("rdhide", mHideOn() ? "eye" : "eyeoff", "mHideToggle()", mHideOn() ? "Afficher les versets" : "Cacher les versets")}${b("", "repeat", "readLoopOpen()", "Répéter des versets")}${b("rdplay", "play", "readPlay()", "Écouter la page")}`
+    : `<span id="rdgoal" class="pill"></span>${isWarsh() ? "" : b("", "mic", "readCheck()", "Lire à voix haute (vérification au micro)")}${b("", "gear", "readOpts()", "Options de lecture")}`;
+  return `<button class="x" onclick="fsClose(readBack)" aria-label="Fermer">${ic("close")}</button><span class="grow"></span>${tools}<button class="x" id="rdmark" onclick="toggleMark()" aria-label="Signet">${ic("bookmark")}</button><button class="x" id="rdview" onclick="mushafToggle()" aria-label="${mushafOn()?"Afficher le texte":"Afficher la page du Mushaf"}">${ic(mushafOn()?"text":"quran")}</button>`;
+}
+function readBarDraw(){
+  const t = $(".reader .rtop"); if(!t) return;
+  t.innerHTML = readBarHTML();
+  readMarkBtn(); readGoalChip(); setPlaying(PLAYING);
+}
+/* Toucher un verset : le dévoiler s'il est caché, sinon l'entendre (re-toucher l'arrête) */
+function readVerseTap(k){
+  if(mHideOn() && !RD.shown.has(k)) return mReveal(k, true);
+  readVersePlay(k);
+}
+/* Aller à une sourate / un juz / une page, sans quitter le lecteur */
+function readPickSeg(){ return [["surah","Sourate"],["juz","Juz"],["page","Page"]].map(([k,l]) => `<button class="${readPick===k?"on":""}" onclick="readPick='${k}';$('#rpseg').innerHTML=readPickSeg();readPickDraw()">${l}</button>`).join(""); }
+function readJump(ctx){
+  RD.pickCtx = ctx || (document.querySelector(".fs.reader") ? RD.ctx : "read");
+  sheet(`<h3>Aller à</h3><div class="seg" id="rpseg">${readPickSeg()}</div><div id="rpick" class="rpicksh"></div>`);
+  readPickDraw();
+}
+function readPickGo(p){
+  closeSheet(true);
+  if(document.querySelector(".fs.reader") && RD.ctx === RD.pickCtx) return readMode(p);
+  if(document.querySelector(".fs.reader")) document.body.classList.remove("in-session");
+  $(".fs.reader")?.remove(); readMode(p, RD.pickCtx || "read");
+}
+/* Riwâya et style d'écriture, sans quitter le lecteur */
+async function readStyle(){
+  await ensureSurahs([1]);
+  const sample = verseShow([1,2]), cur = S.set.mushaf || "amiri";
+  sheet(`<h3>Mushaf et style d'écriture</h3>
+  <div class="seg">${[["hafs","Ḥafṣ"],["warsh","Warsh"]].map(([k,l]) => `<button class="${(isWarsh()?"warsh":"hafs")===k?"on":""}" onclick="readRiwaya('${k}')">${l}</button>`).join("")}</div>
+  <p class="small mut">Le style d'écriture s'applique à la vue texte. La page du Mushaf est toujours celle du Complexe du Roi Fahd.</p>
+  ${MUSHAFS.map(([k,t,d]) => `<button class="card mshf ${cur===k?"on":""}" onclick="setMushaf('${k}');readStyle();readMode(RD.p)" data-m="${k}"><div class="sp"><b>${t}</b>${cur===k?`<span class="pill ok-p">${ic("check")}</span>`:""}</div><div class="ar mprev">${sample}</div><small class="mut">${d}</small></button>`).join("")}
+  <button class="btn ghost wide" onclick="readOpts()">Retour aux options</button>`);
+}
+async function readRiwaya(k){
+  if((isWarsh() ? "warsh" : "hafs") === k) return;
+  S.set.riwaya = k; save(); stopAudio(); await ensureSurahs([1]);
+  try{ await mIndex(); }catch(e){}
+  readBarDraw(); readStyle(); readMode(RD.p);
+}
+/* Options de lecture (uniquement la lecture) */
+function readOpts(){
+  const recSet = isWarsh() ? "S.set.recW=this.value" : "S.set.rec=this.value";
+  sheet(`<h3>Options de lecture</h3>
+  <div class="group inset">
+    ${swRow("Page du Mushaf (page imprimée)", mushafOn(), "closeSheet(true);mushafToggle()")}
+    ${isWarsh() ? "" : swRow("Couleurs du tajwîd (vue texte)", tajOn(), "S.set.tajwid=this.checked;save();readMode(RD.p)")}
+    ${isWarsh() ? "" : swRow("Phonétique sous chaque verset (vue texte)", !!S.set.rphon, "S.set.rphon=this.checked;save();if(this.checked&&mushafOn()){closeSheet(true);mushafToggle()}else readMode(RD.p)")}
+    ${swRow("Traduction sous la page", frOn(), "S.set.fr=this.checked;save();readMode(RD.p)")}
+    <label class="set"><span>Taille du texte</span><select onchange="S.set.arSize=+this.value;save();applySettings()">${[[.85,"Petite"],[1,"Normale"],[1.2,"Grande"],[1.45,"Très grande"]].map(([v,l])=>`<option value="${v}" ${S.set.arSize==v?"selected":""}>${l}</option>`).join("")}</select></label>
+    <label class="set"><span>Récitant (toucher un verset)</span><select onchange="${recSet};save()">${reciterOptions()}</select></label>
+    <button class="set link" onclick="readStyle()"><span>Mushaf et style d'écriture</span><span class="mut">${MUSHAFS.find(m=>m[0]===(S.set.mushaf||"amiri"))[1]}</span></button>
+    <label class="set"><span>Objectif de lecture</span><select onchange="S.read.goal=+this.value;save();readGoalChip()">${READ_GOALS.map(([v,l]) => `<option value="${v}" ${S.read.goal==v?"selected":""}>${l}</option>`).join("")}</select></label>
+  </div>
+  <button class="btn ghost wide" onclick="closeSheet()">Fermer</button>`);
+}
+function readVersePlay(k){
+  const p = RD.p, refs = pageRefs(p), open = () => document.querySelector(".fs.reader") && RD.p === p;
+  if(PLAYING && NOW?.kind === "page" && NOW.one && NOW.v === k){ stopAudio(); return; }
+  playRefs([refs[k]], {onVerse:v => {
+    if(open()) $$(".rv").forEach(x => x.classList.remove("hl"));
+    if(v < 0) return;
+    nowVerse(k); if(open()){ const e = rvHL(k, false); if(e) wordFollow(refs[k], e); }
+  }});
+  nowSet({kind:"page", page:p, v:k, one:1});
+}
+async function readMode(p, ctx){
+  if(!document.querySelector(".fs.reader")) RD.ctx = ctx || "read";
+  const learn = RD.ctx === "learn";
+  p = Math.max(1, Math.min(604, p || (learn ? S.learnPage : S.readPage) || 1)); RD.p = p; if(learn) S.learnPage = p; else S.readPage = p; save();
+  if(RD.shownP !== p){ RD.shown = new Set(); RD.shownP = p; }
+  if((mushafOn() || isWarsh()) && !mIdxReady()){ try{ await mIndex(); }catch(e){} if(RD.p !== p) return; }
   if(!document.querySelector(".fs.reader")){
     RD.from = CURPAGE && PASSAGES[CURPAGE] ? CURPAGE : curTab; setTab("quran"); if(!isWarsh()) tlPreload();
-    fullScreen(`<div class="fs reader ${RD.ui?"ui":""}"><div class="fsbar rtop"><button class="x" onclick="fsClose(readBack)" aria-label="Fermer">${ic("close")}</button><button id="rdh" class="small" onclick="fsClose(readHome)" aria-label="Aller à une sourate, un juz ou une page"></button><span id="rdgoal" class="pill"></span><button class="x" id="rdmark" onclick="toggleMark()" aria-label="Signet">${ic("bookmark")}</button>${isWarsh()?"":`<button class="x" onclick="readCheck()" aria-label="Lire à voix haute (vérification au micro)">${ic("mic")}</button>`}<button class="x" id="rdview" onclick="mushafToggle()" aria-label="${mushafOn()?"Afficher le texte":"Afficher la page du Mushaf"}">${ic(mushafOn()?"text":"quran")}</button><button class="x" onclick="readLoopOpen()" aria-label="Répéter des versets">${ic("repeat")}</button><button class="x" id="rdplay" onclick="readPlay()" aria-label="Écouter la page">${ic("play")}</button></div>
-      <div id="rdpage" class="rpage" onclick="readTap(event)"></div>
-      <div class="fsbar rbot"><button class="btn ghost icon" onclick="readMode(RD.p+1)" aria-label="Page suivante">${ic("back")}</button><input type="range" id="rdr" min="1" max="604" dir="rtl" value="${p}" oninput="$('#rdh').textContent='Page '+this.value" onchange="readMode(+this.value)"><button class="btn ghost icon" onclick="readMode(RD.p-1)" aria-label="Page précédente">${ic("chev")}</button></div></div>`, true);
+    fullScreen(`<div class="fs reader ${RD.ui?"ui":""} ${RD.ctx}"><div class="fsbar rtop">${readBarHTML()}</div>
+      <div id="rdpage" class="rpage" onclick="readTap(event)"></div></div>`, true);
     onSwipe($(".reader"), ()=>readMode(RD.p-1), ()=>readMode(RD.p+1));     // Mushaf : la page suivante est à gauche → on glisse vers la droite
   }
   const playingHere = PLAYING && NOW?.kind==="page" && NOW.page===p;
-  if(!playingHere && !(NOW && NOW.kind==="passage")) stopAudio();
-  setPlaying(PLAYING); readMarkBtn(); readGoalChip(); markPageRead(p);
+  if(!playingHere && !(NOW && (NOW.kind==="passage" || NOW.kind==="listen"))) stopAudio();
+  setPlaying(PLAYING); readMarkBtn(); readGoalChip(); if(!learn) markPageRead(p);
   const refs = pageRefs(p), el = $("#rdpage");
   try{ await ensureSurahs(surahsOf(refs)); }catch(e){ el.innerHTML = `<p class="center mut">Texte introuvable.</p>`; return; }
   if(RD.p !== p) return;
-  const s0 = SUR(refs[0][0]), juz = juzOf ? juzOf(refs[0]) : "";
-  $("#rdh").innerHTML = `<span class="rdht">p. ${p} · ${s0.name}</span><span class="rdhc">${ic("chev")}</span>`; $("#rdh").title = `Juz ${juz}`; $("#rdr").value = p;
   if(mushafOn() && mReady()){ el.classList.remove("turn"); void el.offsetWidth; el.classList.add("turn"); toTop(); ensureSurahs(surahsOf([...(META.pages[p]?pageRefs(p+1):[])])).catch(()=>{}); return mushafDraw(p, el, refs); }
-  el.innerHTML = `<div class="rtext ar">${refs.map(([s,a],k)=>`${a===1?`<div class="surhead"><b>${SUR(s).name}</b><span class="ar">${SUR(s).ar}</span></div>${s!==1&&s!==9?`<div class="basmala ar">${basmalaShow()}</div>`:""}`:""}<span class="rv" id="rv${k}" onclick="event.stopPropagation();readPlay(${k})">${(tajOn()?tajTokens(verseText([s,a])):tokens(verseShow([s,a]))).map(w=>`<span class="tw">${w}</span>`).join(" ")} <span class="vn">﴿${a}﴾</span></span> `).join("")}</div><div class="rpn">${p}</div>${frOn() ? `<div class="rfr"><h3 class="sec sm">Traduction des sens · page ${p}</h3>${refs.map(r=>`<div class="rfrv"><span class="vn">${SUR(r[0]).name} ${r[1]}</span>${frHTML(r)}</div>`).join("")}<p class="frsrc">${FR_SRC}</p></div>` : ""}`;
+  el.innerHTML = `${mHideBarHTML()}<div class="rtext ar${mHideOn()?" hide":""}${rPhonOn()?" phon":""}">${refs.map(([s,a],k)=>`${a===1?`<div class="surhead"><b>${SUR(s).name}</b><span class="ar">${SUR(s).ar}</span></div>${s!==1&&s!==9?`<div class="basmala ar">${basmalaShow()}</div>`:""}`:""}<span class="rv${RD.shown.has(k)?" shown":""}" id="rv${k}" onclick="event.stopPropagation();readVerseTap(${k})">${(tajOn()?tajTokens(verseText([s,a])):tokens(verseShow([s,a]))).map(w=>`<span class="tw">${w}</span>`).join(" ")} <span class="vn">﴿${a}﴾</span>${rPhonOn() ? `<span class="rph">${versePhon([s,a]).join(" ")}</span>` : ""}</span> `).join("")}</div>${rpnHTML(p)}${frOn() ? `<div class="rfr"><h3 class="sec sm">Traduction des sens · page ${p}</h3>${refs.map(r=>`<div class="rfrv"><span class="vn">${SUR(r[0]).name} ${r[1]}</span>${frHTML(r)}</div>`).join("")}<p class="frsrc">${FR_SRC}</p></div>` : ""}`;
   el.classList.remove("turn"); void el.offsetWidth; el.classList.add("turn");
   if(playingHere) rvHL(NOW.v||0);
   toTop();
   ensureSurahs(surahsOf([...(META.pages[p]?pageRefs(p+1):[])])).catch(()=>{});     // page suivante préchargée
 }
+/* Numéro de page, avec les pages voisines (la page suivante est à gauche, comme dans un Mushaf) */
+const rpnHTML = p => `<div class="rpn"><button onclick="event.stopPropagation();readMode(${p+1})" ${p>=604?"disabled":""} aria-label="Page suivante">${ic("back")}</button><span>${p}</span><button onclick="event.stopPropagation();readMode(${p-1})" ${p<=1?"disabled":""} aria-label="Page précédente">${ic("chev")}</button></div>`;
+const rPhonOn = () => !!S.set.rphon && !isWarsh() && !mushafOn();
 function readTap(e){ RD.ui = !RD.ui; $(".reader").classList.toggle("ui", RD.ui); }
 function readPlayBtn(on){ const b = $("#rdplay"); if(b) b.innerHTML = ic(on?"pause":"play"); }
 function readPlay(from=0, page){
@@ -310,21 +388,48 @@ function readPlay(from=0, page){
   const refs = pageRefs(p), open = () => document.querySelector(".fs.reader") && RD.p===p;
   playRefs(refs.slice(from), {talqin: lmode()==="talqin", onGap:(v,g)=>talqinGap(open() ? rvEls(v+from)[0] : null, g), onVerse:v=>{
     if(open()) $$(".rv").forEach(x=>x.classList.remove("hl"));
-    if(v<0){ if(p<604){ S.readPage = p+1; save(); if(open()) readMode(p+1).then(()=>readPlay(0, p+1)); else ensureSurahs(surahsOf(pageRefs(p+1))).then(()=>readPlay(0, p+1)); } return; }   // la récitation enchaîne la page suivante
+    if(v<0){ if(p<604){ S.readPage = p+1; save(); const n0 = () => { const r = pageRefs(p+1)[0], l = refs.at(-1); return r && l && r[0]===l[0] && r[1]===l[1] ? 1 : 0; };   // verset à cheval sur deux pages (Warsh) : pas relu
+      if(open()) readMode(p+1).then(()=>readPlay(n0(), p+1)); else ensureSurahs(surahsOf(pageRefs(p+1))).then(()=>readPlay(n0(), p+1)); } return; }   // la récitation enchaîne la page suivante
     nowVerse(v+from); if(open()){ const e = rvHL(v+from, true); if(e) wordFollow(refs[v+from], e); }
   }});
   nowSet({kind:"page", page:p, v:from});
 }
 
 /* ---------- Revenir en arrière en glissant depuis le bord gauche ----------
-   Pouce posé tout à gauche (moins de 24 px), glissé vers la droite : la page actuelle s'écarte avec le doigt et
-   l'écran précédent, déjà affiché dessous, glisse en place (comme sur iPhone). Dès que le geste est reconnu, la page
-   actuelle passe dans un calque et le bouton « < Retour » dessine l'écran précédent dans #app. Lâchée assez loin
-   (ou d'un geste vif) : on y reste. Sinon la page actuelle revient, intacte (mêmes éléments, même défilement). */
+   Le « retour » d'un écran : le bouton « < Retour », ou la croix d'un écran plein écran (lecteur, écoute, leçon, quiz…).
+   · App sur l'écran d'accueil (iPhone) : pouce posé tout à gauche (moins de 24 px), glissé vers la droite.
+     Écran normal : la page actuelle s'écarte avec le doigt et l'écran précédent, déjà dessiné dessous, glisse en place.
+     Écran plein écran : l'écran suit le doigt ; lâché assez loin, on appuie sur sa croix (qui peut demander
+     « Quitter la séance ? »), sinon il revient. On n'appuie qu'au lâcher : rien n'est perdu si on se ravise.
+   · Safari et Android : le geste (ou la touche) « retour » du système passe par l'historique du navigateur :
+     une entrée d'historique est posée dès qu'un retour est possible, et la revenir appuie sur le bouton de retour.
+   Un panneau du bas ouvert : le retour le ferme. */
+const backBtn = () => {
+  if($(".bpop")) return null;
+  if($(".sheetbg")) return {click: () => closeSheet(), sheet:true};
+  if(document.body.classList.contains("in-session")) return $("#app .fsbar .x, #app .stop .x, #app .back, #app [data-back]");
+  return $("#app .back, #app [data-back]");
+};
+(function(){                                     // historique : geste « retour » de Safari, bouton retour d'Android
+  let armed = false, skip = false;
+  const sync = () => {
+    const need = !!backBtn();
+    if(need && !armed){ history.pushState({sabaq:1}, ""); armed = true; }
+    else if(!need && armed){ armed = false; skip = true; history.back(); }
+  };
+  addEventListener("popstate", () => {
+    if(skip){ skip = false; return; }
+    armed = false; const b = backBtn(); if(b){ b.click(); haptic(); }
+    setTimeout(sync, 350);
+  });
+  addEventListener("click", () => setTimeout(sync, 350), true);
+  addEventListener("DOMContentLoaded", () => { const a = document.getElementById("app"); if(a) new MutationObserver(() => { clearTimeout(sync.t); sync.t = setTimeout(sync, 300); }).observe(a, {childList:true}); setTimeout(sync, 800); });
+})();
 (function(){
+  const iosSafari = /iP(hone|ad|od)/.test(navigator.userAgent) && !navigator.standalone;
+  if(iosSafari) return;                          // Safari a son propre geste (bord gauche) : il passe par l'historique
   let st = null;
   const app = () => document.getElementById("app");
-  const backBtn = () => !document.body.classList.contains("in-session") && !$(".sheetbg") ? $("#app .back") : null;
   function lift(s0){
     const a = app(), y = scrollY0();
     s0.saved = {y, tab:curTab, page:CURPAGE, cls:document.body.className};
@@ -340,8 +445,8 @@ function readPlay(from=0, page){
   addEventListener("touchstart", e=>{
     const t = e.touches[0]; if(st && st.on) return; st = null;
     if(e.touches.length > 1 || t.clientX > 24) return;
-    const b = backBtn(); if(!b) return;
-    st = {x:t.clientX, y:t.clientY, on:false, b, lx:t.clientX, lt:e.timeStamp, vx:0, dx:0};
+    const b = backBtn(); if(!b || b.sheet) return;
+    st = {x:t.clientX, y:t.clientY, on:false, b, fs:document.body.classList.contains("in-session"), lx:t.clientX, lt:e.timeStamp, vx:0, dx:0};
   }, {passive:true});
   addEventListener("touchmove", e=>{
     if(!st) return;
@@ -349,12 +454,14 @@ function readPlay(from=0, page){
     if(!st.on){
       if(Math.hypot(dx, dy) < 10) return;
       if(dx <= 0 || Math.abs(dy) > dx){ st = null; return; }      // geste vertical : défilement normal
-      st.on = true; lift(st);
+      st.on = true;
+      if(st.fs){ const a = app(); a.style.transition = "none"; a.classList.add("edgefs"); } else lift(st);
     }
     if(st.done) return;
     e.preventDefault();
     const dt = Math.max(1, e.timeStamp - st.lt); st.vx = .7*st.vx + .3*((t.clientX - st.lx)/dt); st.lx = t.clientX; st.lt = e.timeStamp;
     st.dx = Math.max(0, dx); const p = Math.min(1, st.dx/innerWidth);
+    if(st.fs){ app().style.transform = `translateX(${st.dx}px)`; return; }
     st.ov.style.transform = `translateX(${st.dx}px)`;
     app().style.transform = `translateX(${-28*(1-p)}%)`;
   }, {passive:false});
@@ -363,6 +470,16 @@ function readPlay(from=0, page){
     const s0 = st; s0.done = true;
     const a = app(), w = innerWidth, go = s0.dx > w*.33 || (s0.vx > .5 && s0.dx > 40);
     const ease = "transform .25s cubic-bezier(.2,.8,.2,1)";
+    if(s0.fs){                                                       // plein écran : on n'appuie sur la croix qu'au lâcher
+      a.style.transition = ease; a.style.transform = go ? `translateX(${w}px)` : "translateX(0)";
+      setTimeout(()=>{
+        if(go){ haptic(); s0.b.click(); }
+        a.style.transition = a.style.transform = ""; a.classList.remove("edgefs");
+        if(go){ a.classList.remove("enter"); void a.offsetWidth; a.classList.add("enter"); }
+        st = null; fitsSoon();
+      }, 260);
+      return;
+    }
     s0.ov.style.transition = ease; a.style.transition = ease;
     s0.ov.style.transform = go ? `translateX(${w}px)` : "translateX(0)";
     a.style.transform = go ? "translateX(0)" : "translateX(-28%)";
@@ -375,6 +492,48 @@ function readPlay(from=0, page){
       s0.ov.remove(); a.style.transition = a.style.transform = ""; a.classList.remove("enter"); a.classList.remove("edgeunder");
       st = null; fitsSoon();
     }, 260);
+  };
+  addEventListener("touchend", end); addEventListener("touchcancel", end);
+})();
+
+/* ---------- Glisser vers le bas pour fermer un panneau du bas ou une notification (comme sur iPhone) ----------
+   Le panneau suit le doigt ; lâché assez bas (ou d'un geste vif vers le bas), il se ferme, sinon il remonte.
+   Si le contenu du panneau défile, on ne le tire que lorsqu'il est tout en haut. */
+(function(){
+  let d = null;
+  addEventListener("touchstart", e=>{
+    d = null; if(e.touches.length > 1) return;
+    const t = e.touches[0], el = e.target.closest(".sheet, .toast"); if(!el) return;
+    if(e.target.closest("input,textarea,select,canvas,.noswipe")) return;
+    d = {el, toast:el.classList.contains("toast"), x:t.clientX, y:t.clientY, on:false, ly:t.clientY, lt:e.timeStamp, vy:0, dy:0};
+  }, {passive:true});
+  addEventListener("touchmove", e=>{
+    if(!d) return;
+    const t = e.touches[0], dx = t.clientX - d.x, dy = t.clientY - d.y;
+    if(!d.on){
+      if(Math.hypot(dx, dy) < 8) return;
+      let sc = 0; for(let n = e.target; n && n !== d.el.parentNode; n = n.parentNode) sc += n.scrollTop || 0;   // contenu défilé : on le laisse défiler
+      if(dy <= 0 || Math.abs(dx) > dy || sc > 0){ d = null; return; }
+      d.on = true; d.el.style.transition = "none";
+    }
+    e.preventDefault();
+    const dt = Math.max(1, e.timeStamp - d.lt); d.vy = .7*d.vy + .3*((t.clientY - d.ly)/dt); d.ly = t.clientY; d.lt = e.timeStamp;
+    d.dy = Math.max(0, dy);
+    d.el.style.transform = d.toast ? `translate(-50%,${d.dy}px)` : `translateY(${d.dy}px)`;
+    if(!d.toast){ const bg = d.el.parentNode; bg.style.transition = "none"; bg.style.background = `rgba(0,0,0,${.32*Math.max(0, 1 - d.dy/d.el.offsetHeight)})`; }
+  }, {passive:false});
+  const end = ()=>{
+    if(!d || !d.on){ d = null; return; }
+    const x = d, el = x.el, h = el.offsetHeight, go = x.dy > Math.min(140, h*.3) || (x.vy > .45 && x.dy > 24);
+    d = null; el.style.transition = "";
+    if(x.toast){
+      if(go){ el.style.transition = "transform .25s, opacity .25s"; el.style.transform = `translate(-50%,${x.dy + 80}px)`; el.style.opacity = "0"; setTimeout(()=>el.remove(), 260); }
+      else el.style.transform = "";
+      return;
+    }
+    const bg = el.parentNode; bg.style.transition = bg.style.background = "";
+    if(go){ haptic(); el.style.transform = ""; closeSheet(); }
+    else el.style.transform = "";
   };
   addEventListener("touchend", end); addEventListener("touchcancel", end);
 })();

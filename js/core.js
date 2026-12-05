@@ -23,10 +23,10 @@ const clusters = w => { const o=[]; for(const ch of w){ if((AR_MARK.test(ch)||ch
 const KEY = "sabaq_v1";
 const KEY_V1 = "iqra_v1";     // clé des versions ≤ 2.11 : reprise automatique, jamais effacée avant d'avoir été recopiée
 const DEFAULTS = {
-  xp:0, days:{}, goal:25, read:{goal:0, days:{}, marks:[]}, conf:{}, freeze:1, frozen:{}, remind:"19:00", placement:null, done:{}, srs:{}, hifz:{}, surSrs:{}, mem:{}, unlockAll:false, onboarded:false, seenVer:"", instHide:"", lvSeen:0, lastExport:"", firstDay:"", statDay:"", useDay:{}, mushafTip:0,
+  xp:0, days:{}, goal:25, read:{goal:0, days:{}, marks:[]}, conf:{}, freeze:1, frozen:{}, remind:"19:00", placement:null, done:{}, srs:{}, hifz:{}, surSrs:{}, mem:{}, unlockAll:false, onboarded:false, seenVer:"", instHide:"", lvSeen:0, lastExport:"", firstDay:"", statDay:"", useDay:{}, mushafTip:0, mhideTip:0, learnPage:0, listen:{rec:"", s:0, v:0, favs:[]},
   hifzMode:"surah", hifzOrder:"amma",
   set:{ rec:"Husary_Muallim_128kbps", sp:1, gap:700, rpt:3, loops:1, B:3, r1:3, r2:3, sfx:true,
-        phon:true, arSize:1, theme:"auto", translit:true, rptOn:false, lmode:"", wbw:true, accent:"vert", haptic:true, kid:false, mview:"text" }
+        phon:true, arSize:1, theme:"auto", translit:true, rptOn:false, lmode:"", wbw:true, accent:"vert", haptic:true, kid:false, mview:"text", mhide:true, qtab:"lire" }
 };
 /* v2.27 : rappel affiché au micro, dans le tajwîd et la présentation */
 const SHEIKH = "Pour valider ta lecture, récite devant un cheikh ou un professeur qualifié : Sabaq t'aide à t'entraîner, il ne remplace pas un enseignant.";
@@ -168,7 +168,7 @@ function playLetter(i){ stopAudio(); return playUrl(letterUrl(i)); }
 const isWarsh = () => S.set.riwaya === "warsh";
 const curRec = () => isWarsh() ? (S.set.recW || WARSH_RECITERS[0][0]) : S.set.rec;
 function setRec(v){ if(isWarsh()) S.set.recW = v; else S.set.rec = v; save(); }
-const verseUrl = (s,a) => `https://everyayah.com/data/${curRec()}/${pad3(s)}${pad3(a)}.mp3`;
+const verseUrl = (s,a,rec) => `https://everyayah.com/data/${rec||curRec()}/${pad3(s)}${pad3(a)}.mp3`;
 const wordUrl  = (s,a,w) => `https://audio.qurancdn.com/wbw/${pad3(s)}_${pad3(a)}_${pad3(w)}.mp3`;
 function playWord(s,a,w,text){ stopAudio(); return playUrl(wordUrl(s,a,w), text); }
 /* Joue une liste de versets [[sourate, verset], …] ; onVerse reçoit l'index dans la liste */
@@ -182,7 +182,7 @@ async function playRefs(refs, o={}){
       for(let r=0;r<rep;r++){
         if(tk!==audioToken) return false;
         o.onVerse && o.onVerse(v); o.onRep && o.onRep(v, r);
-        await playUrl(verseUrl(refs[v][0],refs[v][1]), null, S.set.sp);
+        await playUrl(verseUrl(refs[v][0],refs[v][1],o.rec), null, S.set.sp);
         if(tk!==audioToken) return false;
         if(o.pauseX){            // mains libres : une pause proportionnelle au verset pour le répéter
           const d = Math.max(1500, (AU.duration||2)*1000/(S.set.sp||1)) * o.pauseX;

@@ -17,7 +17,10 @@ const MSVG_SRC = (ed, p) => { const n = String(p).padStart(3, "0"); return [
 const MIDX = {}; let MW2H = null, MIDX_LOADING = null;
 const mushafOn = () => S.set.mview === "mushaf";
 const mEd = () => isWarsh() ? "warsh" : "hafs";
-const mReady = () => mushafOn() && !!MIDX[mEd()] && (mEd() !== "warsh" || !!MW2H);
+const mIdxReady = () => !!MIDX[mEd()] && (mEd() !== "warsh" || !!MW2H);
+const mReady = () => mushafOn() && mIdxReady();
+/* Pages du texte = pages du vrai Mushaf : en Ḥafṣ, data/meta.json suit déjà le KFGQPC ; en Warsh, on suit l'index Warsh */
+const mPaging = () => mEd() === "warsh" ? mIdxReady() : mReady();
 function mIndex(){
   const e = mEd();
   if(MIDX[e] && (e !== "warsh" || MW2H)) return Promise.resolve(MIDX[e]);
@@ -27,7 +30,7 @@ function mIndex(){
     return MIDX[e];
   })().finally(()=>{ MIDX_LOADING = null; });
 }
-if(mushafOn()) mIndex().catch(()=>{});
+if(mushafOn() || isWarsh()) mIndex().catch(()=>{});
 /* verset de la page (numérotation de la riwâya) → versets Ḥafṣ */
 const mToHafs = (s, a) => mEd() === "warsh" && MW2H[s] ? (MW2H[s][a-1] || [a]) : [a];
 /* versets de la page p, en références de l'app (Ḥafṣ), dans l'ordre et sans doublon */
@@ -64,7 +67,7 @@ function rvHL(k, scroll){
 /* Dessine la page p dans el (appelé par readMode) */
 async function mushafDraw(p, el, refs){
   const ed = mEd(); MRV = {};
-  el.innerHTML = `<div class="mpage"><div class="msvg" id="msvg"><div class="mload">${ic("quran")}<span>Page ${p}…</span></div></div></div><div class="rpn">${p}</div>${frOn() ? `<div class="rfr"><h3 class="sec sm">Traduction des sens · page ${p}</h3>${refs.map(r=>`<div class="rfrv"><span class="vn">${SUR(r[0]).name} ${r[1]}</span>${frHTML(r)}</div>`).join("")}<p class="frsrc">${FR_SRC}</p></div>` : ""}<p class="msrc">Mushaf ${ed === "warsh" ? "Warsh" : "Ḥafṣ"} du Complexe du Roi Fahd · pages : quran.ws</p>`;
+  el.innerHTML = `${mHideBarHTML()}<div class="mpage"><div class="msvg" id="msvg"><div class="mload">${ic("quran")}<span>Page ${p}…</span></div></div></div>${rpnHTML(p)}${frOn() ? `<div class="rfr"><h3 class="sec sm">Traduction des sens · page ${p}</h3>${refs.map(r=>`<div class="rfrv"><span class="vn">${SUR(r[0]).name} ${r[1]}</span>${frHTML(r)}</div>`).join("")}<p class="frsrc">${FR_SRC}</p></div>` : ""}<p class="msrc">Mushaf ${ed === "warsh" ? "Warsh" : "Ḥafṣ"} du Complexe du Roi Fahd · pages : quran.ws</p>`;
   let svg;
   try{ svg = await mSvg(ed, p); }
   catch(e){ if(RD.p === p) $("#msvg").innerHTML = `<div class="mload"><span>Page indisponible hors connexion.</span><button class="btn ghost sm" onclick="readMode(${p})">Réessayer</button></div>`; return; }
@@ -77,10 +80,11 @@ async function mushafDraw(p, el, refs){
   polys.forEach(pl => {
     const s = +pl.getAttribute("surah"), a = +pl.getAttribute("ayah");
     const ks = mToHafs(s, a).map(h => idx.get(s+":"+h)).filter(k => k != null);
-    pl.removeAttribute("id"); pl.classList.add("rv");
+    pl.removeAttribute("id"); pl.classList.add("rv"); pl._ks = ks;
     ks.forEach(k => (MRV[k] ||= []).push(pl));
-    if(ks.length) pl.addEventListener("click", e => { e.stopPropagation(); readPlay(ks[0]); });
+    if(ks.length) pl.addEventListener("click", e => { e.stopPropagation(); readVerseTap(ks[0]); });
   });
+  if(mHideOn()) mBlurSetup(root);
   if(p <= 2 && polys.length){                       // pages d'ouverture : le cadre déclaré est presque vide, on recadre
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
     polys.forEach(pl => { const b = pl.getBBox(); x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y); x1 = Math.max(x1, b.x+b.width); y1 = Math.max(y1, b.y+b.height); });
@@ -89,12 +93,57 @@ async function mushafDraw(p, el, refs){
   if(PLAYING && NOW?.kind === "page" && NOW.page === p) rvHL(NOW.v || 0);
   if(p < 604) mSvg(ed, p+1).catch(()=>{});          // page suivante préchargée
 }
+/* Mémorisation : versets cachés en flou (S.set.mhide), en vue texte comme sur la page du Mushaf.
+   Toucher un verset flou le dévoile ; RD.shown garde les versets dévoilés de la page.
+   Page du Mushaf : l'écriture passe dans <defs>, dessinée deux fois : floue partout, nette seulement
+   dans les zones des versets dévoilés (clipPath). Les zones de verset restent au-dessus pour le toucher. */
+const MNS = "http://www.w3.org/2000/svg", XNS = "http://www.w3.org/1999/xlink";
+const mHideOn = () => RD.ctx === "learn" && !!S.set.mhide;      // versets cachés : seulement en révision (Apprendre)
+const mHideBarHTML = () => mHideOn() ? `<div class="mbar" onclick="event.stopPropagation()"><button class="btn ghost sm" onclick="mShowAll(true)">${ic("eye")} Tout dévoiler</button><button class="btn ghost sm" onclick="mShowAll(false)">${ic("eyeoff")} Tout recacher</button></div>` : "";
+function mBlurSetup(root){
+  const polys = new Set(root.querySelectorAll(".ayahPolygon"));
+  const el = (n, at = {}) => { const e = document.createElementNS(MNS, n); for(const k in at) e.setAttribute(k, at[k]); return e; };
+  const defs = el("defs"), g = el("g", {id:"mg"});
+  [...root.childNodes].forEach(n => { if(!polys.has(n)) g.appendChild(n); });
+  const f = el("filter", {id:"mblur", x:"-5%", y:"-5%", width:"110%", height:"110%"}); f.appendChild(el("feGaussianBlur", {stdDeviation:"3"}));
+  const box = {maskUnits:"userSpaceOnUse", x:"-2000", y:"-2000", width:"5000", height:"5000"};
+  const mv = el("mask", {id:"mvis", ...box}), mh = el("mask", {id:"mhid", ...box});
+  mv.appendChild(el("rect", {x:"-2000", y:"-2000", width:"5000", height:"5000", fill:"#fff"})); mv.appendChild(el("g", {id:"mvisg", fill:"#000"}));
+  mh.appendChild(el("g", {id:"mhidg", fill:"#fff"}));
+  defs.append(g, f, mv, mh); root.insertBefore(defs, root.firstChild);
+  const use = (cls, at) => { const u = el("use", {href:"#mg", class:cls, ...at}); u.setAttributeNS(XNS, "xlink:href", "#mg"); return u; };
+  // net partout sauf sur les versets cachés ; flou seulement sur les versets cachés
+  defs.after(use("msharp", {mask:"url(#mvis)"}), use("mblur", {filter:"url(#mblur)", mask:"url(#mhid)"}));
+  mClipDraw();
+}
+function mClipDraw(){
+  const vis = document.getElementById("mvisg"), hid = document.getElementById("mhidg"); if(!vis || !hid) return;
+  const hidden = [...document.querySelectorAll("#msvg .ayahPolygon")].filter(pl => pl._ks?.length && !pl._ks.some(k => RD.shown.has(k)));
+  const paths = () => hidden.map(pl => { const c = document.createElementNS(MNS, "path"); c.setAttribute("d", pl.getAttribute("d")); return c; });
+  vis.replaceChildren(...paths()); hid.replaceChildren(...paths());
+}
+/* dévoile (on) ou recache un verset k de la page */
+function mReveal(k, on){
+  on ? RD.shown.add(k) : RD.shown.delete(k); haptic();
+  const t = $("#rv" + k); if(t) t.classList.toggle("shown", on);
+  mClipDraw();
+}
+function mShowAll(on){
+  RD.shown = on ? new Set(pageRefs(RD.p).map((r, k) => k)) : new Set();
+  $$(".rtext .rv").forEach(e => e.classList.toggle("shown", on)); mClipDraw(); haptic();
+}
+function mHideToggle(){
+  S.set.mhide = !mHideOn(); save(); RD.shown = new Set();
+  if(typeof use === "function") use(mHideOn() ? "lecteur-cacher" : "lecteur-montrer");
+  if(mHideOn() && !S.mhideTip){ S.mhideTip = 1; save(); toast(`${ic("eyeoff")} Versets cachés : récite de mémoire, puis touche un verset pour le dévoiler.`); }
+  readBarDraw(); readMode(RD.p);
+}
 /* Bascule Texte / Page du Mushaf */
 async function mushafToggle(){
   S.set.mview = mushafOn() ? "text" : "mushaf"; save();
   if(mushafOn()){
     try{ await mIndex(); }catch(e){ S.set.mview = "text"; save(); return toast("Pages du Mushaf indisponibles hors connexion pour l'instant."); }
-    if(!S.mushafTip){ S.mushafTip = 1; save(); toast(`${ic("quran")} Page du Mushaf : touche un verset pour l'écouter. Le bouton ${ic("text")} revient au texte.`); }
+    if(!S.mushafTip){ S.mushafTip = 1; save(); toast(`${ic("quran")} Page du Mushaf : touche un verset pour l'entendre. Le bouton ${ic("text")} revient au texte.`); }
   }
   if(typeof use === "function") use("mushaf-" + S.set.mview);
   const b = $("#rdview"); if(b){ b.innerHTML = ic(mushafOn() ? "text" : "quran"); b.setAttribute("aria-label", mushafOn() ? "Afficher le texte" : "Afficher la page du Mushaf"); }

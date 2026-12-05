@@ -11,7 +11,7 @@ const qTerms = q => frNorm(q).split(/[\s,;.!?]+/).map(t=>t.length>3 ? t.replace(
 const matchAll = (text, terms) => { const t = frNorm(text); return terms.length>0 && terms.every(x=>t.includes(x)); };
 function searchOpen(){
   stopAudio(); document.body.classList.remove("in-session");
-  $("#app").innerHTML = `<div class="srchtop"><input id="sq" class="search big" type="search" placeholder="Sourate, invocation, nom d'Allah, lettre, règle…" value="${esc(SQ)}" oninput="SQ=this.value;searchDraw()" autocomplete="off"><button class="btn ghost sm" onclick="go(curTab)">Fermer</button></div>
+  $("#app").innerHTML = `<div class="srchtop"><input id="sq" class="search big" type="search" placeholder="Sourate, invocation, nom d'Allah, lettre, règle…" value="${esc(SQ)}" oninput="SQ=this.value;searchDraw()" autocomplete="off"><button class="btn ghost sm" data-back onclick="go(curTab)">Fermer</button></div>
     <div id="sres"></div>`;
   toTop(); searchDraw(); setTimeout(()=>$("#sq")?.focus(), 50);
 }
