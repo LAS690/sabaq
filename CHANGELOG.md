@@ -2,6 +2,11 @@
 
 Les versions les plus récentes en premier. L'app en ligne : https://sabaq.fr/
 
+## v3.3 — Chargement au premier lancement (discrète)
+- Un utilisateur Android voyait « Impossible de charger les données… lance python -m http.server » : `data/meta.json` n'avait pas pu être téléchargé au premier lancement (rien encore en cache, connexion faible ou navigateur intégré d'une appli).
+- `loadMeta()` : 3 essais (le 2e et le 3e sans cache), réponse vérifiée.
+- Écran d'échec pour les utilisateurs : « Sabaq n'a pas pu se charger », conseil (connexion, navigateur intégré), bouton Réessayer, rechargement automatique au retour du réseau. L'erreur est envoyée à GoatCounter (`erreur/…/chargement`).
+
 ## v3.2 — Compatibilité des anciens iPhone (discrète, sans écran de nouveautés)
 - iOS antérieur à 16.4 : une expression régulière « lookbehind » empêchait tout `exercises.js` de se charger (leçons et quiz cassés, erreurs « APPLIES » et « SES » remontées par GoatCounter). Remplacée par `firstSentence()`.
 - iOS antérieur à 15.4 : petite compatibilité dans index.html pour `structuredClone` (chargement de la progression) et `.at()`.

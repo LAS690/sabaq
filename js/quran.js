@@ -8,8 +8,15 @@ let META = null, SURAHS = [];
 const SUR = n => SURAHS[n-1];
 const QTEXT = {};
 
+/* v3.3 : connexion faible au premier lancement (rien encore en cache) : 3 essais, réponse vérifiée */
 async function loadMeta(){
-  const r = await fetch("data/meta.json"); META = await r.json();
+  let err;
+  for(let k = 0; k < 3 && !META; k++){
+    if(k) await new Promise(r => setTimeout(r, k * 1500));
+    try{ const r = await fetch("data/meta.json", k ? {cache:"reload"} : {}); if(!r.ok) throw new Error("HTTP " + r.status); META = await r.json(); }
+    catch(e){ err = e; }
+  }
+  if(!META) throw err || new Error("meta.json");
   SURAHS = META.surahs.map(([n,_en,ar,v,type])=>({n, name:SURAH_NAMES[n-1], ar, v, type, fr:SURAH_FR[n-1]}));
   buildPassages();
 }
