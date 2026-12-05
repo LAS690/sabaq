@@ -9,6 +9,9 @@
 const APP_VER = (document.querySelector("script[src*=\"core.js\"]")?.src.match(/v=([\d.]+)/) || [,"?"])[1];
 const NEWS_VER = () => NEWS[0][0];
 const NEWS = [
+  ["3.1", [
+    ["eye", "Page du Mushaf sur iPhone : « Tout dévoiler » et le dernier verset dévoilé ne restent plus flous"],
+  ]],
   ["3.0", [
     ["quran", "Onglet Coran refait en trois parties : Lire, Apprendre et Écouter, chacune avec sa propre reprise"],
     ["speaker", "Écouter : comme une appli de musique. Choisis un récitant (★ pour tes favoris), une sourate, et ça s'enchaîne. Le texte s'affiche en bas si tu veux"],

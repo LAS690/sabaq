@@ -100,27 +100,41 @@ async function mushafDraw(p, el, refs){
 const MNS = "http://www.w3.org/2000/svg", XNS = "http://www.w3.org/1999/xlink";
 const mHideOn = () => RD.ctx === "learn" && !!S.set.mhide;      // versets cachés : seulement en révision (Apprendre)
 const mHideBarHTML = () => mHideOn() ? `<div class="mbar" onclick="event.stopPropagation()"><button class="btn ghost sm" onclick="mShowAll(true)">${ic("eye")} Tout dévoiler</button><button class="btn ghost sm" onclick="mShowAll(false)">${ic("eyeoff")} Tout recacher</button></div>` : "";
+const mEl = (n, at = {}) => { const e = document.createElementNS(MNS, n); for(const k in at) e.setAttribute(k, at[k]); return e; };
 function mBlurSetup(root){
   const polys = new Set(root.querySelectorAll(".ayahPolygon"));
-  const el = (n, at = {}) => { const e = document.createElementNS(MNS, n); for(const k in at) e.setAttribute(k, at[k]); return e; };
-  const defs = el("defs"), g = el("g", {id:"mg"});
+  const defs = mEl("defs", {id:"mdefs"}), g = mEl("g", {id:"mg"});
   [...root.childNodes].forEach(n => { if(!polys.has(n)) g.appendChild(n); });
-  const f = el("filter", {id:"mblur", x:"-5%", y:"-5%", width:"110%", height:"110%"}); f.appendChild(el("feGaussianBlur", {stdDeviation:"3"}));
-  const box = {maskUnits:"userSpaceOnUse", x:"-2000", y:"-2000", width:"5000", height:"5000"};
-  const mv = el("mask", {id:"mvis", ...box}), mh = el("mask", {id:"mhid", ...box});
-  mv.appendChild(el("rect", {x:"-2000", y:"-2000", width:"5000", height:"5000", fill:"#fff"})); mv.appendChild(el("g", {id:"mvisg", fill:"#000"}));
-  mh.appendChild(el("g", {id:"mhidg", fill:"#fff"}));
-  defs.append(g, f, mv, mh); root.insertBefore(defs, root.firstChild);
-  const use = (cls, at) => { const u = el("use", {href:"#mg", class:cls, ...at}); u.setAttributeNS(XNS, "xlink:href", "#mg"); return u; };
-  // net partout sauf sur les versets cachés ; flou seulement sur les versets cachés
-  defs.after(use("msharp", {mask:"url(#mvis)"}), use("mblur", {filter:"url(#mblur)", mask:"url(#mhid)"}));
+  const f = mEl("filter", {id:"mblur", x:"-5%", y:"-5%", width:"110%", height:"110%"}); f.appendChild(mEl("feGaussianBlur", {stdDeviation:"3"}));
+  defs.append(g, f); root.insertBefore(defs, root.firstChild);
+  const use = (cls, at) => { const u = mEl("use", {href:"#mg", class:cls, ...at}); u.setAttributeNS(XNS, "xlink:href", "#mg"); return u; };
+  // net partout sauf sur les versets cachés ; flou seulement sur les versets cachés (masques posés par mClipDraw)
+  defs.after(use("msharp"), use("mblur", {filter:"url(#mblur)"}));
   mClipDraw();
 }
+/* v3.1 : Safari (iPhone) ne redessine pas un masque SVG dont on change le contenu, surtout quand il devient vide
+   (dernier verset dévoilé, « Tout dévoiler ») : à chaque changement, on crée des masques neufs, sous un nouveau
+   nom, et quand plus rien n'est caché on retire le masque et la couche floue. */
+let MSEQ = 0;
 function mClipDraw(){
-  const vis = document.getElementById("mvisg"), hid = document.getElementById("mhidg"); if(!vis || !hid) return;
+  const sh = document.querySelector("#msvg use.msharp"), bl = document.querySelector("#msvg use.mblur"), defs = document.getElementById("mdefs");
+  if(!sh || !bl || !defs) return;
   const hidden = [...document.querySelectorAll("#msvg .ayahPolygon")].filter(pl => pl._ks?.length && !pl._ks.some(k => RD.shown.has(k)));
-  const paths = () => hidden.map(pl => { const c = document.createElementNS(MNS, "path"); c.setAttribute("d", pl.getAttribute("d")); return c; });
-  vis.replaceChildren(...paths()); hid.replaceChildren(...paths());
+  defs.querySelectorAll(":scope > mask").forEach(m => m.remove());
+  if(!hidden.length){ sh.removeAttribute("mask"); bl.removeAttribute("mask"); bl.setAttribute("display", "none"); mRepaint(); return; }
+  const n = ++MSEQ, box = {maskUnits:"userSpaceOnUse", x:"-2000", y:"-2000", width:"5000", height:"5000"};
+  const paths = fill => hidden.map(pl => mEl("path", {d:pl.getAttribute("d"), fill}));
+  const mv = mEl("mask", {id:"mvis" + n, ...box}), mh = mEl("mask", {id:"mhid" + n, ...box});
+  mv.append(mEl("rect", {x:"-2000", y:"-2000", width:"5000", height:"5000", fill:"#fff"}), ...paths("#000"));
+  mh.append(...paths("#fff"));
+  defs.append(mv, mh);
+  sh.setAttribute("mask", `url(#mvis${n})`); bl.setAttribute("mask", `url(#mhid${n})`); bl.removeAttribute("display");
+  mRepaint();
+}
+/* oblige Safari à redessiner la page (il garde parfois l'ancienne image du masque) */
+function mRepaint(){
+  const sv = document.querySelector("#msvg svg"); if(!sv) return;
+  sv.style.opacity = ".999"; requestAnimationFrame(() => requestAnimationFrame(() => { sv.style.opacity = ""; }));
 }
 /* dévoile (on) ou recache un verset k de la page */
 function mReveal(k, on){

@@ -2,6 +2,9 @@
 
 Les versions les plus récentes en premier. L'app en ligne : https://sabaq.fr/
 
+## v3.1 — Flou de la page du Mushaf sur iPhone
+- Safari (iPhone) ne redessinait pas le masque du flou quand il devenait vide : le dernier verset dévoilé et « Tout dévoiler » restaient flous. Les masques sont maintenant recréés (nouveau nom) à chaque changement, la couche floue est retirée quand tout est dévoilé, et la page est redessinée. Vérifié dans WebKit sur les 604 pages en Ḥafṣ et en Warsh.
+
 ## v3.0 — Coran : Lire, Apprendre, Écouter
 - Onglet Coran refait en trois parties séparées, chacune avec sa propre reprise (`S.readPage`, `S.learnPage`, `S.listen`) :
   - **Lire** : la lecture ; toucher un verset le fait réciter. Phonétique sous les versets en option (`S.set.rphon`), choix du Mushaf et du style d'écriture dans un volet, sans quitter la page. Lecteur épuré (plus de barre du bas ni de bouton de page en haut).
