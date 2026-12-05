@@ -2,6 +2,11 @@
 
 Les versions les plus récentes en premier. L'app en ligne : https://sabaq.fr/
 
+## v3.2 — Compatibilité des anciens iPhone (discrète, sans écran de nouveautés)
+- iOS antérieur à 16.4 : une expression régulière « lookbehind » empêchait tout `exercises.js` de se charger (leçons et quiz cassés, erreurs « APPLIES » et « SES » remontées par GoatCounter). Remplacée par `firstSentence()`.
+- iOS antérieur à 15.4 : petite compatibilité dans index.html pour `structuredClone` (chargement de la progression) et `.at()`.
+- Apprendre › Les bases du tajwîd : l'icône (un signe de pause seul, placé tout en haut) est remplacée par « مٓ », centré.
+
 ## v3.1 — Flou de la page du Mushaf sur iPhone
 - Safari (iPhone) ne redessinait pas le masque du flou quand il devenait vide : le dernier verset dévoilé et « Tout dévoiler » restaient flous. Les masques sont maintenant recréés (nouveau nom) à chaque changement, la couche floue est retirée quand tout est dévoilé, et la page est redessinée. Vérifié dans WebKit sur les 604 pages en Ḥafṣ et en Warsh.
 

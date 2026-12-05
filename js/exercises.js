@@ -25,6 +25,8 @@ const formsHTML = c => `<div class="forms ar mini">${(NOCONN.includes(c) ? ["f",
 const canHear = () => true;   // les 28 lettres ont un enregistrement humain
 
 /* Quels types s'appliquent à quel préfixe d'élément */
+/* 1re phrase d'un texte (sans « lookbehind » : les iPhone avant iOS 16.4 ne le comprennent pas) */
+const firstSentence = d => { const i = d.indexOf(". "); return i < 0 ? d : d.slice(0, i + 1); };
 const APPLIES = {
   L:["name","letter","sound","listen","similar"], F:["form","formpick"],
   S:["sread","svowel","long"], X:["xname","xrole"], Z:["sun"],
@@ -221,7 +223,7 @@ function wrongNote(o){
   try{
     if(o.l!=null) return `Tu as choisi <span class="ar inl">${LETTERS[o.l].c}</span> : c'est <b>${nameOf(o.l)}</b>, son ${soundLabel(o.l)}.`;
     if(o.w!=null){ const w = WORDS[o.w]; return `Tu as choisi <span class="ar inl">${w.ar}</span> « ${w.tr} » : ${w.fr}.`; }
-    if(o.tj){ const t = TAJWID.find(x=>x.id===o.tj); return `Tu as choisi <b>${t.t}</b> : ${t.d.split(/(?<=\.) /)[0]}`; }
+    if(o.tj){ const t = TAJWID.find(x=>x.id===o.tj); return `Tu as choisi <b>${t.t}</b> : ${firstSentence(t.d)}`; }
     if(o.n!=null) return `Tu as choisi <span class="ar inl">${NAMES[o.n].ar}</span> ${NAMES[o.n].tr} : ${NAMES[o.n].fr}.`;
   }catch(e){}
   return "";

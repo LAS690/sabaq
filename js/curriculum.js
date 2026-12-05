@@ -79,7 +79,7 @@ const UNITS = [
       { id:"w7", title:"Al-Ikhlâṣ & An-Nâs", sub:"Les mots des sourates protectrices", teach:["أَعُوذُ","يُولَدْ","ٱلصَّمَدُ"].map(a=>({k:"word",w:W(a)})),
         items:["ٱللَّهُ","ٱلصَّمَدُ","يَلِدْ","يُولَدْ","كُفُوًا","أَعُوذُ","بِرَبِّ","مَلِكِ","إِلَٰهِ","ٱلنَّاسِ"].map(a=>"W"+W(a)), types:["wread","whear","wbuild","wmean"], n:12, check:true }
     ]},
-  { id:"u7", icon:"ۚ", title:"Les bases du tajwîd", sub:"Réciter comme il se doit", color:"#fb7185",
+  { id:"u7", icon:"مٓ", title:"Les bases du tajwîd", sub:"Réciter comme il se doit", color:"#fb7185",
     lessons:[
       ["Le nûn sâkin et le tanwîn","4 règles à connaître",["izhar","ikhfa","idgham","idghamb","iqlab"]],
       ["Ghunna et mîm sâkin","La nasalisation",["ghunna","ikhfashafawi","idghamshafawi","izharshafawi"]],
