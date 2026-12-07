@@ -294,7 +294,7 @@ function ordTap(j){ if(CUR.answered) return; const b=$("#or"+j); if(b.disabled) 
 function selfMic(){
   const q = CUR; $("#revb").remove();
   tlStart(q.refs, $("#rev"), {onCancel:()=>renderStep(), onDone:r=>{ if(CUR!==q) return; const g = tlGrade(r); q.answered = true;
-    $("#rev").insertAdjacentHTML("beforeend", `<p class="center"><b>${tlSummary(r)}</b></p>`); result(g===2); }});
+    $("#rev").insertAdjacentHTML("beforeend", `<p class="center"><b>${tlSummary(r)}</b></p>`); result(g===2); if(g===2) tlAutoNext($("#cont")); }});
 }
 /* Prononcer : bien → réussi ; faux → on peut réessayer ou continuer (compté comme erreur, sans baisser la révision) ; doute → réessayer */
 function sayQ(){
@@ -302,7 +302,7 @@ function sayQ(){
   $("#sayb").hidden = true;
   sayStart(q.target, $("#saybox"), r=>{
     if(CUR!==q) return;
-    if(r.ok){ q.answered = true; return result(true); }
+    if(r.ok){ q.answered = true; result(true); return tlAutoNext($("#cont"), 1300); }
     $("#sayb").hidden = false; $("#saylbl").textContent = "Appuie pour réessayer";
     if(r.ok===false && q.tries>=2 && !$("#saynext")) $("#sayb").insertAdjacentHTML("beforeend", ` <button class="btn ghost sm" id="saynext" onclick="CUR.answered=true;result(false)">Continuer</button>`);
   });

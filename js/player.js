@@ -47,7 +47,9 @@ function mediaMeta(){
     const refs = NOW.kind==="passage" ? P(NOW.key).refs : NOW.kind==="listen" ? surahRefs(NOW.s) : pageRefs(NOW.page), r = refs[Math.min(NOW.v||0, refs.length-1)];
     navigator.mediaSession.metadata = new MediaMetadata({
       title: `${SUR(r[0]).name} · verset ${r[1]}`, artist: recName(NOW.rec || curRec()).split(" · ")[0], album: "Sabaq",
-      artwork: [{src:"icons/icon-512.png", sizes:"512x512", type:"image/png"}, {src:"icons/apple-touch-icon.png", sizes:"180x180", type:"image/png"}]});
+      artwork: typeof RECITER_IMG !== "undefined" && RECITER_IMG[NOW.rec || curRec()]     // photo du récitant sur l'écran verrouillé et la Dynamic Island
+        ? [{src:new URL(RECITER_IMG[NOW.rec || curRec()], location.href).href, sizes:"256x256", type:"image/jpeg"}]
+        : [{src:"icons/icon-512.png", sizes:"512x512", type:"image/png"}, {src:"icons/apple-touch-icon.png", sizes:"180x180", type:"image/png"}]});
     navigator.mediaSession.playbackState = PLAYING ? "playing" : "paused";
   }catch(e){}
 }
@@ -131,13 +133,13 @@ async function segsFor(s, rec=S.set.rec){
   }catch(e){ return null; }
 }
 let WF = null, wfRun = false;
-function wordFollow(ref, el, rec){
+function wordFollow(ref, el, rec, segs){      // segs : minutage déjà connu (sourate entière d'un seul fichier, en ms depuis le début)
   if(WF) WF.words.forEach(x=>x.classList.remove("wl"));
   WF = null;
-  if(!ref || !el || S.set.wbw===false || !wbwOK(rec || curRec())) return;
+  if(!ref || !el || S.set.wbw===false || !(segs || wbwOK(rec || curRec()))) return;
   const words = [...el.querySelectorAll(".tw")]; if(!words.length) return;
-  const me = WF = {ref, el, words, segs:null, src:null};
-  segsFor(ref[0], rec || S.set.rec).then(m=>{ if(m && WF===me) me.segs = m[ref[1]] || null; });
+  const me = WF = {ref, el, words, segs:segs || null, src:null};
+  if(!segs) segsFor(ref[0], rec || S.set.rec).then(m=>{ if(m && WF===me) me.segs = m[ref[1]] || null; });
   if(!wfRun){ wfRun = true; requestAnimationFrame(wfTick); }
 }
 function wfTick(){
@@ -187,14 +189,14 @@ function readHomeOld(){
 }
 function readPickDraw(){
   const el = $("#rpick"); if(!el) return;
-  if(readPick==="surah"){ el.innerHTML = `<input class="search" type="search" placeholder="Rechercher une sourate (nom ou numéro)" value="${esc(readQ)}" oninput="readQ=this.value;readSurList()"><div id="rslist" class="slist"></div>`; readSurList(); }
+  if(readPick==="surah"){ el.innerHTML = `<div class="srchrow"><input class="search" type="search" placeholder="Sourate : nom ou numéro" aria-label="Rechercher une sourate" value="${esc(readQ)}" oninput="readQ=this.value;readSurList()">${sortBtn("readSurList()")}</div><div id="rslist" class="slist"></div>`; readSurList(); }
   else if(readPick==="juz") el.innerHTML = `<div class="rjuz">${Array.from({length:30},(_,k)=>{ const p = pageOf(META.juz[k]); return `<button onclick="readPickGo(${p})"><b>${k+1}</b><small>p. ${p}</small></button>`; }).join("")}</div>`;
   else el.innerHTML = `<div class="card"><div class="mfirst" style="margin:0"><span>Aller à la page</span><input id="rpg" type="number" inputmode="numeric" min="1" max="604" value="${S.readPage||1}"><button class="btn sm" onclick="readPickGo(Math.max(1,Math.min(604,+$('#rpg').value||1)))">Ouvrir</button></div><p class="small mut" style="margin:8px 0 0">Le Mushaf de Médine compte 604 pages.</p></div>`;
 }
 function readSurList(){
   const q = normalize(readQ.trim()), el = $("#rslist"); if(!el) return;
   const list = SURAHS.filter(s=>!q || String(s.n)===q || normalize(s.name).includes(q) || normalize(s.fr).includes(q));
-  el.innerHTML = list.map(s=>`<button class="srow" onclick="readPickGo(${pageOf([s.n,1])})"><span class="sn">${s.n}</span><span class="grow"><b>${s.name}</b><small>${s.fr} · page ${pageOf([s.n,1])}</small></span><span class="ar sar">${s.ar.replace("سُورَةُ ","")}</span></button>`).join("") || `<p class="mut center">Aucune sourate trouvée.</p>`;
+  el.innerHTML = surSort(list).map(s=>`<button class="srow" onclick="readPickGo(${pageOf([s.n,1])})"><span class="sn">${s.n}</span><span class="grow"><b>${s.name}</b><small>${s.fr} · page ${pageOf([s.n,1])}</small></span><span class="ar sar">${s.ar.replace("سُورَةُ ","")}</span></button>`).join("") || `<p class="mut center">Aucune sourate trouvée.</p>`;
 }
 const readBack = () => PASSAGES[RD.from] ? passageView(RD.from) : go(["today","learn","douas","me"].includes(RD.from) ? RD.from : "quran");   // retour là d'où l'on vient (jamais l'écran « Lire le Coran »)
 

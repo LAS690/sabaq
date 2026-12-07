@@ -108,7 +108,7 @@ function bulkKnownView(from){
   <div class="bkbar"><button class="btn wide" id="bkgo" onclick="bulkSave()"></button></div>`;
   bulkCount(); toTop();
 }
-function bulkBack(){ S.onboarded = false; todayView(); }
+function bulkBack(){ S.onboarded = S.reads = S.unlockAll = false; todayView(); }
 function bulkTog(n, on){ if(on) BULK.add(n); else BULK.delete(n); bulkCount(); }
 function bulkRange(a, b){
   const ns = []; for(let n=a; n<=b; n++) if(!bulkFull(n)) ns.push(n);

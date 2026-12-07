@@ -9,6 +9,16 @@
 const APP_VER = (document.querySelector("script[src*=\"core.js\"]")?.src.match(/v=([\d.]+)/) || [,"?"])[1];
 const NEWS_VER = () => NEWS[0][0];
 const NEWS = [
+  ["4.4", [
+    ["mic", "Coran › Écouter › « Quelle sourate est récitée ? » : fais écouter une récitation, Sabaq retrouve la sourate et le verset (Tilawa, sur ton téléphone ; il peut se tromper)"],
+    ["play", "Écouter : la récitation s'enchaîne sans coupure, d'un seul souffle, pour la plupart des grands récitants (al-Ḥuṣarî, ʿAbd al-Bâsiṭ, al-Minshâwî, al-ʿAfâsî, as-Sudays…)"],
+    ["text", "Le texte défile verset par verset, en grand, comme des paroles, avec phonétique, traduction et tafsîr au choix. Touche un verset pour y aller"],
+    ["speaker", "Temps écoulé et durée de la sourate, et la photo du récitant (quand une photo libre existe), jusque sur l'écran verrouillé"],
+    ["check", "Récitation parfaite au micro : on passe à la suite tout seul"],
+    ["calendar", "Aujourd'hui : ta semaine, du lundi au dimanche"],
+    ["quran", "Listes de sourates (Lire, Mémoriser, Écouter) : bouton de tri 1 → 114 ou 114 → 1. Lire : barre du haut nette sur iPhone"],
+    ["target", "Tu sais déjà lire ? Le parcours est débloqué et Aujourd'hui ne te propose plus l'alphabet"],
+  ]],
   ["4.3", [
     ["refresh", "Tu as déjà mémorisé ? Coran › Mémoriser › « Ce que je connais déjà » : ajoute d'un coup Juz ʿAmma, plusieurs juz ou tout le Coran, Sabaq organise ta révision"],
     ["gear", "Les réglages ont leur page : Moi › Réglages"],

@@ -70,13 +70,14 @@ function todayView(){
   let prim = false;   // une seule action pleine : la première tâche à faire
   const task = (icon, title, sub, btn, fn, done) => `<div class="task ${done?"done":""}">${tile(done?"check":TI[icon][0], TI[icon][1])}<span class="grow"><b>${title}</b><small>${sub}</small></span>${btn?`<button class="btn ${done||prim?"ghost ":(prim=true,"")}sm" onclick="${fn}">${btn}</button>`:""}</div>`;
   let tasks = "";
-  tasks += nx ? task("📘", lessonToday ? "Leçon suivante" : "Ta leçon du jour", `${nx.unit.title} · ${nx.title}`, lessonToday?"Encore une":"Commencer", `startLesson('${nx.id}')`, false)
+  const reads = S.reads || (!LESSONS.some(l=>isDone(l.id)) && memCount() > 0);   // sait déjà lire : pas de leçon d'alphabet proposée
+  if(!reads) tasks += nx ? task("📘", lessonToday ? "Leçon suivante" : "Ta leçon du jour", `${nx.unit.title} · ${nx.title}`, lessonToday?"Encore une":"Commencer", `startLesson('${nx.id}')`, false)
               : task("🏁", "Parcours de lecture terminé", "Tu peux rejouer les leçons dans Apprendre", "", "", true);
   tasks += seen ? task("🔁", "Révision des lettres et des mots", due ? `${due} élément${due>1?"s":""} à revoir aujourd'hui` : "Tout est à jour", due?"Réviser":"", "startReview()", !due) : "";
   tasks += planTask(task);
   tasks += mzTask(task);
   if(prog.length) tasks += prog.slice(0,2).map(k=>task("🧠", "Mémoriser : "+P(k).title, `étape ${planDone(k)+1} sur ${hifzPlan(k).length}`, "Continuer", `memoMode('${k}')`, false)).join("");
-  else if(!S.plan && (memCount() || !nx || LESSONS.filter(l=>isDone(l.id)).length>=20)){ const k = order.find(k=>!pasStatus(k)||pasStatus(k)==="part"); if(k) tasks += task("🧠", "Mémoriser une sourate", "Suggestion : "+P(k).title, "Voir", `passageView('${k}')`, false); }
+  else if(!S.plan && (reads || memCount() || !nx || LESSONS.filter(l=>isDone(l.id)).length>=20)){ const k = order.find(k=>!pasStatus(k)||pasStatus(k)==="part"); if(k) tasks += task("🧠", "Mémoriser une sourate", "Suggestion : "+P(k).title, "Voir", `passageView('${k}')`, false); }
   { const h = new Date().getHours(), d = h<12 ? "matin" : h>=15 ? "soir" : null;      // adhkâr du matin / du soir
     if(d){ const c = duaCat(d); tasks += task("🤲", `Adhkâr du ${c.t.toLowerCase()}`, duaDone(d) ? "Faits aujourd'hui" : `${c.items.length} invocations · quelques minutes`, duaDone(d)?"Relire":"Commencer", `duaSession('${d}')`, duaDone(d)); } }
   { const dd = dmDue().length; if(dd) tasks += task("🤲", "Invocations par cœur", `${dd} à réciter de mémoire`, "Réciter", "dmReview()", false); }
@@ -339,7 +340,7 @@ function settingsView(){
   </div>
   <input id="imp" type="file" accept=".json" hidden onchange="importData(this.files[0])">
   <p class="foot" style="text-align:left">Ta progression reste sur cet appareil. Seules des statistiques anonymes, sans cookie ni identifiant, sont envoyées.</p>
-  <details class="small how setcred"><summary>Confidentialité et crédits</summary><p class="foot" style="text-align:left">Statistiques envoyées : tranches de progression, fonctions utilisées, erreurs techniques, pour améliorer l'app. Vérification au micro : QuranLab (quranlab.ai) analyse ta voix sur ton téléphone ; son outil compte son utilisation de façon anonyme, et un enregistrement n'est partagé que si tu l'acceptes quand il te le propose (pour améliorer son modèle). À défaut, Tilawa (tilawa.dev, mots seulement). Texte coranique : Tanzil (uthmani). Récitations : EveryAyah.com et Quran.com. Nom des lettres : Wikipédia arabe, licence GFDL (audio/CREDITS.md). Chaque texte écrit par l'app a été vérifié dans des sources reconnues : <a href="relecture/sources.html" target="_blank" rel="noopener">sources et vérifications</a>.</p></details>`;
+  <details class="small how setcred"><summary>Confidentialité et crédits</summary><p class="foot" style="text-align:left">Statistiques envoyées : tranches de progression, fonctions utilisées, erreurs techniques, pour améliorer l'app. Vérification au micro : QuranLab (quranlab.ai) analyse ta voix sur ton téléphone ; son outil compte son utilisation de façon anonyme, et un enregistrement n'est partagé que si tu l'acceptes quand il te le propose (pour améliorer son modèle). À défaut, Tilawa (tilawa.dev, mots seulement). Texte coranique : Tanzil (uthmani). Récitations : EveryAyah.com et Quran.com. Nom des lettres : Wikipédia arabe, licence GFDL (audio/CREDITS.md). Photos des récitants : Wikimedia Commons, domaine public ou licences libres, dont Saʿd al-Ghâmidî par الشيخ هيثم الدخين (CC BY-SA 4.0) et ʿAbd ar-Raḥmân as-Sudays par le Prime Minister's Office (Inde, GODL) (<a href="img/reciters/CREDITS.md" target="_blank" rel="noopener">détails</a>). Chaque texte écrit par l'app a été vérifié dans des sources reconnues : <a href="relecture/sources.html" target="_blank" rel="noopener">sources et vérifications</a>.</p></details>`;
   offlineInfo(); toTop();
 }
 function clearAudio(){ ask("Supprimer l'audio téléchargé ?", "L'audio des récitants enregistré pour le hors-ligne sera effacé. Ta progression n'est pas touchée.", "Supprimer", ()=>caches.delete(AUDIO_CACHE).then(()=>{ toast("Audio supprimé"); settingsView(); }), true); }
@@ -377,8 +378,8 @@ function welcomeCard(){
     <div class="slist">
       <button class="srow" onclick="funnel('3-choix-debutant','choix : je débute');S.onboarded=true;save();todayView()">${tile("spark","#34c759")}<span class="grow"><b>Je débute</b><small>Je ne connais pas encore l'alphabet</small></span></button>
       <button class="srow" onclick="funnel('3-choix-test-niveau','choix : test de niveau');startPlacement()">${tile("target","#007aff")}<span class="grow"><b>Je sais déjà un peu lire</b><small>Test de niveau · 5 min</small></span></button>
-      <button class="srow" onclick="funnel('3-choix-coran','choix : mémoriser');S.onboarded=true;save();go('quran')">${tile("quran","#0a9f72")}<span class="grow"><b>Je sais lire, je veux mémoriser</b><small>Aller directement au Coran</small></span></button>
-      <button class="srow" onclick="funnel('3-choix-hafiz','choix : réviser');S.onboarded=true;save();bulkKnownView('welcome')">${tile("refresh","var(--ac)")}<span class="grow"><b>J'ai mémorisé, je veux réviser</b><small>Indique ce que tu connais, Sabaq organise ta révision</small></span></button>
+      <button class="srow" onclick="funnel('3-choix-coran','choix : mémoriser');S.onboarded=S.reads=S.unlockAll=true;save();go('quran')">${tile("quran","#0a9f72")}<span class="grow"><b>Je sais lire, je veux mémoriser</b><small>Aller directement au Coran</small></span></button>
+      <button class="srow" onclick="funnel('3-choix-hafiz','choix : réviser');S.onboarded=S.reads=S.unlockAll=true;save();bulkKnownView('welcome')">${tile("refresh","var(--ac)")}<span class="grow"><b>J'ai mémorisé, je veux réviser</b><small>Indique ce que tu connais, Sabaq organise ta révision</small></span></button>
     </div></div>`;
 }
 const PLACEMENT = [

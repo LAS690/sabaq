@@ -115,7 +115,7 @@ function mzCheck(){
       if(sum) sum.innerHTML = `<b>${tlSummary(r)}</b><br><small class="mut">Note proposée : <b>${["Oublié","Hésitant","Parfait"][g]}</b>. Tu peux la changer.</small>`;
       $$("#mzrate .rate .btn").forEach((b,k)=>b.classList.toggle("sugg", k===g));
       $("#mzrate")?.scrollIntoView({block:"center", behavior:"smooth"});
-      if(g===2){ sfx("win"); confetti(); } else sfx(g===1?"ok":"ko");
+      if(g===2){ sfx("win"); confetti(); tlAutoNext($$("#mzrate .rate .btn")[2]); } else sfx(g===1?"ok":"ko");
     }});
 }
 /* Historique par portion : nombre de récitations, d'hésitations, d'oublis (pour « À consolider ») */

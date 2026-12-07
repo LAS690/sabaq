@@ -50,12 +50,18 @@ const ICONS = {
   grid:    '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
   calendar:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
   heart:   '<path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/>',
+  sort:    '<path d="M7 4v16M3.5 16.5 7 20l3.5-3.5M17 20V4M13.5 7.5 17 4l3.5 3.5"/>',
   share:   '<path d="M12 3.5v11M8 7.5l4-4 4 4"/><path d="M6 11.5H5a1.5 1.5 0 0 0-1.5 1.5v6A1.5 1.5 0 0 0 5 20.5h14a1.5 1.5 0 0 0 1.5-1.5v-6a1.5 1.5 0 0 0-1.5-1.5h-1"/>',
   gear:    '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5l1.6 2.4 2.8-.6.6 2.8 2.4 1.6-1.2 2.6 1.2 2.6-2.4 1.6-.6 2.8-2.8-.6L12 21.5l-1.6-2.4-2.8.6-.6-2.8-2.4-1.6 1.2-2.6L4.6 10.1 7 8.5l.6-2.8 2.8.6z"/>',
   trophy:  '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H4.5a3.5 3.5 0 0 0 4 4M16 6h3.5a3.5 3.5 0 0 1-4 4M12 13v4M8 21h8M9.5 17h5"/>'
 };
 const ic = (n, cls="") => `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]||""}</svg>`;
 /* Icône dans une pastille colorée, comme dans Réglages d'iOS */
+/* v4.4 : bouton de tri des sourates (1 → 114 / 114 → 1), à droite du champ de recherche ; un seul réglage pour Lire, Mémoriser et Écouter */
+const sortLbl = () => S.set.surRev ? "114 → 1" : "1 → 114";
+const sortBtn = after => `<button class="sortb${S.set.surRev?" on":""}" onclick="sortTog(this);${after}" aria-label="Ordre : ${S.set.surRev?"de 114 à 1":"de 1 à 114"}. Toucher pour inverser">${ic("sort")}<span>${sortLbl()}</span></button>`;
+function sortTog(b){ S.set.surRev = !S.set.surRev; save(); haptic(); b.classList.toggle("on", !!S.set.surRev); b.querySelector("span").textContent = sortLbl(); b.setAttribute("aria-label", `Ordre : ${S.set.surRev?"de 114 à 1":"de 1 à 114"}. Toucher pour inverser`); }
+const surSort = list => S.set.surRev ? list.slice().reverse() : list;
 const tile = (n, color) => `<span class="tileic" style="--t:${color}">${ic(n)}</span>`;
 /* Grand titre façon iOS, avec une ligne au-dessus (date, contexte) */
 const largeTitle = (title, over="", right="", noSearch) => `<header class="lt"><div>${over?`<small>${over}</small>`:""}<h1>${title}</h1></div><div class="ltr">${right}${noSearch ? "" : `<button class="ltsearch" onclick="searchOpen()" aria-label="Rechercher">${ic("search")}</button>`}</div></header>`;

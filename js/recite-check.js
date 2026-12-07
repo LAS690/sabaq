@@ -23,6 +23,8 @@ async function tilawaLoad(onProgress){
   })().catch(e=>{ TLW_LOADING = null; throw e; });
   return TLW_LOADING;
 }
+/* v4.4 : récitation parfaite au micro → on passe à la suite tout seul (si le bouton est encore à l'écran) */
+function tlAutoNext(btn, ms = 1600){ if(!btn) return; toast("Parfait : on passe à la suite"); setTimeout(() => { if(btn.isConnected) btn.click(); }, ms); }
 const tlKey = (s,a,w) => `tl-${s}-${a}-${w}`;
 /* Lance la vérification d'une liste de versets dans un conteneur. Doit être appelé directement par le toucher
    (iOS exige que le micro soit demandé pendant le geste). opts.onDone({mistakes, coverage, words})
@@ -210,6 +212,7 @@ function errMic(){
     if(EQ!==eq) return; const g = tlGrade(res);
     if(g===2) EQ.fixed++;
     tlResult($("#eqbox"), res, "errDraw();errMic()", "EQ.i++;errDraw()", "Verset suivant ›");
+    if(g===2) tlAutoNext($("#eqbox [onclick^='EQ.i++']"));
   }});
 }
 function errEnd(){

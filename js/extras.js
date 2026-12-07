@@ -27,9 +27,10 @@ const accentPicker = () => `<span class="accents">${ACCENTS.map(([k,l,c])=>`<but
 /* ---------- Ma semaine (anneaux façon Activité) ---------- */
 function weekHTML(){
   const t = today(), st = streak();
-  const days = Array.from({length:7},(_,k)=>addDays(t,k-6));   // les 7 derniers jours : la série se voit, même un lundi
+  const mon = addDays(t, -((new Date(t+"T12:00").getDay()+6) % 7));   // la semaine en cours, du lundi au dimanche
+  const days = Array.from({length:7},(_,k)=>addDays(mon,k));
   const best = Math.max(st, S.bestStreak||0); if(best > (S.bestStreak||0)){ S.bestStreak = best; save(); }
-  return `<div class="card week"><div class="sp"><b class="nowrap">7 derniers jours</b><span class="small mut">${st ? `${ic("flame")} ${st} jour${st>1?"s":""} d'affilée` : "Commence ta série aujourd'hui"}${best>st?` · record ${best}`:""}</span></div>
+  return `<div class="card week"><div class="sp"><b class="nowrap">Cette semaine</b><span class="small mut">${st ? `${ic("flame")} ${st} jour${st>1?"s":""} d'affilée` : "Commence ta série aujourd'hui"}${best>st?` · record ${best}`:""}</span></div>
     <div class="wdays">${days.map((d,k)=>{ const x=S.days[d]||0, r=Math.min(1,x/S.goal), fz=S.frozen[d] && S.set.kid;   // adulte : le jour protégé ne s'affiche pas
       return `<div class="wd ${d===t?"today":""} ${d>t?"fut":""} ${r>=1?"full":""}" title="${d} : ${x} XP"><span class="wr" style="--p:${fz?100:r*100}" data-fz="${fz?1:""}">${fz?ic("snow"):r>=1?ic("check"):""}</span><small>${"DLMMJVS"[new Date(d+"T12:00").getDay()]}</small></div>`; }).join("")}</div></div>`;
 }

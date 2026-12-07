@@ -79,7 +79,7 @@ function qLearn(){
   </div>
   <details class="allsur" ${window.qAllOpen||quranQuery?"open":""} ontoggle="window.qAllOpen=this.open"><summary class="card allsum"><span class="tileic" style="--t:var(--ac)">${ic("quran")}</span><span class="grow"><b>Toutes les sourates</b><small>Choisir une sourate ou un juz à mémoriser</small></span><span class="chevr">${ic("chev")}</span></summary>
   <div class="seg">${[["surah","Par sourate"],["juz","Par juz"]].map(([k,l])=>`<button class="${quranList!=="juz"&&k==="surah"||quranList===k?"on":""}" onclick="quranList='${k}';qLearn()">${l}</button>`).join("")}<button onclick="juzMap()">${ic("grid")} Carte</button></div>
-  ${quranList!=="juz" ? `<input class="search" type="search" placeholder="Rechercher une sourate (nom ou numéro)" value="${esc(quranQuery)}" oninput="quranQuery=this.value;drawSurahList()"><div id="slist" class="slist"></div>`
+  ${quranList!=="juz" ? `<div class="srchrow"><input class="search" type="search" placeholder="Sourate : nom ou numéro" aria-label="Rechercher une sourate" value="${esc(quranQuery)}" oninput="quranQuery=this.value;drawSurahList()">${sortBtn("drawSurahList()")}</div><div id="slist" class="slist"></div>`
     : `<p class="small mut" style="margin:0 4px 8px">Un juz, c'est un trentième du Coran : une vingtaine de pages.</p><div class="slist">${Array.from({length:30},(_,k)=>k+1).map(j=>{ const r=juzRatio(j); return `<button class="srow ${r===1?"done":r>0?"prog":""}" onclick="juzPage(${j})"><span class="sn">${j}</span><span class="grow"><b>Juz ${j}</b><small>commence à ${SUR(META.juz[j-1][0]).name} ${META.juz[j-1][1]}</small></span>${statusBadge(r)}</button>`; }).join("")}</div>`}</details>`;
   if(quranList!=="juz") drawSurahList();
 }
@@ -88,7 +88,8 @@ const normalize = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").r
 function drawSurahList(){
   const q = normalize(quranQuery.trim()), el = $("#slist"); if(!el) return;
   const list = SURAHS.filter(s=>!q || String(s.n)===q || normalize(s.name).includes(q) || normalize(s.fr).includes(q));
-  let lastJuz = 0;
+  if(S.set.surRev) list.reverse();
+  let lastJuz = 0;   // les séparateurs « Juz » suivent l'ordre choisi
   el.innerHTML = list.map(s=>{ const r = memRatio(surahRefs(s.n)), j = juzOf([s.n,1]);
     const sep = !q && j!==lastJuz ? `<div class="hizb">Juz ${lastJuz=j}</div>` : "";
     return `${sep}<button class="srow ${r===1?"done":r>0?"prog":""}" onclick="surahPage(${s.n})"><span class="sn">${s.n}</span><span class="grow"><b>${s.name}</b><small>${s.fr} · ${s.v} versets</small></span><span class="ar sar">${s.ar.replace("سُورَةُ ","")}</span>${statusBadge(r)}</button>`; }).join("") || `<p class="mut center">Aucune sourate trouvée.</p>`;
@@ -438,7 +439,7 @@ function reciteCheck(key){ track("tilawa","Tilawa (récitation vérifiée)");
       if(sum) sum.innerHTML = `<b>${tlSummary(r)}</b><br><small class="mut">Note proposée par la vérification : <b>${["Oublié","Hésitant","Parfait"][g]}</b>. Tu peux la changer.</small>`;
       rate.forEach((b,k)=>b.classList.toggle("sugg", k===g));
       $("#rcrate")?.scrollIntoView({block:"center", behavior:"smooth"});
-      if(g===2){ sfx("win"); confetti(); } else sfx(g===1?"ok":"ko");
+      if(g===2){ sfx("win"); confetti(); tlAutoNext(rate[2]); } else sfx(g===1?"ok":"ko");
     }});
 }
 function _rateSurahStat(){ stat("recites"); }

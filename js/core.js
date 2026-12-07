@@ -198,7 +198,7 @@ async function playRefs(refs, o={}){
           if(res?.again && (tries = (tries||0) + 1) <= 2){ r--; continue; }    // le récitant relit le verset (2 fois au plus)
           tries = 0;
         }
-        await wait(S.set.gap);
+        if(!o.noGap) await wait(S.set.gap);        // Écouter : les versets s'enchaînent sans pause
       }
     }
     if(tk!==audioToken) return false;

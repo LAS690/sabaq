@@ -964,7 +964,7 @@ html.fits{overscroll-behavior:none}
 .lnctl .lnbig{width:68px;height:68px;background:var(--ac);color:var(--on-ac)}.lnctl .lnbig .ic{width:32px;height:32px;transform:none}
 .lntxtb{display:flex;align-items:center;gap:6px;margin:0 auto 12px;border:0;border-radius:999px;background:var(--c2);color:var(--tx);padding:8px 16px;font:600 14px var(--font);cursor:pointer}
 .lntxtb.on{background:var(--ac-t);color:var(--ac)}
-.lntext{max-height:40vh;overflow:auto;position:relative;background:var(--c1);border-radius:var(--r);padding:16px;line-height:2.2;font-size:calc(26px * var(--ar,1));text-align:justify;margin-bottom:24px}
+.lntext{max-height:40vh;overflow:auto;position:relative;background:var(--c1);border-radius:var(--r);padding:16px;line-height:2.2;font-size:calc(26px * var(--arz,1));text-align:justify;margin-bottom:24px}
 .lntext .lv{border-radius:8px;transition:background .25s}.lntext .lv.hl{background:var(--ac-t)}
 .msrc{text-align:center;font-size:11px;color:var(--mut);margin:6px 0 18px}
 :root[data-theme=dark] .msvg svg{filter:invert(1) hue-rotate(180deg)}
@@ -1092,3 +1092,29 @@ select{padding-right:22px;background-image:url('data:image/svg+xml;utf8,<svg xml
 .reader .rtop .x[data-l]{min-height:44px}
 @media (prefers-reduced-motion:reduce){.tlrec{animation:none}}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* v4.4 : Écouter : texte façon paroles (un verset par ligne), temps, « Quelle sourate ? » */
+.lntext{max-height:none;height:calc(100dvh - 330px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:260px;padding:8px 14px 40vh;text-align:right;font-size:inherit;line-height:inherit;scroll-padding-top:20px;-webkit-overflow-scrolling:touch}
+.lntext .lv{padding:12px 6px;opacity:.38;cursor:pointer;transition:opacity .3s}
+.lntext .lv .ar{font-size:calc(30px * var(--arz,1));line-height:2.05}
+.lntext .lv .fr{font-size:15px;text-align:left;direction:ltr;margin-top:4px}
+.lntext .lv.hl{opacity:1;background:none}
+.lntext .lv:not(.hl):active{opacity:.6}
+.tnum{font-variant-numeric:tabular-nums;min-width:52px}#lnend{text-align:right}
+.lnsz{display:flex;align-items:center;gap:13px;width:100%;border:0;color:var(--tx);font:inherit;text-align:left;cursor:pointer}.lnsz b{display:block;font-size:16px}.lnsz small{display:block;color:var(--mut);font-size:13px}
+.szbox{text-align:center}.szbox .btn{margin-top:8px}
+.szmic{width:72px;height:72px;border-radius:50%;margin:4px auto 10px;display:grid;place-items:center;background:var(--ac-t);color:var(--ac)}.szmic .ic{width:34px;height:34px}
+#szstat{display:flex;align-items:center;justify-content:center;gap:8px;min-height:24px}
+.szhit{margin:12px 0 6px;padding:14px;border-radius:var(--r);background:var(--c2)}.szhit b{display:block;font-size:20px}.szhit .sar{display:block;margin:0 0 4px;font-size:30px;color:var(--tx)}
+/* v4.4 : Lire : la barre du haut est opaque (le texte flouté derrière les options gênait sur iPhone) */
+.reader .fsbar{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}
+.reader .rtop{box-shadow:0 .5px 0 var(--sep)}
+/* v4.4 : recherche + bouton de tri sur la même ligne */
+.srchrow{display:flex;gap:8px;align-items:center;margin:6px 0 12px}.srchrow .search{margin:0;flex:1;min-width:0}
+.sortb{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0 12px;border:0;border-radius:12px;background:var(--c1);box-shadow:inset 0 0 0 1px var(--sep);color:var(--tx);font:600 13.5px var(--font);font-variant-numeric:tabular-nums;cursor:pointer;white-space:nowrap}
+.sortb .ic{width:18px;height:18px;color:var(--ac)}
+.sortb.on{background:var(--ac-t);box-shadow:none;color:var(--ac)}
+.lnopts{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:-4px 0 12px}
+.lnopts button{min-height:36px;padding:0 14px;border:0;border-radius:999px;background:var(--c2);color:var(--mut);font:600 13.5px var(--font);cursor:pointer}
+.lnopts button.on{background:var(--ac-t);color:var(--ac)}
+.lntext .lv .ph{font-size:16px;padding:2px 0 0}
+.lntext .lv .tfs{text-align:left;direction:ltr;margin-top:4px}

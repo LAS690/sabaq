@@ -88,7 +88,7 @@ function dmMic(){
   $$(".fb .mic").forEach(b=>b.hidden = true);
   const done = r => {
     if(DMX!==dx) return; const g = tlGrade(r);
-    if(dx.mode==="review"){ $$(".fb .rate .btn").forEach((b,k)=>b.classList.toggle("sugg", k===g)); box.insertAdjacentHTML("beforeend", `<p class="center small"><b>${tlSummary(r)}</b> · note proposée : <b>${["Oublié","Hésitant","Parfait"][g]}</b></p>`); sfx(g===2?"win":g===1?"ok":"ko"); return; }
+    if(dx.mode==="review"){ $$(".fb .rate .btn").forEach((b,k)=>b.classList.toggle("sugg", k===g)); box.insertAdjacentHTML("beforeend", `<p class="center small"><b>${tlSummary(r)}</b> · note proposée : <b>${["Oublié","Hésitant","Parfait"][g]}</b></p>`); sfx(g===2?"win":g===1?"ok":"ko"); if(g===2) tlAutoNext($$(".fb .rate .btn")[2]); return; }
     if(g===2){ toast("Parfait : étape validée"); sfx("ok"); setTimeout(()=>{ if(DMX===dx) dmNext(); }, 900); }
     else { box.insertAdjacentHTML("beforeend", `<div class="tip">${tlSummary(r)}. Relis les mots en rouge, puis réessaie.</div><div class="row center"><button class="btn" onclick="dmDraw()">${ic("refresh")} Réessayer</button></div>`); sfx("ko"); }
   };
