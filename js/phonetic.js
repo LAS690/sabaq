@@ -1,13 +1,13 @@
 /* ============================================================
    Sabaq — lecture phonétique d'un verset (texte uthmani Tanzil)
    Conventions de l'app : â î û = voyelles longues, ʿ = ʿayn, ' = hamza,
-   ḥ = ḥâ', majuscules S D T DH = ص ض ط ظ (lettres emphatiques ; خ غ ق, lourdes
+   ḥ = ḥâ', ṣ ḍ ṭ ẓ = ص ض ط ظ, comme dans les noms des lettres (lettres emphatiques ; خ غ ق, lourdes
    elles aussi, ne sont pas marquées). On lit comme le récitant :
    alif waṣla, lettres solaires, assimilations (idghâm), iqlâb, arrêt en fin de verset.
    Une aide pour débuter : la référence reste le texte arabe et l'oreille.
    ============================================================ */
-const PH_LAT = {"ب":"b","ت":"t","ث":"th","ج":"j","ح":"ḥ","خ":"kh","د":"d","ذ":"dh","ر":"r","ز":"z","س":"s","ش":"sh","ص":"S","ض":"D","ط":"T","ظ":"DH","ع":"ʿ","غ":"gh","ف":"f","ق":"q","ك":"k","ل":"l","م":"m","ن":"n","ه":"h","و":"w","ي":"y","ى":"y","ة":"t","ء":"'","أ":"'","إ":"'","ؤ":"'","ئ":"'"};
-const PH_MUQ = {"الم":"alif-lâm-mîm","المص":"alif-lâm-mîm-Sâd","الر":"alif-lâm-râ","المر":"alif-lâm-mîm-râ","كهيعص":"kâf-hâ-yâ-ʿayn-Sâd","طه":"Tâ-hâ","طسم":"Tâ-sîn-mîm","طس":"Tâ-sîn","يس":"yâ-sîn","ص":"Sâd","حم":"ḥâ-mîm","عسق":"ʿayn-sîn-qâf","ق":"qâf","ن":"nûn"};
+const PH_LAT = {"ب":"b","ت":"t","ث":"th","ج":"j","ح":"ḥ","خ":"kh","د":"d","ذ":"dh","ر":"r","ز":"z","س":"s","ش":"sh","ص":"ṣ","ض":"ḍ","ط":"ṭ","ظ":"ẓ","ع":"ʿ","غ":"gh","ف":"f","ق":"q","ك":"k","ل":"l","م":"m","ن":"n","ه":"h","و":"w","ي":"y","ى":"y","ة":"t","ء":"'","أ":"'","إ":"'","ؤ":"'","ئ":"'"};
+const PH_MUQ = {"الم":"alif-lâm-mîm","المص":"alif-lâm-mîm-ṣâd","الر":"alif-lâm-râ","المر":"alif-lâm-mîm-râ","كهيعص":"kâf-hâ-yâ-ʿayn-ṣâd","طه":"ṭâ-hâ","طسم":"ṭâ-sîn-mîm","طس":"ṭâ-sîn","يس":"yâ-sîn","ص":"ṣâd","حم":"ḥâ-mîm","عسق":"ʿayn-sîn-qâf","ق":"qâf","ن":"nûn"};
 const PH_MUQ_SURAHS = [2,3,7,10,11,12,13,14,15,19,20,26,27,28,29,30,31,32,36,38,40,41,42,43,44,45,46,50,68];
 const PH = {F:"َ",K:"ِ",D:"ُ",SUK:"ْ",SH:"ّ",TF:"ً",TK:"ٍ",TD:"ٌ",DAG:"ٰ",MAD:"ٓ",Z0:"۟",Z1:"۠",IQ1:"ۢ",IQ2:"ۭ",SW:"ۥ",SY:"ۦ"};
 

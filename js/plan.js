@@ -92,12 +92,12 @@ function planSetupDraw(){
   const multi = t!=="surah";
   const chip = (v, l) => `<button class="${PS.scope===v || (v==="juz:x" && t==="juz" && !["29","30"].includes(n)) || (v==="surah:x" && t==="surah") ? "on" : ""}" onclick="planPick('${v}')">${l}</button>`;
   $("#app").innerHTML = `${back("go('quran')","Coran")}${largeTitle("Mon plan", "Mémoriser à un rythme régulier")}
-  <h3 class="sec">Que veux-tu mémoriser ?</h3>
+  <h2 class="sec">Que veux-tu mémoriser ?</h2>
   <div class="seg wrap">${chip("juz:30","Juz ʿAmma")}${chip("juz:29","Juz Tabâraka")}${chip("juz:x","Un juz")}${chip("surah:x","Une sourate")}${chip("all","Tout le Coran")}</div>
   ${t==="juz" && !["29","30"].includes(n) ? `<div class="group inset"><label class="set"><span>Juz</span><select onchange="PS.scope='juz:'+this.value;planSetupDraw()">${Array.from({length:30},(_,k)=>`<option value="${k+1}" ${+n===k+1?"selected":""}>Juz ${k+1} · ${SUR(META.juz[k][0]).name} ${META.juz[k][1]}</option>`).join("")}</select></label></div>` : ""}
   ${t==="surah" ? `<div class="group inset"><label class="set"><span>Sourate</span><select onchange="PS.scope='surah:'+this.value;planSetupDraw()">${SURAHS.map(s=>`<option value="${s.n}" ${+n===s.n?"selected":""}>${s.n}. ${s.name} (${s.v} v.)</option>`).join("")}</select></label></div>` : ""}
-  ${multi ? `<h3 class="sec">Dans quel ordre ?</h3><div class="seg">${[["end","Des plus courtes (fin du Mushaf)"],["start","Dans l'ordre du Mushaf"]].map(([k,l])=>`<button class="${PS.order===k?"on":""}" onclick="PS.order='${k}';planSetupDraw()">${l}</button>`).join("")}</div>` : ""}
-  <h3 class="sec">À quel rythme ?</h3>
+  ${multi ? `<h2 class="sec">Dans quel ordre ?</h2><div class="seg">${[["end","Des plus courtes (fin du Mushaf)"],["start","Dans l'ordre du Mushaf"]].map(([k,l])=>`<button class="${PS.order===k?"on":""}" onclick="PS.order='${k}';planSetupDraw()">${l}</button>`).join("")}</div>` : ""}
+  <h2 class="sec">À quel rythme ?</h2>
   <div class="seg">${[["per","Versets par jour"],["date","Date à atteindre"]].map(([k,l])=>`<button class="${PS.mode===k?"on":""}" onclick="PS.mode='${k}';planSetupDraw()">${l}</button>`).join("")}</div>
   <div class="group inset">${PS.mode==="per"
     ? `<label class="set"><span>Chaque jour</span><select onchange="PS.per=+this.value;planSetupDraw()">${[1,2,3,4,5,7,10,15,20].map(x=>`<option value="${x}" ${PS.per===x?"selected":""}>${x} verset${x>1?"s":""}</option>`).join("")}</select></label>`

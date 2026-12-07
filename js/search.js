@@ -11,7 +11,7 @@ const qTerms = q => frNorm(q).split(/[\s,;.!?]+/).map(t=>t.length>3 ? t.replace(
 const matchAll = (text, terms) => { const t = frNorm(text); return terms.length>0 && terms.every(x=>t.includes(x)); };
 function searchOpen(){
   stopAudio(); document.body.classList.remove("in-session");
-  $("#app").innerHTML = `<div class="srchtop"><input id="sq" class="search big" type="search" placeholder="Sourate, invocation, nom d'Allah, lettre, règle…" value="${esc(SQ)}" oninput="SQ=this.value;searchDraw()" autocomplete="off"><button class="btn ghost sm" data-back onclick="go(curTab)">Fermer</button></div>
+  $("#app").innerHTML = `<div class="srchtop"><input id="sq" class="search big" type="search" placeholder="Sourate, doua, 2:255…" aria-label="Rechercher une sourate, une invocation, un nom d'Allah, une lettre, une règle" value="${esc(SQ)}" oninput="SQ=this.value;searchDraw()" autocomplete="off"><button class="btn ghost sm" data-back onclick="go(curTab)">Fermer</button></div>
     <div id="sres"></div>`;
   toTop(); searchDraw(); setTimeout(()=>$("#sq")?.focus(), 50);
 }
@@ -33,10 +33,10 @@ function searchResults(q){
   TJ_RULES.forEach(L=>{ if(has(L.t, L.sub, "tajwid") || (ar && arNorm(L.ar).includes(an))) R.push(["Tajwîd", L.t, L.sub, `tjLesson('${L.id}')`, "palette"]); });
   [["tasbih tasbeeh chapelet dhikr compteur","Tasbîḥ","Compter sur les doigts ou au micro","tasbih()","spark"],
    ["mushaf police ecriture style","Choisir le mushaf","Style d'écriture du Coran","mushafPick()","quran"],
-   ["recitant reciteur imam voix","Choisir le récitant","Réglages › Récitation","go('me')","speaker"],
-   ["theme sombre clair couleur accent","Apparence","Thème, couleur d'accent","go('me')","palette"],
-   ["badge medaille recompense","Mes badges","Dans Moi","go('me')","medal"],
-   ["revision repetition espacee","Révisions du jour","S'entraîner","learnTab('train')","refresh"],
+   ["recitant reciteur imam voix","Choisir le récitant","Réglages › Récitation","settingsView()","speaker"],
+   ["theme sombre clair couleur accent","Apparence","Thème, couleur d'accent","settingsView()","palette"],
+   ["badge medaille recompense","Mes badges","Moi","badgesView()","medal"],
+   ["revision repetition espacee","Révisions du jour","Apprendre › À revoir","learnTab('train')","refresh"],
    ["alphabet lettres","L'alphabet","Les 28 lettres","learnTab('alpha')","text"],
    ["tracer ecrire dessiner","Tracer les lettres","Écrire avec le doigt","traceLetter(0)","pen"]]
     .forEach(([k,t,s,fn,icn])=>{ if(n.length>=3 && matchAll(k+" "+t, terms)) R.push(["Raccourcis", t, s, fn, icn]); });
@@ -79,11 +79,11 @@ async function setRiwaya(k){ S.set.riwaya = k; save(); stopAudio(); if(k==="wars
 async function mushafPick(){
   setTab("me"); await ensureSurahs([1]);
   const sample = verseShow([1,2]) || "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ";
-  $("#app").innerHTML = `${back("go('me')","Moi")}${largeTitle("Mushaf", "Lecture et style d'écriture")}
-  <h3 class="sec">Lecture (riwâya)</h3>
+  $("#app").innerHTML = `${back("settingsView()","Réglages")}${largeTitle("Mushaf", "Lecture et style d'écriture")}
+  <h2 class="sec">Lecture (riwâya)</h2>
   <div class="seg">${[["hafs","Ḥafṣ ʿan ʿÂṣim"],["warsh","Warsh ʿan Nâfiʿ"]].map(([k,l])=>`<button class="${(isWarsh()?"warsh":"hafs")===k?"on":""}" onclick="setRiwaya('${k}')">${l}</button>`).join("")}</div>
   <p class="small mut">${isWarsh() ? "<b>Warsh</b> : la lecture du Maghreb (Maroc, Algérie, Mauritanie) et d'une grande partie de l'Afrique de l'Ouest. Texte du Complexe du Roi Fahd, récitants de Warsh. Attention : le Mushaf de Warsh compte et découpe certains versets autrement (compte médinois) ; ici les versets sont découpés et numérotés comme en Ḥafṣ pour garder ta progression. Le tajwîd en couleur, la phonétique, le mot à mot et la vérification au micro restent réservés à Ḥafṣ. Les lettres ف et ق gardent leur forme orientale (la forme maghrébine demande une police que nous n'avons pas encore le droit de distribuer)." : "<b>Ḥafṣ</b> : la lecture la plus répandue dans le monde, celle du Mushaf de Médine. Toutes les fonctions de l'app sont disponibles."}</p>
-  <h3 class="sec">Style d'écriture</h3>
+  <h2 class="sec">Style d'écriture</h2>
   ${MUSHAFS.map(([k,t,d])=>`<button class="card mshf ${(S.set.mushaf||"amiri")===k?"on":""}" onclick="setMushaf('${k}');mushafPick()" data-m="${k}"><div class="sp"><b>${t}</b>${(S.set.mushaf||"amiri")===k?`<span class="pill ok-p">${ic("check")} Choisi</span>`:""}</div>
     <div class="ar mprev">${sample}</div><small class="mut">${d}</small></button>`).join("")}
   <p class="foot" style="text-align:left">Polices libres (licence SIL OFL) : Amiri Quran (Khaled Hosny), Scheherazade New (SIL), Noto Naskh Arabic (Google). Le Mushaf IndoPak utilise un autre texte et une autre mise en page : il demande un travail à part.</p>`;

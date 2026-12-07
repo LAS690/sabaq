@@ -93,7 +93,7 @@ const weakItems = (n=15) => Object.keys(S.srs).sort((a,b)=> (S.srs[a].b - S.srs[
 function addXP(n){
   const t = today(), before = S.days[t]||0;
   S.xp += n; S.days[t] = before + n;
-  if(before < S.goal && S.days[t] >= S.goal && streak() % 7 === 0 && S.freeze < 2){ S.freeze++; setTimeout(()=>toast("❄️ Gel de série gagné : un jour manqué ne cassera pas ta série"),1200); }
+  if(before < S.goal && S.days[t] >= S.goal && streak() % 7 === 0 && S.freeze < 2){ S.freeze++; if(S.set.kid) setTimeout(()=>toast("❄️ Gel de série gagné : un jour manqué ne cassera pas ta série"),1200); }
   save();
 }
 const xpToday = () => S.days[today()]||0;
@@ -228,10 +228,11 @@ function sfx(kind){
 
 /* ---------------- Divers UI ---------------- */
 function toast(msg){
-  const t = document.createElement("div"); t.className="toast"; t.innerHTML=msg; document.body.appendChild(t);
+  const t = document.createElement("div"); t.className="toast"; t.setAttribute("role","status"); t.innerHTML=msg; document.body.appendChild(t);
   setTimeout(()=>t.classList.add("on"),10); setTimeout(()=>{t.classList.remove("on"); setTimeout(()=>t.remove(),300)}, Math.min(6000, 1800 + String(msg).length*30));
 }
 function confetti(){
+  if(!S.set.kid) return;   // v4.1 : ton sobre ; les confettis restent pour le mode enfant
   const c = document.createElement("div"); c.className="confetti";
   c.innerHTML = Array.from({length:40},()=>`<i style="left:${Math.random()*100}%;background:hsl(${Math.random()*360},80%,60%);animation-delay:${Math.random()*.4}s;transform:rotate(${Math.random()*360}deg)"></i>`).join("");
   document.body.appendChild(c); setTimeout(()=>c.remove(),2500);

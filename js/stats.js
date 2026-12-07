@@ -31,10 +31,10 @@ function statsView(){
   $("#app").innerHTML = `${back("go('me')","Moi")}${largeTitle("Régularité", "Ton rythme")}
   <p class="small mut" style="margin:-4px 2px 12px">« L'acte le plus aimé d'Allah est le plus régulier, même s'il est petit. » (al-Bukhârî 6464 ; Muslim 783)</p>
   <div class="card"><div class="kpis k3"><div><b>${streak()}</b><small>jours d'affilée</small></div><div><b>${bestStreak()}</b><small>meilleure série</small></div><div><b>${act}/30</b><small>jours actifs</small></div></div></div>
-  <h3 class="sec">6 derniers mois</h3>
+  <h2 class="sec">6 derniers mois</h2>
   <div class="card heat"><div class="hmonths">${months}</div><div class="hgrid">${cells}</div>
     <div class="hleg"><small class="mut">Moins</small><i></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><small class="mut">Objectif atteint</small><i class="frz"></i><small class="mut">gel</small></div></div>
-  <h3 class="sec">Sur 30 jours</h3>
+  <h2 class="sec">Sur 30 jours</h2>
   <div class="card stl">
     <div class="sp"><span>🌅 Adhkâr du matin</span><b>${nM} / 30</b></div>${bar(nM,30,"#ff9500")}
     <div class="sp"><span>🌇 Adhkâr du soir</span><b>${nS} / 30</b></div>${bar(nS,30,"#5856d6")}
@@ -42,7 +42,7 @@ function statsView(){
     <div class="sp"><span>🔄 Manzil récité</span><b>${mz} / 30</b></div>${bar(mz,30,"#34c759")}
     <div class="sp"><span>📖 Pages du Coran lues</span><b>${pages}</b></div>
   </div>
-  <h3 class="sec">Tes jours les plus réguliers</h3>
+  <h2 class="sec">Tes jours les plus réguliers</h2>
   <div class="card"><div class="chart wk">${["L","M","M","J","V","S","D"].map((l,k)=>`<div title="${wd[k]} jours"><i style="height:${wd[k]/wmx*100}%" class="${wd[k]===wmx?"full":""}"></i><small>${l}</small></div>`).join("")}</div></div>
   <button class="btn ghost wide" onclick="remindView()">${ic("calendar")} Régler mes rappels</button>`;
   toTop();

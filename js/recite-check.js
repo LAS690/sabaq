@@ -29,7 +29,7 @@ const tlKey = (s,a,w) => `tl-${s}-${a}-${w}`;
    QuranLab (mots + prononciation) quand il est disponible ; sinon Tilawa (mots seulement). */
 function tlStart(refs, box, opts={}){
   if(!window.isSecureContext) return toast("La vérification au micro a besoin d'une connexion sécurisée (https). Ouvre l'app depuis son adresse en ligne.");
-  if(isWarsh()) return toast("La vérification au micro ne connaît que la lecture de Ḥafṣ : repasse en Ḥafṣ dans Moi › Mushaf pour l'utiliser.");
+  if(isWarsh()) return toast("La vérification au micro ne connaît que la lecture de Ḥafṣ : repasse en Ḥafṣ dans Moi › Réglages › Mushaf pour l'utiliser.");
   return qlOn() ? qlStart(refs, box, opts) : tlStartTilawa(refs, box, opts);
 }
 const tlWords = refs => { const words = []; refs.forEach(([s,a])=>tokens(verseText([s,a])).forEach((w,j)=>words.push({s,a,j:j+1,w}))); return words; };

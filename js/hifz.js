@@ -22,7 +22,7 @@ const dueLabel = d => { const n = daysBetween(today(), d); return n<=0 ? "aujour
 /* =================== Écran principal =================== */
 /* v2.29 : l'onglet Coran en trois parties bien séparées, chacune avec sa propre reprise :
    Lire (le lecteur, page par page) · Apprendre (mémorisation, révisions, page du Mushaf à versets cachés) · Écouter (récitants). */
-const QTABS = [["lire","Lire","quran"],["apprendre","Apprendre","brain"],["ecouter","Écouter","speaker"]];
+const QTABS = [["lire","Lire","quran"],["apprendre","Mémoriser","brain"],["ecouter","Écouter","speaker"]];
 const qtab = () => QTABS.some(t => t[0] === S.set.qtab) ? S.set.qtab : "lire";
 function quranView(){
   const t = qtab();
@@ -41,10 +41,10 @@ function qLire(){
     ${g ? `<div class="sp" style="margin-top:12px"><small class="mut">Aujourd'hui : <b>${n}/${g}</b> page${g>1?"s":""}</small><small class="mut">Khatm : page ${last||0}/604</small></div><div class="bar thin"><i style="width:${Math.min(1,n/g)*100}%"></i></div>` : ""}
     ${S.read.marks.length ? `<div class="marks">${S.read.marks.slice(0,12).map(p => `<button onclick="readMode(${p},'read')">${ic("bookmarkon")} p. ${p} <small>${SUR(pageRefs(p)[0][0]).name}</small></button>`).join("")}</div>` : ""}
   </div>
-  <h3 class="sec">Aller à</h3>
+  <div class="group inset"><label class="set"><span>Objectif de lecture</span><select onchange="S.read.goal=+this.value;save();qLire()">${opt}</select></label></div>
+  <h2 class="sec">Aller à</h2>
   <div class="seg" id="rpseg">${readPickSeg()}</div>
   <div id="rpick"></div>
-  <div class="group inset"><label class="set"><span>Objectif de lecture</span><select onchange="S.read.goal=+this.value;save();qLire()">${opt}</select></label></div>
   <p class="small mut center">Touche un verset pour l'entendre. Pour écouter en continu, va dans « Écouter ».</p>`;
   RD.pickCtx = "read"; readPickDraw();
 }
@@ -58,28 +58,29 @@ function qLearn(){
   const lp = S.learnPage;
   const pick = `(pageOf(P(passageOrder().find(k=>pasStatus(k))||passageOrder()[0]).refs[0]))`;
   $("#qsub").innerHTML = `
-  <h3 class="sec">Mémoriser</h3>
+  <h2 class="sec">Mémoriser</h2>
   <p class="small mut qhint">Apprendre une nouvelle sourate pas à pas : écouter, répéter, réciter sans regarder.</p>
   <div class="card tasks">${prog.length ? prog.map(k=>row(k, `En cours · étape ${planDone(k)+1} sur ${hifzPlan(k).length}`, "Continuer", `memoMode('${k}')`, tile("brain","#af52de"))).join("")
     : next ? `<div class="task">${tile("spark","#007aff")}<span class="grow"><b>${P(next).title}</b><small>Prochaine sourate de ton programme · ${P(next).sub}</small></span><button class="btn sm" onclick="passageView('${next}')">Commencer</button></div>`
-    : `<p class="mut">Tout le Coran est mémorisé, mâ shâ' Allâh ! 🎉</p>`}</div>
+    : `<p class="mut">Tout le Coran est mémorisé, mâ shâ' Allâh !</p>`}</div>
   ${planCardHTML()}
-  <h3 class="sec">Réviser</h3>
+  <h2 class="sec">Réviser</h2>
   <p class="small mut qhint">Garder ce que tu connais déjà : réciter de mémoire, puis vérifier.</p>
   ${due.length?`<div class="card tasks">${due.map(k=>row(k, "À réciter aujourd'hui", "Réciter", `reciteMode('${k}')`, tile("refresh","#ff9500"))).join("")}</div>`:""}
-  <div class="card"><div class="task" style="padding:0">${tile("eyeoff","#5856d6")}<span class="grow"><b>Réciter sur la page du Mushaf</b><small>Les versets sont flous : récite de mémoire, puis touche un verset pour vérifier${lp ? ` · page ${lp}` : ""}</small></span><button class="btn sm" onclick="readMode(${lp||pick},'learn')">${lp ? "Reprendre" : "Ouvrir"}</button></div>
+  <div class="card"><div class="task" style="padding:0">${tile("eyeoff","#5856d6")}<span class="grow"><b>Réciter sur la page du Mushaf</b><small>Les versets sont flous : récite de mémoire, puis touche un verset pour vérifier${lp ? ` · page ${lp}` : ""}</small></span><button class="btn ghost sm" onclick="readMode(${lp||pick},'learn')">${lp ? "Reprendre" : "Ouvrir"}</button></div>
     <button class="link-sm" onclick="readJump('learn')">Choisir une sourate, un juz ou une page ›</button></div>
   ${mzCardHTML()}
+  <div class="card"><div class="task" style="padding:0">${tile("check","var(--ac)")}<span class="grow"><b>Ce que je connais déjà</b><small>Ajoute d'un coup les sourates que tu sais par cœur (Juz ʿAmma, plusieurs juz, tout le Coran)</small></span><button class="btn ghost sm" onclick="bulkKnownView('quran')">Ajouter</button></div></div>
   ${errWordCount() ? `<button class="card errcard" onclick="errReview()"><span class="tileic" style="--t:#ff9500">${ic("target")}</span><span class="grow"><b>Mes erreurs au micro</b><small>${errWordCount()} mot${errWordCount()>1?"s":""} à retravailler dans ${errRefs().length} verset${errRefs().length>1?"s":""}</small></span></button>` : ""}
-  <h3 class="sec">Ma progression</h3>
+  <h2 class="sec">Ma progression</h2>
   <div class="card"><button class="bigstat link" onclick="memView()"><b>${nm}</b><span>verset${nm>1?"s":""} mémorisé${nm>1?"s":""}<small>${nSur} sourate${nSur>1?"s":""} complète${nSur>1?"s":""} · ${(nm/6236*100).toLocaleString("fr-FR",{maximumFractionDigits:1})} % du Coran</small></span><span class="chevr">${ic("chev")}</span></button><div class="bar"><i style="width:${nm/6236*100}%"></i></div>
     <details class="small how"><summary>Comment ça marche ?</summary>
       <p>1. <b>Choisis</b> une sourate dans la liste (ou prends celle de ton programme).<br>2. <b>Mémorise-la</b> pas à pas : écouter, lire, réciter sans regarder, par petits blocs de versets.<br>3. Une fois apprise, l'app te la fait <b>réciter de mémoire</b> le lendemain, puis à intervalles de plus en plus longs (2 j, 5 j, 12 j…) : c'est la répétition espacée.</p></details>
   </div>
-  <h3 class="sec">Toutes les sourates</h3>
+  <details class="allsur" ${window.qAllOpen||quranQuery?"open":""} ontoggle="window.qAllOpen=this.open"><summary class="card allsum"><span class="tileic" style="--t:var(--ac)">${ic("quran")}</span><span class="grow"><b>Toutes les sourates</b><small>Choisir une sourate ou un juz à mémoriser</small></span><span class="chevr">${ic("chev")}</span></summary>
   <div class="seg">${[["surah","Par sourate"],["juz","Par juz"]].map(([k,l])=>`<button class="${quranList!=="juz"&&k==="surah"||quranList===k?"on":""}" onclick="quranList='${k}';qLearn()">${l}</button>`).join("")}<button onclick="juzMap()">${ic("grid")} Carte</button></div>
   ${quranList!=="juz" ? `<input class="search" type="search" placeholder="Rechercher une sourate (nom ou numéro)" value="${esc(quranQuery)}" oninput="quranQuery=this.value;drawSurahList()"><div id="slist" class="slist"></div>`
-    : `<div class="slist">${Array.from({length:30},(_,k)=>k+1).map(j=>{ const r=juzRatio(j); return `<button class="srow ${r===1?"done":r>0?"prog":""}" onclick="juzPage(${j})"><span class="sn">${j}</span><span class="grow"><b>Juz ${j}</b><small>commence à ${SUR(META.juz[j-1][0]).name} ${META.juz[j-1][1]}</small></span>${statusBadge(r)}</button>`; }).join("")}</div>`}`;
+    : `<p class="small mut" style="margin:0 4px 8px">Un juz, c'est un trentième du Coran : une vingtaine de pages.</p><div class="slist">${Array.from({length:30},(_,k)=>k+1).map(j=>{ const r=juzRatio(j); return `<button class="srow ${r===1?"done":r>0?"prog":""}" onclick="juzPage(${j})"><span class="sn">${j}</span><span class="grow"><b>Juz ${j}</b><small>commence à ${SUR(META.juz[j-1][0]).name} ${META.juz[j-1][1]}</small></span>${statusBadge(r)}</button>`; }).join("")}</div>`}</details>`;
   if(quranList!=="juz") drawSurahList();
 }
 const memHub = () => { S.set.qtab = "apprendre"; save(); go("quran"); };
@@ -143,13 +144,13 @@ async function passageView(key, legacyTab, keep){ track("sourate","Sourate ouver
   let main;
   if(st==="done") main = `<div class="status ok">${ic("check")} Mémorisé${sr?` · prochaine récitation ${dueLabel(sr.due)}`:""}</div>
     <button class="btn wide big" onclick="reciteMode('${key}')">${ic("refresh")} Réciter de mémoire</button>
-    <div class="row center"><button class="btn ghost sm" onclick="startPassageTest('${key}')">${ic("target")} Me tester</button><button class="btn ghost sm" onclick="restartMemo('${key}',1)">Réapprendre</button>${key[0]==="S"?`<button class="btn ghost sm" onclick="memSurah(${p.refs[0][0]})">Corriger les versets</button>`:""}</div>`;
+    <div class="row center"><button class="btn ghost sm" onclick="startPassageTest('${key}')">${ic("target")} Me tester</button><button class="btn ghost sm" onclick="pasMore('${key}')">Autres actions</button></div>`;
   else if(st==="prog") main = `<div class="status">En cours · étape ${nd+1} sur ${T.length}</div><div class="bar"><i style="width:${nd/T.length*100}%"></i></div>
     <button class="btn wide big" onclick="memoMode('${key}')">${ic("play")} Continuer à mémoriser</button>
     <div class="row center"><button class="btn ghost sm" onclick="startPassageTest('${key}')">${ic("target")} Me tester</button></div>`;
   else main = `<div class="status">${st==="part"?"Une partie de ces versets est déjà mémorisée.":"Pas encore mémorisé. Écoute-le d'abord, puis lance la mémorisation guidée."}</div>
     <button class="btn wide big" onclick="memoMode('${key}')">${ic("brain")} Mémoriser ce passage</button>
-    <div class="row center"><button class="btn ghost sm" onclick="knownAsk('${key}')">${ic("check")} Je le connais déjà</button>${key[0]==="S"?`<button class="btn ghost sm" onclick="memSurah(${p.refs[0][0]})">Une partie seulement</button>`:""}</div>`;
+    <button class="link-sm" onclick="knownAsk('${key}')">Je le connais déjà, en entier ou en partie ›</button>`;
   $("#app").innerHTML = `${back(`stopAudio();${parentOf(key)}`, key[0]==="R"?"Juz "+p.juz:parts?SUR(+key.slice(1).split(".")[0]).name:"Coran")}
   <div class="shead"><div><h2>${p.title}</h2><small class="mut">${p.sub}${/versets? \d|\d+ versets?/.test(p.sub)?"":` · ${p.refs.length} verset${p.refs.length>1?"s":""}`}</small></div>${key[0]==="S"?`<span class="ar sname">${SUR(p.refs[0][0]).ar.replace("سُورَةُ ","")}</span>`:""}</div>
   <div class="card">${main}</div>
@@ -158,8 +159,8 @@ async function passageView(key, legacyTab, keep){ track("sourate","Sourate ouver
     <div class="ctrls q4">
       ${cb(PLAYING&&NOW?.key===key?"pause":"play",PLAYING&&NOW?.key===key?"Pause":"Écouter",`togglePlay('${key}')`,"main","pbtn")}
       ${isWarsh()?"":cb("mic","Réciter",`passageCheck('${key}')`)}
-      ${cb(hideRead?"eyeoff":"eye","Cacher",`hideRead=!hideRead;passageView('${key}',null,true)`,hideRead?"on":"")}
-      ${cb("gear","Réglages",`psetToggle()`,PSET?"on":"","psetb")}
+      ${cb(hideRead?"eye":"eyeoff",hideRead?"Montrer":"Cacher",`hideRead=!hideRead;passageView('${key}',null,true)`,hideRead?"on":"")}
+      ${cb("gear","Options",`psetToggle()`,PSET?"on":"","psetb")}
     </div>
     <button class="psum" id="psum" onclick="psetToggle()" ${PSET?"hidden":""}><span>${psetSummary()}</span>${ic("chev")}</button>
     <div class="seg lmode">${[["simple","Écoute"],["talqin","Talqîn"],["rpt","Répétition"]].map(([m,l])=>`<button class="${lmode()===m?"on":""}" data-m="${m}" onclick="setLmode('${m}','${key}')">${l}</button>`).join("")}</div>
@@ -286,6 +287,12 @@ function hifzPlan(key){
   return T;
 }
 const planDone = key => { const st = H(key).st; return hifzPlan(key).filter(t=>(st[t.id]||0)>=t.n).length; };
+function pasMore(key){
+  sheet(`<h3>${P(key).title}</h3>
+    <button class="btn ghost wide" onclick="closeSheet();restartMemo('${key}',1)">${ic("refresh")} Réapprendre ce passage</button>
+    ${key[0]==="S" ? `<button class="btn ghost wide" onclick="closeSheet();memSurah(${P(key).refs[0][0]})">${ic("check")} Corriger les versets sus</button>` : ""}
+    <button class="btn ghost wide" onclick="closeSheet()">Annuler</button>`);
+}
 /* « Je le connais déjà » : panneau de confirmation, puis la suggestion suivante tout de suite (on peut enchaîner). */
 function knownAsk(key){
   sheet(`<h3>Tu connais déjà ${P(key).title} par cœur ?</h3><p class="mut">Il sera ajouté à tes récitations : Sabaq te le fera réciter de mémoire de temps en temps pour ne pas l'oublier.</p>
@@ -293,7 +300,10 @@ function knownAsk(key){
     ${key[0]==="S" ? `<button class="btn ghost wide" onclick="closeSheet();memSurah(${P(key).refs[0][0]})">Seulement une partie (choisir les versets)</button>` : ""}
     <button class="btn ghost wide" onclick="closeSheet()">Annuler</button>`);
 }
+let KNOWN_UNDO = null;
 function knownYes(key){
+  const added = P(key).refs.map(rk).filter(k=>!S.mem[k]);   // pour « Annuler » : on ne retire que ce que ce geste a ajouté
+  KNOWN_UNDO = {key, added, srs:!S.surSrs[key], done:!S.hifz[key]?.done};
   markMemorized(key, 2); sfx("ok");
   const nx = passageOrder().find(k=>!pasStatus(k) || pasStatus(k)==="part");
   if(CURPAGE===key) passageView(key, null, true);
@@ -301,8 +311,17 @@ function knownYes(key){
     ${nx ? `<p class="mut">Suivant dans ton programme :</p><div class="task sheetnx"><span class="grow"><b>${P(nx).title}</b><small>${P(nx).sub}</small></span></div>
       <button class="btn wide" onclick="closeSheet();passageView('${nx}')">${ic("brain")} Voir et le mémoriser</button>
       <button class="btn ghost wide" onclick="knownYes('${nx}')">${ic("check")} Je le connais aussi</button>`
-    : `<p class="mut">Tout le Coran est mémorisé, mâ shâ' Allâh ! 🎉</p>`}
-    <button class="btn ghost wide" onclick="closeSheet()">Fermer</button>`);
+    : `<p class="mut">Tout le Coran est mémorisé, mâ shâ' Allâh !</p>`}
+    <button class="btn ghost wide" onclick="closeSheet()">Fermer</button>
+    <button class="link-sm" onclick="knownUndo()">Annuler : je ne le connais pas</button>`);
+}
+function knownUndo(){
+  const u = KNOWN_UNDO; if(!u) return closeSheet();
+  u.added.forEach(k=>delete S.mem[k]);
+  if(u.srs) delete S.surSrs[u.key];
+  if(u.done && S.hifz[u.key]) delete S.hifz[u.key].done;
+  KNOWN_UNDO = null; save(); closeSheet(); toast(`${P(u.key).title} retiré de tes récitations`);
+  if(CURPAGE===u.key) passageView(u.key, null, true);
 }
 function restartMemo(key, again){ ask(again ? "Réapprendre ce passage ?" : "Recommencer ce passage ?", "La mémorisation guidée de ce passage repart de la première étape.", again ? "Réapprendre" : "Recommencer à zéro", ()=>{ S.hifz[key]={st:{}}; save(); memoMode(key); }, true); }
 function markMemorized(key, iv=1){

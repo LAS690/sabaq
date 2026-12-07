@@ -30,7 +30,7 @@ function remExport(){
   S.remDone = today(); save(); haptic();
 }
 function remindView(from){
-  const back_ = from==="douas" ? back("go('douas')","Invocations") : back("go('me')","Moi");
+  const back_ = from==="douas" ? back("go('douas')","Douas") : back("settingsView()","Réglages");
   $("#app").innerHTML = `${back_}${largeTitle("Rappels", "Une alerte discrète, à l'heure que tu choisis")}
   <div class="group">${remList().map(r=>`<div class="set remrow"><span class="grow"><b>${r.t}</b><small>${r.d}</small></span>
     <input type="time" value="${r.time}" onchange="remSet('${r.id}','time',this.value)" aria-label="Heure : ${r.t}">

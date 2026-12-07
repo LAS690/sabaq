@@ -15,7 +15,7 @@ function memView(){
   ${list.length ? `<div class="card slist">${list.map(s=>{ const k = memSurahCount(s.n), r = k/s.v;
     return `<button class="srow ${r===1?"done":"prog"}" onclick="memSurah(${s.n})"><span class="sn">${s.n}</span><span class="grow"><b>${s.name}</b><small>${k===s.v ? `les ${s.v} versets` : `${memRanges(s.n)} · ${k} sur ${s.v}`}</small></span>${statusBadge(r)}</button>`; }).join("")}</div>`
     : `<div class="info">Aucun verset pour l'instant. Mémorise une sourate, ou ajoute ci-dessous celles que tu connais déjà.</div>`}
-  <h3 class="sec">Ajouter des versets que je connais</h3>
+  <h2 class="sec">Ajouter des versets que je connais</h2>
   <div class="group inset"><label class="set"><span>Sourate</span><select onchange="if(this.value)memSurah(+this.value)"><option value="">Choisir…</option>${SURAHS.map(s=>`<option value="${s.n}">${s.n}. ${s.name}</option>`).join("")}</select></label></div>`;
   toTop();
 }
@@ -56,7 +56,7 @@ async function memText(n){
   if(!refs.length){ el.innerHTML = ""; return; }
   try{ await ensureSurahs([n]); }catch(e){ return; }
   if(!$("#mtext")) return;
-  $("#mtext").innerHTML = `<h3 class="sec">Ce que tu sais par cœur</h3>
+  $("#mtext").innerHTML = `<h2 class="sec">Ce que tu sais par cœur</h2>
   <div class="row" style="margin:0 0 8px"><button class="btn ghost sm" onclick='playRefs(${JSON.stringify(refs)},{onVerse:v=>{ $$("#mtext .verse-w").forEach(x=>x.classList.remove("hl")); const e=$("#mt"+v); if(e) e.classList.add("hl"); }})'>${ic("speaker")} Tout écouter</button><button class="btn ghost sm" onclick="stopAudio();$$('#mtext .verse-w').forEach(x=>x.classList.remove('hl'))" aria-label="Pause">${ic("pause")}</button></div>
   <div class="verses mverses">${refs.map((r,k)=>`<div id="mt${k}" class="verse-w" onclick='playRefs([${JSON.stringify(r)}])'><div class="verse ar">${verseShow(r)} <span class="vn">﴿${r[1]}﴾</span></div>${S.set.phon && !isWarsh() ? `<div class="ph">${versePhon(r).join(" ")}</div>` : ""}</div>`).join("")}</div>`;
 }
@@ -83,4 +83,58 @@ function memSync(n){
     else { if(S.hifz[key]?.done) delete S.hifz[key].done; delete S.surSrs[key]; }
   }
   save();
+}
+
+/* ============================================================
+   v4.3 : « Ce que je connais déjà » en bloc, pour celui qui a mémorisé (ḥâfiẓ, ou plusieurs juz).
+   Les sourates choisies entrent dans S.mem (versets sus) : rien de nouveau dans la sauvegarde.
+   Les récitations sont étalées sur 4 semaines pour ne pas tout faire revenir le même jour ;
+   le manzil fait relire le tout par roulement.
+   ============================================================ */
+const BULK_SETS = [["Juz ʿAmma",78,114],["Juz 29",67,77],["Juz 28",58,66],["Tout le Coran",1,114]];
+let BULK = null, BULK_FROM = "quran";
+const bulkFull = n => memSurahCount(n) === SUR(n).v;
+function bulkKnownView(from){
+  if(from) BULK_FROM = from;
+  setTab(BULK_FROM === "welcome" ? "today" : "quran"); CURPAGE = null;
+  BULK ||= new Set();
+  const md = S.manzil?.days || 7;
+  $("#app").innerHTML = `${BULK_FROM === "welcome" ? back("bulkBack()","Accueil") : back("go('quran')","Coran")}${largeTitle("Ce que je connais par cœur", "", "", true)}
+  <p class="small mut">Ajoute d'un coup les sourates que tu sais déjà. Sabaq te les fera réciter de mémoire de temps en temps, et le manzil te fera tout relire par roulement. Tu pourras retirer un verset plus tard dans « Mes versets ».</p>
+  <div class="bkchips">${BULK_SETS.map(([l,a,b])=>`<button class="chip" onclick="bulkRange(${a},${b})">${l}</button>`).join("")}</div>
+  <div class="card slist bklist">${SURAHS.map(s=>{ const full = bulkFull(s.n);
+    return `<label class="srow bkrow${full?" done":""}"><span class="sn">${s.n}</span><span class="grow"><b>${s.name}</b><small>${full ? "déjà dans tes versets" : `${s.v} versets`}</small></span><input type="checkbox" data-n="${s.n}" ${full||BULK.has(s.n)?"checked":""} ${full?"disabled":""} onchange="bulkTog(${s.n},this.checked)" aria-label="${s.name}"></label>`; }).join("")}</div>
+  <div class="group inset"><label class="set"><span>Tout relire en</span><select onchange="mzSet().days=+this.value;save()">${MZ_DAYS.map(([v,l])=>`<option value="${v}" ${md==v?"selected":""}>${l}</option>`).join("")}</select></label></div>
+  <div class="bkbar"><button class="btn wide" id="bkgo" onclick="bulkSave()"></button></div>`;
+  bulkCount(); toTop();
+}
+function bulkBack(){ S.onboarded = false; todayView(); }
+function bulkTog(n, on){ if(on) BULK.add(n); else BULK.delete(n); bulkCount(); }
+function bulkRange(a, b){
+  const ns = []; for(let n=a; n<=b; n++) if(!bulkFull(n)) ns.push(n);
+  const all = ns.every(n=>BULK.has(n));
+  ns.forEach(n => { if(all) BULK.delete(n); else BULK.add(n); });
+  $$(".bklist input").forEach(x => { if(!x.disabled) x.checked = BULK.has(+x.dataset.n); });
+  haptic(); bulkCount();
+}
+function bulkCount(){
+  const b = $("#bkgo"); if(!b) return;
+  const k = BULK.size, v = [...BULK].reduce((a,n)=>a+SUR(n).v, 0);
+  b.disabled = !k;
+  b.textContent = k ? `Ajouter ${k} sourate${k>1?"s":""} · ${v} versets` : "Choisis tes sourates";
+}
+function bulkSave(){
+  if(!BULK?.size) return;
+  const t = today(), ns = [...BULK].sort((a,b)=>a-b);
+  ns.forEach(n => { for(let a=1; a<=SUR(n).v; a++) S.mem[n+":"+a] ||= t; });
+  let k = 0;
+  for(const key of Object.keys(PASSAGES)){
+    const p = PASSAGES[key]; if(key[0] !== "S" || !p.refs.some(r=>BULK.has(r[0])) || memRatio(p.refs) !== 1) continue;
+    if(!S.surSrs[key]) S.surSrs[key] = {iv:7, due:addDays(t, 2 + (k++ % 28)), last:t};
+  }
+  const o = mzSet(); o.on = true; if(!o.start) o.start = t;
+  S.onboarded = true; save(); sfx("ok");
+  const n = ns.length; BULK = null;
+  S.set.qtab = "apprendre"; go("quran");
+  sheet(`<div class="sheetok">${ic("check")}</div><h3>${n} sourate${n>1?"s":""} ajoutée${n>1?"s":""}</h3><p class="mut">Ta révision du jour (manzil) est prête dans Aujourd'hui. Les récitations reviendront petit à petit, sur environ quatre semaines.</p><button class="btn wide" onclick="closeSheet();go('today')">Voir ma révision du jour</button><button class="btn ghost wide" onclick="closeSheet()">Rester ici</button>`);
 }

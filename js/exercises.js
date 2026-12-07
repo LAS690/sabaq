@@ -17,7 +17,7 @@ function letterChoices(i, n=4, pool=ALL_L){
 const big = (ar,cls="") => `<div class="glyph ar ${cls}">${ar}</div>`;
 const sayBtn = js => `<button class="say" onclick="${js}" aria-label="Écouter">${ic("speaker")}</button>`;
 /* Libellé du son sans ambiguïté : « S » seul se confondait avec « s » */
-const SOUND_HINT = {"â":"â (a long)","ʿ":"ʿ (ʿayn, gorge serrée)","ḥ":"ḥ (h soufflé)","h":"h (h léger)","S":"S (s lourd)","D":"D (d lourd)","T":"T (t lourd)","DH":"DH (dh lourd)","th":"th (comme think)","dh":"dh (comme this)","q":"q (k du fond de la langue)","k":"k (k léger)","kh":"kh (jota espagnole)","gh":"gh (r grasseyé)","s":"s (s léger)","d":"d (d léger)","t":"t (t léger)","z":"z","sh":"sh (ch)","j":"j (dj)","r":"r (r battu, une seule frappe)"};
+const SOUND_HINT = {"â":"â (a long)","ʿ":"ʿ (ʿayn, gorge serrée)","ḥ":"ḥ (h soufflé)","h":"h (h léger)","ṣ":"ṣ (s lourd)","ḍ":"ḍ (d lourd)","ṭ":"ṭ (t lourd)","ẓ":"ẓ (dh lourd)","th":"th (s zézayé, langue entre les dents)","dh":"dh (z zézayé, langue entre les dents)","q":"q (k du fond de la langue)","k":"k (k léger)","kh":"kh (jota espagnole)","gh":"gh (r grasseyé)","s":"s (s léger)","d":"d (d léger)","t":"t (t léger)","z":"z","sh":"sh (ch)","j":"j (dj)","r":"r (r battu, une seule frappe)"};
 const soundLabel = i => "« " + (SOUND_HINT[LETTERS[i].t] || LETTERS[i].t) + " »";
 const letterExplain = i => { const l=LETTERS[i]; return `<span class="ar inl">${l.c}</span> = <b>${nameOf(i)}</b> · son ${soundLabel(i)}. ${l.h}`; };
 /* Formes d'une lettre : les 6 lettres qui ne s'attachent pas à la suivante n'ont que « seule » et « fin » */
@@ -89,7 +89,7 @@ const GEN = {
       opts:shuffle([k,...shuffle(SPECIALS.map((_,j)=>j).filter(j=>j!==k)).slice(0,3)]).map(j=>({h:SPECIALS[j].g,ok:j===k,ar:1})), explain:`<b>${x.n}</b> <span class="ar inl">${x.g}</span> — exemple : <span class="ar inl">${x.ex}</span>`}; },
   /* ---- Al- solaire / lunaire ---- */
   sun(id){ const i=+id.slice(1), l=LETTERS[i];
-    // après l'article, l'alif porte un hamza bref (ٱلْأَرْض = al-arḍ) : on montre أ et non « al-â… »
+    // après l'article, l'alif porte une hamza bref (ٱلْأَرْض = al-arḍ) : on montre أ et non « al-â… »
     const ch = l.c==='ا' ? 'أ' : l.c, tt = l.c==='ا' ? 'a' : l.t;
     return {prompt:`<p class="q">Devant cette lettre, prononce-t-on le L de « al » ?</p>${big("ٱلْ + "+ch)}`,
       opts:[{h:"Oui · lunaire 🌙 (al-…)",ok:!l.sun},{h:"Non · solaire ☀️ (lettre doublée)",ok:l.sun}],
@@ -181,13 +181,13 @@ function startSession(cfg){ track("lecon","Leçon ou quiz");
   renderStep();
 }
 function quitSession(sure){
-  if(!sure && SES && SES.k>0) return ask("Quitter la séance ?", "Ta progression dans cette séance sera perdue.", "Quitter", ()=>quitSession(true), true);
+  if(!sure && SES && SES.k>0) return ask("Quitter la séance ?", "Tes réponses sont gardées. Seule la séance ne sera pas marquée terminée.", "Quitter", ()=>quitSession(true), true);
   const after = SES?.log ? null : SES?.after; endSessionUI(); SES=null; if(after) eval(after); else go(curTab);
 }
 function endSessionUI(){ stopAudio(); if(typeof sayStop==="function") sayStop(); document.body.classList.remove("in-session"); }
 function sessionTop(){
   const p = SES.k / SES.queue.length * 100;
-  return `<div class="stop"><button class="x" onclick="quitSession()" aria-label="Quitter">${ic("close")}</button><div class="bar grow"><i style="width:${p}%"></i></div>${SES.combo>=3?`<span class="combo">${ic("flame")} ${SES.combo}</span>`:""}</div>`;
+  return `<h1 class="vh">${esc(SES.title||"Séance")}</h1><div class="stop"><button class="x" onclick="quitSession()" aria-label="Quitter">${ic("close")}</button><div class="bar grow"><i style="width:${p}%"></i></div>${SES.combo>=3?`<span class="combo">${ic("flame")} ${SES.combo}</span>`:""}</div>`;
 }
 function renderStep(){
   if(SES.k >= SES.queue.length) return finishSession();
@@ -207,10 +207,10 @@ function renderStep(){
   if(kind==="build"){ CUR.built=[]; body = `<div class="build ar" id="built"></div><div class="tiles ar">${q.tiles.map((t,j)=>`<button class="tile" id="tl${j}" onclick="tileTap(${j})">${t}</button>`).join("")}</div><div class="center"><button class="btn ghost" onclick="tileUndo()">↶ Effacer</button></div>`; }
   if(kind==="order"){ CUR.ord=[]; CUR.sh=shuffle(q.items); body = `<div id="ordd" class="ordd"></div><div class="ordl">${CUR.sh.map((x,j)=>`<button class="ordi ar" id="or${j}" onclick="ordTap(${j})">${x.h}</button>`).join("")}</div>`; }
   if(kind==="mcq" || kind==="build" || kind==="order") body += `<div class="center"><button class="btn ghost sm idkb" onclick="dontKnow()">${ic("bulb")} Je ne sais pas</button></div>`;
-  if(kind==="say") body = `<div id="saybox" class="saybox"></div><div class="center" id="sayb"><button class="btn mic-s" onclick="sayQ()">${ic("mic")} Appuie, puis dis-le</button>${q.play?` <button class="btn ghost" onclick="CUR.play()">${ic("speaker")} Son nom</button>`:""}
-    <br><button class="btn ghost sm" onclick="sayStop();SES.noSay=true;nextStep()">Je ne peux pas parler maintenant</button></div>`;
+  if(kind==="say") body = `<div id="saybox" class="saybox"></div><div class="center" id="sayb"><div class="saypair">${q.play?`<button class="say sm2" onclick="CUR.play()" aria-label="Écouter le modèle">${ic("speaker")}</button>`:""}<button class="say big" onclick="sayQ()" aria-label="Parler au micro">${ic("mic")}</button></div>
+    <p class="saylbl" id="saylbl">Appuie sur le micro, puis dis-le</p><button class="lnk" onclick="sayStop();SES.noSay=true;nextStep()">Je ne peux pas parler maintenant</button></div>`;
   if(kind==="self") body = `<div id="rev"></div><div class="center" id="revb"><button class="btn" onclick="selfReveal()">👁 Vérifier</button>${q.refs && window.isSecureContext ? ` <button class="btn mic-s" onclick="selfMic()">${ic("mic")} Réciter au micro</button>` : ""}</div>`;
-  toTop(); $("#app").innerHTML = `<div class="session">${sessionTop()}<div class="qbox">${q.prompt}${body}</div><div id="fb" class="fb"></div></div>`;
+  toTop(); $("#app").innerHTML = `<div class="session">${sessionTop()}<div class="qbox">${q.prompt}${body}</div><div id="fb" class="fb" aria-live="polite"></div></div>`;
   if(q.play && !q.silent) setTimeout(()=>{ if(CUR===q) q.play(); }, 250);
 }
 function renderTeach(card){
@@ -259,12 +259,12 @@ function result(ok, partialIds){
   else { SES.ko++; SES.combo=0; sfx(CUR.idk ? "tap" : "ko");
     if(!step.requeued && !SES.noRequeue && step.type!=="say"){ SES.queue.splice(Math.min(SES.queue.length, SES.k+4), 0, Object.assign({}, step, {requeued:true, pool:null})); } }
   save();
-  const praise = S.set.kid ? pick(["Bravo ! ⭐","Super ! 🎉","Génial ! 🌟","Trop fort ! 💪","Mâ shâ' Allâh ! ✨"]) : pick(["Excellent !","Bravo !","Parfait !","Très bien !","Mâ shâ' Allâh !","Bien joué !"]);
+  const praise = S.set.kid ? pick(["Bravo ! ⭐","Super ! 🎉","Génial ! 🌟","Trop fort ! 💪","Mâ shâ' Allâh ! ✨"]) : "C'est ça";
   const ex = (CUR.wrongNote && !ok ? `<div class="exp wn">${CUR.wrongNote}</div>` : "") + (CUR.explain ? `<div class="exp">${CUR.explain}</div>` : "");
   $(".idkb")?.remove();
   const fb = $("#fb");
   fb.className = "fb on " + (ok?"good":CUR.idk?"idk":"bad");
-  fb.innerHTML = `<div class="fbh">${ok?ic("check")+" "+praise:CUR.idk?ic("bulb")+" Pas de souci, voici la réponse":ic("close")+" Pas tout à fait"}${CUR.play?` <button class="say sm" onclick="CUR.play()" aria-label="Écouter">${ic("speaker")}</button>`:""}</div>${ok&&!CUR.step.type?.startsWith("h")?"":ex}<button class="btn wide ${ok||CUR.idk?"":"red"}" id="cont" onclick="nextStep()">Continuer</button>`;
+  fb.innerHTML = `<div class="fbh">${ok?ic("check")+" "+praise:CUR.idk?ic("bulb")+" Pas de souci, voici la réponse":ic("close")+" Pas tout à fait"}${CUR.play?` <button class="say sm" onclick="CUR.play()" aria-label="Écouter">${ic("speaker")}</button>`:""}</div>${ok&&!CUR.step.type?.startsWith("h")?"":ex}<button class="btn wide" id="cont" onclick="nextStep()">Continuer</button>`;
   if(ok && CUR.play && CUR.silent) CUR.play();
   $("#cont").focus();
 }
@@ -303,7 +303,7 @@ function sayQ(){
   sayStart(q.target, $("#saybox"), r=>{
     if(CUR!==q) return;
     if(r.ok){ q.answered = true; return result(true); }
-    $("#sayb").hidden = false; $("#sayb .mic-s").innerHTML = `${ic("mic")} Réessayer`;
+    $("#sayb").hidden = false; $("#saylbl").textContent = "Appuie pour réessayer";
     if(r.ok===false && q.tries>=2 && !$("#saynext")) $("#sayb").insertAdjacentHTML("beforeend", ` <button class="btn ghost sm" id="saynext" onclick="CUR.answered=true;result(false)">Continuer</button>`);
   });
 }
@@ -328,12 +328,14 @@ function finishSession(){
   const after = SES.after;
   const gained = (SES.xp||0)+bonus, g1 = Math.min(1, xpToday()/S.goal), g0 = Math.min(1, Math.max(0, xpToday()-gained)/S.goal), st = streak();
   $("#app").innerHTML = `<div class="done-screen">
-    <div class="stars pop">${[0,1,2].map(j=>ic("star",j<stars?"on":"")).join("")}</div>
-    <h2>${stars===3?"Parfait !":stars===2?"Très bien !":"Session terminée"}</h2>
-    <p class="mut">${SES.title||""} · ${pick(["Bientôt, chaque lettre du Coran que tu liras te vaudra une récompense.","Petit à petit, on remplit le vase.","La régularité vaut mieux que la quantité.","Continue ainsi, tu progresses !"])}</p>
-    <div class="card goal fin"><div class="ring" id="finring" style="--p:${g0*100}"><span><b id="finxp">+0</b><small>XP</small></span></div><div class="grow"><div class="gt">${g1>=1?"Objectif du jour atteint":`Objectif : ${xpToday()} / ${S.goal} XP`}</div><p>${st?`${ic("flame")} Série de <b>${st} jour${st>1?"s":""}</b>${goalNow?" · bravo, la série continue !":""}`:"Reviens demain pour lancer ta série."}</p></div></div>
-    <div class="kpis"><div><b>${acc}%</b><small>Précision</small></div><div><b>${SES.best}</b><small>Meilleure série</small></div><div><b>${total}</b><small>Questions</small></div><div><b>${mins} min</b><small>Durée</small></div></div>
-    ${SES.lesson && nextLesson() && nextLesson().id!==SES.lesson ? `<button class="btn wide" onclick="startLesson('${nextLesson().id}')">Leçon suivante : ${nextLesson().title} ›</button><button class="btn ghost wide" data-back onclick="${after||"go('today')"}">Plus tard</button>` : `<button class="btn wide" data-back onclick="${after||"go('today')"}">Continuer</button>`}
+    ${S.set.kid ? `<div class="stars pop">${[0,1,2].map(j=>ic("star",j<stars?"on":"")).join("")}</div>` : `<div class="donemark pop">${ic("check")}</div>`}
+    <h2>${S.set.kid ? (stars===3?"Parfait !":stars===2?"Très bien !":"Session terminée") : SES.lesson ? "Leçon terminée" : "Séance terminée"}</h2>
+    ${SES.lesson && SES.title ? `<p class="donelearn">Tu as travaillé : <b>${SES.title}</b></p>` : ""}
+    <p class="mut">${SES.lesson ? "" : (SES.title||"") + " · "}${pick(["Chaque lettre apprise te rapproche de la lecture du Coran.","Petit à petit, on remplit le vase.","La régularité vaut mieux que la quantité.","Continue ainsi, tu progresses !"])}</p>
+    <div class="card goal fin"><div class="ring" id="finring" style="--p:${g0*100}"><span>${S.set.kid ? `<b id="finxp">+0</b><small>XP</small>` : `<b>${Math.round(g1*100)}%</b><small>du jour</small>`}</span></div><div class="grow"><div class="gt">${g1>=1?"Objectif du jour atteint":S.set.kid?`Objectif : ${xpToday()} / ${S.goal} XP`:"Objectif du jour en cours"}</div><p>${st?`${ic("flame")} Série de <b>${st} jour${st>1?"s":""}</b>${goalNow?" · bravo, la série continue !":""}`:"Reviens demain pour lancer ta série."}</p></div></div>
+    <div class="kpis"><div><b>${SES.ok} / ${total}</b><small>Justes</small></div><div><b>${total}</b><small>Questions</small></div><div><b>${mins} min</b><small>Durée</small></div></div>
+    ${SES.lesson && total && acc < 60 ? `<p class="small mut">Moins de 6 réponses justes sur 10 : refaire la leçon maintenant aide à bien la fixer.</p><button class="btn wide" onclick="startLesson('${SES.lesson}')">${ic("refresh")} Refaire cette leçon</button><button class="btn ghost wide" data-back onclick="${nextLesson() && nextLesson().id!==SES.lesson ? `startLesson('${nextLesson().id}')` : after||"go('today')"}">Continuer quand même</button>`
+      : SES.lesson && nextLesson() && nextLesson().id!==SES.lesson ? `<button class="btn wide" onclick="startLesson('${nextLesson().id}')">Leçon suivante : ${nextLesson().title} ›</button><button class="btn ghost wide" data-back onclick="${after||"go('today')"}">Plus tard</button>` : `<button class="btn wide" data-back onclick="${after||"go('today')"}">Continuer</button>`}
   </div>`;
   LAST_SES = SES; SES = null;
   // animations : XP qui défilent, anneau de l'objectif qui se remplit

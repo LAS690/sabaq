@@ -67,7 +67,7 @@ function rvHL(k, scroll){
 /* Dessine la page p dans el (appelé par readMode) */
 async function mushafDraw(p, el, refs){
   const ed = mEd(); MRV = {};
-  el.innerHTML = `${mHideBarHTML()}<div class="mpage"><div class="msvg" id="msvg"><div class="mload">${ic("quran")}<span>Page ${p}…</span></div></div></div>${rpnHTML(p)}${frOn() ? `<div class="rfr"><h3 class="sec sm">Traduction des sens · page ${p}</h3>${refs.map(r=>`<div class="rfrv"><span class="vn">${SUR(r[0]).name} ${r[1]}</span>${frHTML(r)}</div>`).join("")}<p class="frsrc">${FR_SRC}</p></div>` : ""}<p class="msrc">Mushaf ${ed === "warsh" ? "Warsh" : "Ḥafṣ"} du Complexe du Roi Fahd · pages : quran.ws</p>`;
+  el.innerHTML = `${mHideBarHTML()}<div class="mpage"><div class="msvg" id="msvg"><div class="mload">${ic("quran")}<span>Page ${p}…</span></div></div></div>${rpnHTML(p)}${frOn() ? `<div class="rfr"><h2 class="sec sm">Traduction des sens · page ${p}</h2>${refs.map(r=>`<div class="rfrv"><span class="vn">${SUR(r[0]).name} ${r[1]}</span>${frHTML(r)}</div>`).join("")}<p class="frsrc">${FR_SRC}</p></div>` : ""}<p class="msrc">Mushaf ${ed === "warsh" ? "Warsh" : "Ḥafṣ"} du Complexe du Roi Fahd · pages : quran.ws</p>`;
   let svg;
   try{ svg = await mSvg(ed, p); }
   catch(e){ if(RD.p === p) $("#msvg").innerHTML = `<div class="mload"><span>Page indisponible hors connexion.</span><button class="btn ghost sm" onclick="readMode(${p})">Réessayer</button></div>`; return; }
@@ -99,7 +99,9 @@ async function mushafDraw(p, el, refs){
    dans les zones des versets dévoilés (clipPath). Les zones de verset restent au-dessus pour le toucher. */
 const MNS = "http://www.w3.org/2000/svg", XNS = "http://www.w3.org/1999/xlink";
 const mHideOn = () => RD.ctx === "learn" && !!S.set.mhide;      // versets cachés : seulement en révision (Apprendre)
-const mHideBarHTML = () => mHideOn() ? `<div class="mbar" onclick="event.stopPropagation()"><button class="btn ghost sm" onclick="mShowAll(true)">${ic("eye")} Tout dévoiler</button><button class="btn ghost sm" onclick="mShowAll(false)">${ic("eyeoff")} Tout recacher</button></div>` : "";
+/* v4.1 : un seul réglage, en haut de la page : versets cachés ou visibles (re-toucher « Cachés » recache tout) */
+const mHideBarHTML = () => RD.ctx === "learn" ? `<div class="mbar seg" onclick="event.stopPropagation()"><button class="${mHideOn()?"on":""}" onclick="mHideSet(true)">${ic("eyeoff")} Cachés</button><button class="${mHideOn()?"":"on"}" onclick="mHideSet(false)">${ic("eye")} Visibles</button></div>` : "";
+function mHideSet(v){ if(mHideOn() !== v) return mHideToggle(); if(v) mShowAll(false); }
 const mEl = (n, at = {}) => { const e = document.createElementNS(MNS, n); for(const k in at) e.setAttribute(k, at[k]); return e; };
 function mBlurSetup(root){
   const polys = new Set(root.querySelectorAll(".ayahPolygon"));
@@ -160,6 +162,6 @@ async function mushafToggle(){
     if(!S.mushafTip){ S.mushafTip = 1; save(); toast(`${ic("quran")} Page du Mushaf : touche un verset pour l'entendre. Le bouton ${ic("text")} revient au texte.`); }
   }
   if(typeof use === "function") use("mushaf-" + S.set.mview);
-  const b = $("#rdview"); if(b){ b.innerHTML = ic(mushafOn() ? "text" : "quran"); b.setAttribute("aria-label", mushafOn() ? "Afficher le texte" : "Afficher la page du Mushaf"); }
+  const b = $("#rdview"); if(b){ b.innerHTML = ic(mushafOn() ? "text" : "quran"); b.setAttribute("aria-label", mushafOn() ? "Afficher le texte" : "Afficher la page du Mushaf"); b.dataset.l = mushafOn() ? "Texte" : "Mushaf"; }
   readMode(RD.p);
 }

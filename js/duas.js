@@ -30,6 +30,9 @@ function duaPlay(url){
   stopAudio(); const tk = audioToken; setPlaying(true);
   playUrl(url).then(ok=>{ if(tk===audioToken){ setPlaying(false); if(!ok) toast("Audio indisponible (connexion ?)"); } });
 }
+/* Icônes au trait à la place des emoji des catégories (même famille que le reste de l'app) */
+const DUA_IC = {"☀️":"spark","🌅":"today","🌇":"dusk","🌙":"moon","🌛":"calendar","🏠":"home","📖":"quran","🕌":"dua","🤲":"heart","🧭":"globe"};   // une icône différente par catégorie
+const duaIc = e => ic(DUA_IC[e] || "dua");
 /* ---------- Recherche dans les invocations ---------- */
 let duaQuery = "";
 function duaFind(q){
@@ -42,7 +45,7 @@ function duaFind(q){
 function duaSearchDraw(){
   const r = duaFind(duaQuery), box = $("#dsearch"), cats = $("#dcats"); if(!box) return;
   cats.hidden = !!duaQuery.trim();
-  box.innerHTML = !duaQuery.trim() ? "" : r.length ? `<div class="slist">${r.slice(0,40).map(({c,it,k})=>`<button class="srow" onclick="duaOpen('${c.id}',${k})"><span class="sn dcat">${c.e}</span><span class="grow"><b>${it.t}</b><small>${c.t}${it.n>1?` · × ${it.n}`:""}</small></span></button>`).join("")}</div>`
+  box.innerHTML = !duaQuery.trim() ? "" : r.length ? `<div class="slist">${r.slice(0,40).map(({c,it,k})=>`<button class="srow" onclick="duaOpen('${c.id}',${k})"><span class="sn dcat">${duaIc(c.e)}</span><span class="grow"><b>${it.t}</b><small>${c.t}${it.n>1?` · × ${it.n}`:""}</small></span></button>`).join("")}</div>`
     : `<p class="mut center">Aucune invocation trouvée.</p>`;
 }
 async function duaOpen(cat, k){ await duaList(cat); const e = $("#dua"+k); if(e){ e.classList.add("open"); e.scrollIntoView({block:"center"}); e.classList.add("flash"); } }
@@ -50,10 +53,10 @@ async function duaOpen(cat, k){ await duaList(cat); const e = $("#dua"+k); if(e)
 /* ---------- Onglet ---------- */
 function duasView(){
   const now = duaCat(duaNow()), done = duaDone(now.id);
-  $("#app").innerHTML = largeTitle("Invocations", "Adhkâr du quotidien") + `
-  <div class="card goal duanow"><div class="dn-e">${now.e}</div><div class="grow"><div class="gt">${now.id==="coucher"?"Avant de dormir":"Adhkâr du "+now.t.toLowerCase()}</div>
+  $("#app").innerHTML = largeTitle("Douas", "Invocations et adhkâr du quotidien") + `
+  <div class="card goal duanow"><div class="dn-e">${duaIc(now.e)}</div><div class="grow"><div class="gt">${now.id==="coucher"?"Avant de dormir":"Adhkâr du "+now.t.toLowerCase()}</div>
     <p>${done ? "Fait aujourd'hui, qu'Allah l'accepte. Tu peux les relire." : now.sub}</p>
-    <button class="btn wide light" onclick="duaSession('${now.id}')">${done?ic("refresh")+" Relire":ic("play")+" Commencer"} · ${now.items.length} invocations</button></div></div>
+    <button class="btn wide light" onclick="duaSession('${now.id}')">${done?ic("refresh")+" Relire":ic("play")+" Commencer"} (${now.items.length})</button></div></div>
   <div class="duagrid">
     <button class="card dtile" onclick="tasbih()"><span class="tileic" style="--t:#30b0c7">${ic("spark")}</span><b>Tasbîḥ</b><small>Compter sur les doigts, en touchant ou en parlant</small></button>
     <button class="card dtile" onclick="dmList()"><span class="tileic" style="--t:#af52de">${ic("brain")}</span><b>Par cœur</b><small>${dmCount()} apprise${dmCount()>1?"s":""}${dmDue().length?` · <b class="warn">${dmDue().length} à réviser</b>`:""}</small></button>
@@ -61,9 +64,9 @@ function duasView(){
   <div class="dtools"><button class="lnk" onclick="remindView('douas')">${ic("calendar")} Rappels</button><button class="lnk" onclick="dcarView()">${ic("car")} Écouter mes douas apprises</button></div>
   <input class="search" type="search" placeholder="Rechercher : pluie, voyage, colère, sommeil…" value="${esc(duaQuery)}" oninput="duaQuery=this.value;duaSearchDraw()">
   <div id="dsearch"></div>
-  <div id="dcats"><h3 class="sec">Par moment</h3>
-  <div class="dcgrid">${DUA_CATS.map(c=>`<button class="card dcg" onclick="duaList('${c.id}')"><span class="dce">${c.e}</span><b>${c.t}</b><small>${c.items.length} invocation${c.items.length>1?"s":""}${duaDone(c.id)?` · <span class="okc">${ic("check")} fait</span>`:""}</small></button>`).join("")}</div></div>
-  <p class="foot" style="text-align:left">Audio : enregistrements de « Ḥiṣn al-Muslim » (hisnmuslim.com) pour les invocations dont le texte correspond, et récitant choisi pour celles du Coran. Invocations du Coran et de hadiths jugés authentiques ou bons par les savants, avec leur source (recueils de hadiths, numérotation usuelle) ; les quelques mérites d'authenticité discutée sont signalés. Dans l'esprit du recueil « Ḥiṣn al-Muslim ». Traductions : Hamidullah (éd. du Complexe du Roi Fahd) pour le Coran, « La Citadelle du Musulman » (éd. Message des deux Saintes Mosquées) pour les invocations. Les explications sont faites pour comprendre : en cas de doute, demande à une personne de science.</p>`;
+  <div id="dcats"><h2 class="sec">Par moment</h2>
+  <div class="dcgrid">${DUA_CATS.map(c=>`<button class="card dcg" onclick="duaList('${c.id}')"><span class="dce">${duaIc(c.e)}</span><b>${c.t}</b><small>${c.items.length} invocation${c.items.length>1?"s":""}${duaDone(c.id)?` · <span class="okc">${ic("check")} fait</span>`:""}</small></button>`).join("")}</div></div>
+  <details class="small how dsrcs"><summary>Sources et authenticité</summary><p>Audio : enregistrements de « Ḥiṣn al-Muslim » (hisnmuslim.com) pour les invocations dont le texte correspond, et récitant choisi pour celles du Coran. Invocations du Coran et de hadiths jugés authentiques ou bons par les savants, avec leur source (recueils de hadiths, numérotation usuelle) ; les quelques mérites d'authenticité discutée sont signalés. Dans l'esprit du recueil « Ḥiṣn al-Muslim ». Traductions : Hamidullah (éd. du Complexe du Roi Fahd) pour le Coran, « La Citadelle du Musulman » (éd. Message des deux Saintes Mosquées) pour les invocations. Les explications sont faites pour comprendre : en cas de doute, demande à une personne de science.</p></details>`;
 }
 
 /* ---------- Une catégorie ---------- */
@@ -114,8 +117,9 @@ function duaStep(){
       <p class="dsrc small"><span>${it.src}</span></p>
     </div>
     <div class="fb on neutral dctl">
+      <span class="dside">${it.q?`<button class="btn ghost sm" onclick="playRefs(${JSON.stringify(it.q)})">${ic("speaker")} Écouter</button>`:duaAudioUrl(it, DS.id)?`<button class="btn ghost sm" onclick="duaPlay('${duaAudioUrl(it, DS.id)}')">${ic("speaker")} Écouter</button>`:""}</span>
       <button class="dcount" onclick="duaTap()" aria-label="Compter"><span id="dcn">${DS.n}</span><small>/ ${it.n}</small></button>
-      <div class="row center">${it.q?`<button class="btn ghost sm" onclick="playRefs(${JSON.stringify(it.q)})">${ic("speaker")} Écouter</button>`:duaAudioUrl(it, DS.id)?`<button class="btn ghost sm" onclick="duaPlay('${duaAudioUrl(it, DS.id)}')">${ic("speaker")} Écouter</button>`:""}<button class="btn ghost sm" onclick="duaNext()">Suivante ${ic("chev")}</button></div>
+      <span class="dside r"><button class="btn ghost sm" onclick="duaNext()">Suivante ${ic("chev")}</button></span>
     </div></div>`;
   toTop();
 }
@@ -133,8 +137,8 @@ function duaFinish(){
   use("adhkar");
   S.adhkar = S.adhkar || {}; S.adhkar[today()] = Object.assign(S.adhkar[today()]||{}, {[id]:1});
   if(first) addXP(4); save(); sfx("win");
-  $("#app").innerHTML = `<div class="done-screen"><div class="dn-big">${c.e}</div><h2>${c.t} : terminé</h2>
-    <p class="mut">Qu'Allah accepte tes invocations.${first?" +4 XP":""}</p>
+  $("#app").innerHTML = `<div class="done-screen"><div class="dn-big">${duaIc(c.e)}</div><h2>${c.t} : terminé</h2>
+    <p class="mut">Qu'Allah accepte tes invocations.${first&&S.set.kid?" +4 XP":""}</p>
     <button class="btn wide" data-back onclick="go('douas')">Continuer</button></div>`;
   toTop();
 }

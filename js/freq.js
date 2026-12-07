@@ -16,7 +16,7 @@ const freqCover = k => FREQ.slice(0,k).reduce((s,x)=>s+x.n,0) / (FREQ.reduce((s,
 async function freqView(){
   setTab("learn"); await freqLoad();
   const known = freqKnown();
-  $("#app").innerHTML = `${back("learnTab('train')","Réviser")}${largeTitle("100 mots", "Les plus fréquents du Coran")}
+  $("#app").innerHTML = `${back("learnTab('train')","À revoir")}${largeTitle("100 mots", "Les plus fréquents du Coran")}
   <div class="card center"><div class="bignum">${Math.round(FREQ_COVER*100)} %</div>
     <p class="mut">des mots du Coran sont l'un de ces 100 mots (avec leurs variantes).</p>
     <div class="bar"><i style="width:${known}%"></i></div><p class="small mut">${known} mots maîtrisés · avec eux tu reconnais déjà ${Math.round(freqCover(known)*100)} % du texte</p></div>
@@ -57,7 +57,7 @@ function freqDraw(){
     ${q.type==="ear" ? `<div class="center"><button class="say big" onclick="playWord(${q.x.ref.join(",")})" aria-label="Écouter">${ic("speaker")}</button></div>` : ""}
     <div class="opts g2">${q.opts.map((o,j)=>`<button class="opt ar" onclick="freqAnswer(${j},this)">${o.ar}</button>`).join("")}</div>`;
   body += `<div class="center"><button class="btn ghost sm idkb" onclick="freqAnswer(-1)">${ic("bulb")} Je ne sais pas</button></div>`;
-  toTop(); $("#app").innerHTML = `<div class="session">${top}<div class="qbox">${body}</div><div id="fb" class="fb"></div></div>`;
+  toTop(); $("#app").innerHTML = `<div class="session">${top}<div class="qbox">${body}</div><div id="fb" class="fb" aria-live="polite"></div></div>`;
   if(q.type==="ear") setTimeout(()=>{ if(FQ && FQ.Q[FQ.i]===q) playWord(...q.x.ref); }, 300);
   toTop();
 }

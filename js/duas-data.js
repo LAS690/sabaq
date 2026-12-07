@@ -140,7 +140,7 @@ const DUA_CATS = [
   {id:"sick", t:"En visitant un malade", ar:"لَا بَأْسَ، طَهُورٌ إِنْ شَاءَ اللَّهُ", n:1, fr:"Ce n'est rien : (c'est) une purification, si Allah le veut.", src:"al-Bukhârî 3616", ex:""},
   {id:"pain", t:"Pour une douleur", ar:"بِسْمِ اللَّهِ (٣) — أَعُوذُ بِاللَّهِ وَقُدْرَتِهِ مِنْ شَرِّ مَا أَجِدُ وَأُحَاذِرُ (٧)", n:1, fr:"Poser la main sur l'endroit douloureux : « au nom d'Allah » trois fois, puis sept fois : « je me protège par Allah et Sa puissance du mal que je ressens et que je redoute ».", src:"Muslim 2202", ex:""},
  ]},
- {id:"ramadan", t:"Jeûne et Ramadan", e:"🌙", sub:"Rupture du jeûne, Laylat al-Qadr", items:[
+ {id:"ramadan", t:"Jeûne et Ramadan", e:"🌛", sub:"Rupture du jeûne, Laylat al-Qadr", items:[
   {id:"iftar", t:"À la rupture du jeûne", ar:"ذَهَبَ الظَّمَأُ، وَابْتَلَّتِ الْعُرُوقُ، وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ", n:1, fr:"La soif est partie, les veines sont humectées et la récompense est acquise, si Allah le veut.", src:"Abû Dâwûd 2357", ex:"Ce que le Prophète ﷺ disait quand il rompait son jeûne."},
   {id:"qadr", t:"Laylat al-Qadr", ar:"اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي", n:1, fr:"Ô Allah, Tu es Celui qui efface les fautes, Tu aimes effacer : efface donc mes fautes.", src:"at-Tirmidhî 3513 ; Ibn Mâjah 3850", ex:"Ce que le Prophète ﷺ a conseillé à ʿÂ'isha de dire si elle trouvait la Nuit du Destin."},
  ]},

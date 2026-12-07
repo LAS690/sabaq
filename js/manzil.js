@@ -60,7 +60,7 @@ function manzilView(){ mzTok++;
     <div class="mzlist">${m.units.map((u,i)=>`<button class="dmrow" onclick="mzStep(${i})"><span class="grow"><b>${mzTitle(u)}</b><small>${mzSub(u)}</small></span>${mzMark(mzQ(u))}${ic("chev")}</button>`).join("")}</div>
     <button class="btn wide big" onclick="mzStep(${nx<0?0:nx})">${ic(nx<0?"refresh":"play")} ${nx<0 ? "Réciter à nouveau" : nd ? `Continuer · portion ${nx+1} sur ${m.units.length}` : "Réciter mon manzil"}</button>
     </div>
-    <h3 class="sec">Autres façons de le faire</h3>
+    <h2 class="sec">Autres façons de le faire</h2>
     <div class="group inset">
       <button class="set link" onclick="mzListen()"><span>${ic("speaker")} Écouter tout le manzil du jour</span></button>
       ${m.done ? "" : `<button class="set link" onclick="mzDone()"><span>${ic("check")} Je l'ai déjà récité (prière, avec quelqu'un…)</span></button>`}
@@ -144,7 +144,7 @@ function mzWeakHTML(){
   const w = mzWeak(); const H = mzSet().hist || {};
   const last30 = Array.from({length:30},(_,k)=>addDays(today(),-k)).filter(d=>mzSet().done[d]).length;
   if(!w.length && !Object.keys(H).length) return "";
-  return `<h3 class="sec">À consolider</h3>
+  return `<h2 class="sec">À consolider</h2>
   ${w.length ? `<div class="card mzlist">${w.map(({u,h})=>`<button class="dmrow" onclick="mzPractice('${u.key}')"><span class="grow"><b>${mzTitle(u)}</b><small>${mzSub(u)} · ${[h.o?`oublié ${h.o} fois`:"", h.h?`hésitant ${h.h} fois`:""].filter(Boolean).join(", ")} sur ${h.n}</small></span>${mzMark(h.q)}${ic("chev")}</button>`).join("")}</div>`
     : `<div class="info">Aucune portion fragile pour l'instant, mâ shâ' Allâh.</div>`}
   <p class="small mut" style="margin:0 4px 14px">Manzil fait ${last30} jour${last30>1?"s":""} sur les 30 derniers. Touche une portion pour la retravailler (écoute, répétition, micro).</p>`;
@@ -157,7 +157,7 @@ function mzEnd(){ mzTok++;
   const weak = m.units.map((u,i)=>[u,i]).filter(([u])=>mzQ(u)!=null && mzQ(u)<2);
   $("#app").innerHTML = `<div class="session">${fullTop("manzilView()", "Manzil du jour", 100)}<div class="card center"><div class="stars">${ic("trophy","on")}</div><h2>Manzil du jour terminé</h2>
     <p class="mut">${m.refs.length} verset${m.refs.length>1?"s":""} récité${m.refs.length>1?"s":""}, qu'Allah te les fasse garder.</p></div>
-    ${weak.length ? `<h3 class="sec">À retravailler</h3><div class="card mzlist">${weak.map(([u,i])=>`<button class="dmrow" onclick="mzStep(${i})"><span class="grow"><b>${mzTitle(u)}</b><small>${mzSub(u)} · ${mzQ(u)===0?"oublié":"hésitant"}</small></span>${mzMark(mzQ(u))}${ic("chev")}</button>`).join("")}</div>
+    ${weak.length ? `<h2 class="sec">À retravailler</h2><div class="card mzlist">${weak.map(([u,i])=>`<button class="dmrow" onclick="mzStep(${i})"><span class="grow"><b>${mzTitle(u)}</b><small>${mzSub(u)} · ${mzQ(u)===0?"oublié":"hésitant"}</small></span>${mzMark(mzQ(u))}${ic("chev")}</button>`).join("")}</div>
       <p class="small mut" style="margin:0 4px 12px">Réécoute-les, puis récite-les à nouveau.${weak.some(([u])=>mzQ(u)===0)?" Les passages oubliés reviennent aussi demain dans tes récitations.":""}</p>` : ""}
     <button class="btn wide" onclick="manzilView()">Terminer</button></div>`;
   toTop();

@@ -179,7 +179,7 @@ function readHomeOld(){
     ${g ? `<div class="sp" style="margin-top:12px"><small class="mut">Aujourd'hui : <b>${n}/${g}</b> page${g>1?"s":""}</small><small class="mut">Khatm : page ${last||0}/604</small></div><div class="bar thin"><i style="width:${Math.min(1,n/g)*100}%"></i></div>` : ""}
     ${S.read.marks.length?`<div class="marks">${S.read.marks.slice(0,12).map(p=>`<button onclick="readMode(${p})">${ic("bookmarkon")} p. ${p} <small>${SUR(pageRefs(p)[0][0]).name}</small></button>`).join("")}</div>`:""}
   </div>
-  <h3 class="sec">Lire un endroit précis</h3>
+  <h2 class="sec">Lire un endroit précis</h2>
   <div class="seg">${[["surah","Sourate"],["juz","Juz"],["page","Page"]].map(([k,l])=>`<button class="${readPick===k?"on":""}" onclick="readPick='${k}';readHome()">${l}</button>`).join("")}</div>
   <div id="rpick"></div>
   <div class="group inset"><label class="set"><span>Objectif de lecture</span><select onchange="S.read.goal=+this.value;save();readHome()">${opt}</select></label></div>`;

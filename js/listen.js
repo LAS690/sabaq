@@ -15,7 +15,8 @@ const lnRec = () => lnRecs().some(r => r[0] === LN().rec) ? LN().rec : curRec();
 /* « Maḥmûd Khalîl al-Ḥuṣarî · Mujawwad » → nom + style ; « ʿAlî al-Ḥudhayfî (Médine) » → nom + (Médine) */
 function lnName(id){
   const l = recName(id), [a, b] = l.split(" · "), m = a.match(/^(.*?)\s*\((.*)\)$/);
-  return m ? [m[1], [m[2], b].filter(Boolean).join(" · ")] : [a, b || ""];
+  const hint = {"Murattal":"Murattal · posé, au rythme régulier", "Mujawwad":"Mujawwad · lent et mélodieux"};   // le jargon expliqué en une ligne
+  return m ? [m[1], [m[2], b].filter(Boolean).join(" · ")] : [a, hint[b] || b || ""];
 }
 function lnAvatar(id, big){
   const [n] = lnName(id);
@@ -31,18 +32,20 @@ function lnFavToggle(id, ev){
   document.querySelectorAll(`[data-fav="${CSS.escape(id)}"]`).forEach(b => { b.classList.toggle("on", lnFav(id)); b.innerHTML = ic(lnFav(id) ? "star" : "star"); });
   if($("#lnlist")) listenHome();
 }
-const lnRow = id => { const [n, st] = lnName(id); return `<div class="lnrow" role="button" tabindex="0" onclick="listenRec('${id}')">${lnAvatar(id)}<span class="grow"><b>${n}</b><small>${st || "Récitation"}</small></span><button class="lnfav ${lnFav(id)?"on":""}" data-fav="${id}" onclick="lnFavToggle('${id}',event)" aria-label="${lnFav(id)?"Retirer des favoris":"Ajouter aux favoris"}">${ic("star")}</button></div>`; };
+/* le style (Murattal, Mujawwad, Muʿallim…) en pastille : deux lignes du même récitant se distinguent d'un coup d'œil */
+const lnStyle = st => { const m = (st || "").match(/^(Murattal|Mujawwad|Muʿallim)\b\s*(?:·\s*)?(.*)$/); return m ? `<small><span class="lnst">${m[1]}</span> ${m[2].replace(/^\((.*)\)$/, "$1")}</small>` : `<small>${st || "Récitation"}</small>`; };
+const lnRow = id => { const [n, st] = lnName(id); return `<div class="lnrow" role="button" tabindex="0" onclick="listenRec('${id}')">${lnAvatar(id)}<span class="grow"><b>${n}</b>${lnStyle(st)}</span><button class="lnfav ${lnFav(id)?"on":""}" data-fav="${id}" onclick="lnFavToggle('${id}',event)" aria-label="${lnFav(id)?"Retirer des favoris":"Ajouter aux favoris"}">${ic("star")}</button></div>`; };
 
 /* Onglet Coran › Écouter */
 function listenHome(){
   const el = $("#qsub"); if(!el) return;
   const L = LN(), favs = L.favs.filter(id => lnRecs().some(r => r[0] === id)), others = lnRecs().map(r => r[0]).filter(id => !favs.includes(id));
   const playing = NOW?.kind === "listen";
-  el.innerHTML = `${L.s ? `<div class="card lnres" role="button" onclick="listenResume()">${lnAvatar(lnRec())}<span class="grow"><small class="mut">${playing ? "En cours" : "Reprendre l'écoute"}</small><b>${SUR(L.s).name}</b><small>${playing ? "verset " + ((NOW.v||0)+1) + " · " : L.v ? "verset " + (L.v+1) + " · " : ""}${lnName(lnRec())[0]}</small></span><span class="lnplay">${ic(playing && PLAYING ? "pause" : "play")}</span></div>` : ""}
+  el.innerHTML = `${L.s ? `<div class="card lnres" role="button" onclick="listenResume()">${lnAvatar(lnRec())}<span class="grow"><small class="mut">${playing ? "En cours" : "Reprendre l'écoute"}</small><b>${SUR(L.s).name}</b><small>${playing ? "verset " + ((NOW.v||0)+1) + " · " : L.v ? "verset " + (L.v+1) + " · " : ""}${lnName(lnRec())[0]}</small></span><span class="lnplay">${ic(playing && PLAYING ? "pause" : "play")}</span></div>` : `<div class="card lnres" role="button" onclick="listenPlay(1,0).then(listenNow)">${lnAvatar(lnRec())}<span class="grow"><small class="mut">Commencer l'écoute</small><b>${SUR(1).name}</b><small>${lnName(lnRec())[0]}</small></span><span class="lnplay">${ic("play")}</span></div>`}
   <div id="lnlist">
-  ${favs.length ? `<h3 class="sec">Mes favoris</h3><div class="slist">${favs.map(lnRow).join("")}</div>` : ""}
-  <h3 class="sec">${favs.length ? "Les autres récitants" : "Récitants"}</h3>
-  <div class="slist">${others.map(lnRow).join("")}</div>
+  ${favs.length ? `<h2 class="sec">Mes favoris</h2><div class="slist">${favs.map(lnRow).join("")}</div>` : ""}
+  ${isWarsh() ? `<h2 class="sec">${favs.length ? "Les autres récitants" : "Récitants"}</h2><div class="slist">${others.map(lnRow).join("")}</div>`
+    : RECITER_GROUPS.map(([t, rs]) => { const ids = rs.map(r => r[0]).filter(id => others.includes(id)); return ids.length ? `<h2 class="sec">${t}</h2><div class="slist">${ids.map(lnRow).join("")}</div>` : ""; }).join("")}
   ${favs.length ? "" : `<p class="small mut center" style="margin-top:10px">Touche ${ic("star")} pour garder tes récitants préférés en haut.</p>`}
   </div>`;
 }

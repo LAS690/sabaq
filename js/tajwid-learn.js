@@ -64,11 +64,11 @@ function tjWordHTML(x, colors){
 function tajwidHTML(){
   const done = TJ_RULES.filter(L=>(S.tj||{})[L.id]>=6).length;
   return `<div class="card tjintro"><div class="sp"><b>Le tajwîd pas à pas</b><span class="pill">${done}/${TJ_RULES.length}</span></div>
-    <p class="small mut">Le tajwîd, c'est l'art de bien prononcer le Coran. Chaque leçon : la règle, des exemples à écouter dans les sourates courtes, puis un petit quiz. Les couleurs sont celles du Coran de l'app (réglage dans Moi).</p>
+    <p class="small mut">Le tajwîd, c'est l'art de bien prononcer le Coran. Chaque leçon : la règle, des exemples à écouter dans les sourates courtes, puis un petit quiz. Les couleurs sont celles du Coran de l'app (Moi › Réglages).</p>
     <div class="tjleg">${TJ_LEGEND.map(([k,l])=>`<span class="tjc tj-${k}"><i></i>${l}</span>`).join("")}</div>
     <p class="small mut">${TJ_LIMITS}</p>
     <p class="small tjsheikh">${SHEIKH}</p></div>
-  <div class="slist">${TJ_RULES.map((L,k)=>{ const sc = (S.tj||{})[L.id]; return `<button class="srow ${sc>=6?"done":""}" onclick="tjLesson('${L.id}')"><span class="sn tjn tj-${L.c}">${k+1}</span><span class="grow"><b>${L.t} <span class="ar tjar">${L.ar}</span></b><small>${tjAr(L.sub)}</small></span>${sc!=null?`<span class="st3">${[0,1,2].map(j=>ic("star",j<(sc>=8?3:sc>=6?2:1)?"on":"")).join("")}</span>`:ic("chev")}</button>`; }).join("")}</div>
+  <div class="slist">${TJ_RULES.map((L,k)=>{ const sc = (S.tj||{})[L.id]; return `<button class="srow ${sc>=6?"done":""}" onclick="tjLesson('${L.id}')"><span class="sn tjn tj-${L.c}">${k+1}</span><span class="grow"><b>${L.t} <span class="ar tjar">${L.ar}</span></b><small>${tjAr(L.sub)}</small></span>${sc!=null && S.set.kid ? `<span class="st3">${[0,1,2].map(j=>ic("star",j<(sc>=8?3:sc>=6?2:1)?"on":"")).join("")}</span>` : sc!=null ? `<span class="small mut nowrap">${sc}/8</span>` : ""}</button>`; }).join("")}</div>
   <button class="btn wide" onclick="tjQuiz()">${ic("target")} Quiz sur toutes les règles</button>`;
 }
 
@@ -86,7 +86,7 @@ async function tjLesson(id){
   <div class="shead"><div><h2>${L.t}</h2><small class="mut">${tjAr(L.sub)}</small></div><span class="ar sname">${L.ar}</span></div>
   <div class="card"><p>${tjAr(L.d)}</p><div class="tip"><b>Comment faire :</b> ${tjAr(L.how)}</div>
     <p class="small mut">Dans le Coran en couleur de l'app : <span class="tjc tj-${L.c}"><i></i>${TJ_LEGEND.find(t=>t[0]===L.c)[1]}</span></p></div>
-  <h3 class="sec">Exemples à écouter</h3>
+  <h2 class="sec">Exemples à écouter</h2>
   <div class="tjex">${shown.map(x=>`<div class="card tjx"><button class="tjw ar" onclick="playWord(${x.s},${x.a},${x.w+1})">${tjWordHTML(x, true)}</button>
     <div class="grow"><small class="mut">${SUR(x.s).name} ${x.a}</small><div class="row"><button class="btn ghost sm" onclick="playWord(${x.s},${x.a},${x.w+1})">${ic("speaker")} Le mot</button><button class="btn ghost sm" onclick="playRefs([[${x.s},${x.a}]])">${ic("play")} Le verset</button></div></div></div>`).join("")}</div>
   <p class="small mut">La lettre en couleur porte la règle. ${all.length} occurrences repérées dans al-Fâtiḥa et Juz ʿAmma.</p>
@@ -124,7 +124,7 @@ function tjDraw(){
       <p class="center small mut">${SUR(q.x.s).name} ${q.x.a}</p>`;
   }
   body += `<div class="center"><button class="btn ghost sm idkb" onclick="tjIdk()">${ic("bulb")} Je ne sais pas</button></div>`;
-  toTop(); $("#app").innerHTML = `<div class="session">${top}<div class="qbox">${body}</div><div id="fb" class="fb"></div></div>`;
+  toTop(); $("#app").innerHTML = `<div class="session">${top}<div class="qbox">${body}</div><div id="fb" class="fb" aria-live="polite"></div></div>`;
   toTop();
 }
 function tjIdk(){

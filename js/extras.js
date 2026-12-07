@@ -20,18 +20,18 @@ function haptic(kind="light"){
 }
 
 /* ---------- Couleur d'accent ---------- */
-const ACCENTS = [["vert","Émeraude","#0a9f72"],["bleu","Bleu","#007aff"],["or","Or","#c38a12"],["violet","Violet","#8e44ec"],["rose","Rose","#e0457b"]];
+const ACCENTS = [["vert","Émeraude","#077b58"],["bleu","Bleu","#0064d1"],["or","Or","#8a6007"],["violet","Violet","#8540e0"],["rose","Rose","#c02f62"]];
 function setAccent(a){ S.set.accent = a; save(); applySettings(); haptic(); $$(".accents button").forEach(b=>b.classList.toggle("on", b.dataset.a===a)); }
 const accentPicker = () => `<span class="accents">${ACCENTS.map(([k,l,c])=>`<button type="button" data-a="${k}" class="${(S.set.accent||"vert")===k?"on":""}" style="--sw:${c}" onclick="event.preventDefault();setAccent('${k}')" aria-label="${l}" title="${l}"></button>`).join("")}</span>`;
 
 /* ---------- Ma semaine (anneaux façon Activité) ---------- */
 function weekHTML(){
-  const t = today(), dow = (new Date(t+"T12:00").getDay()+6)%7, mon = addDays(t,-dow), st = streak();
-  const days = Array.from({length:7},(_,k)=>addDays(mon,k));
+  const t = today(), st = streak();
+  const days = Array.from({length:7},(_,k)=>addDays(t,k-6));   // les 7 derniers jours : la série se voit, même un lundi
   const best = Math.max(st, S.bestStreak||0); if(best > (S.bestStreak||0)){ S.bestStreak = best; save(); }
-  return `<div class="card week"><div class="sp"><b>Cette semaine</b><span class="small mut">${st ? `${ic("flame")} ${st} jour${st>1?"s":""} d'affilée` : "Commence ta série aujourd'hui"}${best>st?` · record ${best}`:""}</span></div>
-    <div class="wdays">${days.map((d,k)=>{ const x=S.days[d]||0, r=Math.min(1,x/S.goal), fz=S.frozen[d];
-      return `<div class="wd ${d===t?"today":""} ${d>t?"fut":""} ${r>=1?"full":""}" title="${d} : ${x} XP"><span class="wr" style="--p:${fz?100:r*100}" data-fz="${fz?1:""}">${fz?ic("snow"):r>=1?ic("check"):""}</span><small>${"LMMJVSD"[k]}</small></div>`; }).join("")}</div></div>`;
+  return `<div class="card week"><div class="sp"><b class="nowrap">7 derniers jours</b><span class="small mut">${st ? `${ic("flame")} ${st} jour${st>1?"s":""} d'affilée` : "Commence ta série aujourd'hui"}${best>st?` · record ${best}`:""}</span></div>
+    <div class="wdays">${days.map((d,k)=>{ const x=S.days[d]||0, r=Math.min(1,x/S.goal), fz=S.frozen[d] && S.set.kid;   // adulte : le jour protégé ne s'affiche pas
+      return `<div class="wd ${d===t?"today":""} ${d>t?"fut":""} ${r>=1?"full":""}" title="${d} : ${x} XP"><span class="wr" style="--p:${fz?100:r*100}" data-fz="${fz?1:""}">${fz?ic("snow"):r>=1?ic("check"):""}</span><small>${"DLMMJVS"[new Date(d+"T12:00").getDay()]}</small></div>`; }).join("")}</div></div>`;
 }
 
 /* ---------- Glisser (balayage horizontal) ---------- */
@@ -99,7 +99,7 @@ function dragSwipe(zone, getCard, next, prev, peek){
         if(s0.u){ const n = getCard(); n?.classList.remove("in-l","in-r"); }   // la voisine était déjà visible : pas de 2e animation
       }, 190);
     } else {
-      c.style.transition = "transform .35s cubic-bezier(.2,.9,.25,1.25)"; c.style.transform = "";
+      c.style.transition = "transform .35s cubic-bezier(.16,1,.3,1)"; c.style.transform = "";
       if(s0.u){ s0.u.style.transition = "opacity .3s"; s0.u.style.opacity = "0"; }
       setTimeout(()=>{ c.style.transition = c.style.willChange = ""; clean(s0); }, 360);
     }
@@ -212,7 +212,7 @@ function aqEnd(){ use("alphabet-test");
   const n = AQ.ids.length, miss = uniq(AQ.miss), xp = Math.ceil(AQ.ok/3);
   if(!AQ.paid){ AQ.paid = true; if(xp) addXP(xp); }
   fullScreen(`<div class="fs aq">${aqBar()}<div class="lcard in-l"><div class="bignum">${AQ.ok} / ${n}</div>
-    <p class="mut">${AQ.ok===n ? "Parfait, mâ shâ' Allâh !" : AQ.ok >= n*.7 ? "Très bien, encore un petit effort." : "Continue, ça vient à force de répéter."}${xp?` <b class="xpg">+${xp} XP</b>`:""}</p>
+    <p class="mut">${AQ.ok===n ? (S.set.kid ? "Parfait, mâ shâ' Allâh !" : "Tout juste.") : AQ.ok >= n*.7 ? "Presque tout juste." : "Continue, ça vient à force de répéter."}${xp?` <b class="xpg">+${xp} XP</b>`:""}</p>
     ${miss.length ? `<p class="small mut">À revoir :</p><div class="row center">${miss.map(k=>`<button class="chip ar" onclick="playLetter(${k})">${LETTERS[k].c}<small>${LETTERS[k].n}</small></button>`).join("")}</div>` : ""}</div>
     <div class="row center">${miss.length ? `<button class="btn" onclick="aqStart('${AQ.mode}',shuffle([${miss}]))">Revoir ces lettres</button>` : ""}<button class="btn ${miss.length?"ghost":""}" onclick="aqStart('${AQ.mode}')">${ic("refresh")} Recommencer</button></div>
     <div class="row center"><button class="btn ghost sm" onclick="fsClose(()=>learnTab('alpha'))">Retour à l'alphabet</button></div></div>`);
@@ -290,11 +290,12 @@ let RD = {p:1, ui:true, shown:new Set()};
    · "read"  (Coran › Lire) : la lecture ; toucher un verset le fait réciter (le récitant choisi) ; options de lecture.
    · "learn" (Coran › Apprendre › Réviser sur la page) : versets en flou à dévoiler, répétition, écoute de la page. */
 function readBarHTML(){
-  const learn = RD.ctx === "learn", b = (id, icn, fn, label) => `<button class="x"${id ? ` id="${id}"` : ""} onclick="${fn}" aria-label="${label}">${ic(icn)}</button>`;
-  const tools = learn
-    ? `${b("rdhide", mHideOn() ? "eye" : "eyeoff", "mHideToggle()", mHideOn() ? "Afficher les versets" : "Cacher les versets")}${b("", "repeat", "readLoopOpen()", "Répéter des versets")}${b("rdplay", "play", "readPlay()", "Écouter la page")}`
-    : `<span id="rdgoal" class="pill"></span>${isWarsh() ? "" : b("", "mic", "readCheck()", "Lire à voix haute (vérification au micro)")}${b("", "gear", "readOpts()", "Options de lecture")}`;
-  return `<button class="x" onclick="fsClose(readBack)" aria-label="Fermer">${ic("close")}</button><span class="grow"></span>${tools}<button class="x" id="rdmark" onclick="toggleMark()" aria-label="Signet">${ic("bookmark")}</button><button class="x" id="rdview" onclick="mushafToggle()" aria-label="${mushafOn()?"Afficher le texte":"Afficher la page du Mushaf"}">${ic(mushafOn()?"text":"quran")}</button>`;
+  const learn = RD.ctx === "learn", b = (id, icn, fn, label, l) => `<button class="x"${id ? ` id="${id}"` : ""} onclick="${fn}" aria-label="${label}" data-l="${l}">${ic(icn)}</button>`;
+  /* v4.3 : mêmes places dans les deux modes : Écouter, puis l'outil du mode, puis Options */
+  const tools = `${learn ? "" : `<span id="rdgoal" class="pill"></span>`}${b("rdplay", "play", "readPlay()", "Écouter la page", "Écouter")}${learn
+    ? b("", "repeat", "readLoopOpen()", "Répéter des versets", "Répéter")
+    : isWarsh() ? "" : b("", "mic", "readCheck()", "Lire à voix haute (vérification au micro)", "Micro")}${b("", "gear", "readOpts()", "Options d'affichage", "Options")}`;
+  return `<button class="x" onclick="fsClose(readBack)" aria-label="Fermer">${ic("close")}</button><span class="grow"></span>${tools}<button class="x" id="rdmark" onclick="toggleMark()" aria-label="Signet" data-l="Signet">${ic("bookmark")}</button><button class="x" id="rdview" onclick="mushafToggle()" aria-label="${mushafOn()?"Afficher le texte":"Afficher la page du Mushaf"}" data-l="${mushafOn()?"Texte":"Mushaf"}">${ic(mushafOn()?"text":"quran")}</button>`;
 }
 function readBarDraw(){
   const t = $(".reader .rtop"); if(!t) return;
@@ -347,7 +348,6 @@ function readOpts(){
     <label class="set"><span>Taille du texte</span><select onchange="S.set.arSize=+this.value;save();applySettings()">${[[.85,"Petite"],[1,"Normale"],[1.2,"Grande"],[1.45,"Très grande"]].map(([v,l])=>`<option value="${v}" ${S.set.arSize==v?"selected":""}>${l}</option>`).join("")}</select></label>
     <label class="set"><span>Récitant (toucher un verset)</span><select onchange="${recSet};save()">${reciterOptions()}</select></label>
     <button class="set link" onclick="readStyle()"><span>Mushaf et style d'écriture</span><span class="mut">${MUSHAFS.find(m=>m[0]===(S.set.mushaf||"amiri"))[1]}</span></button>
-    <label class="set"><span>Objectif de lecture</span><select onchange="S.read.goal=+this.value;save();readGoalChip()">${READ_GOALS.map(([v,l]) => `<option value="${v}" ${S.read.goal==v?"selected":""}>${l}</option>`).join("")}</select></label>
   </div>
   <button class="btn ghost wide" onclick="closeSheet()">Fermer</button>`);
 }
@@ -380,7 +380,7 @@ async function readMode(p, ctx){
   try{ await ensureSurahs(surahsOf(refs)); }catch(e){ el.innerHTML = `<p class="center mut">Texte introuvable.</p>`; return; }
   if(RD.p !== p) return;
   if(mushafOn() && mReady()){ el.classList.remove("turn"); void el.offsetWidth; el.classList.add("turn"); toTop(); ensureSurahs(surahsOf([...(META.pages[p]?pageRefs(p+1):[])])).catch(()=>{}); return mushafDraw(p, el, refs); }
-  el.innerHTML = `${mHideBarHTML()}<div class="rtext ar${mHideOn()?" hide":""}${rPhonOn()?" phon":""}">${refs.map(([s,a],k)=>`${a===1?`<div class="surhead"><b>${SUR(s).name}</b><span class="ar">${SUR(s).ar}</span></div>${s!==1&&s!==9?`<div class="basmala ar">${basmalaShow()}</div>`:""}`:""}<span class="rv${RD.shown.has(k)?" shown":""}" id="rv${k}" onclick="event.stopPropagation();readVerseTap(${k})">${(tajOn()?tajTokens(verseText([s,a])):tokens(verseShow([s,a]))).map(w=>`<span class="tw">${w}</span>`).join(" ")} <span class="vn">﴿${a}﴾</span>${rPhonOn() ? `<span class="rph">${versePhon([s,a]).join(" ")}</span>` : ""}</span> `).join("")}</div>${rpnHTML(p)}${frOn() ? `<div class="rfr"><h3 class="sec sm">Traduction des sens · page ${p}</h3>${refs.map(r=>`<div class="rfrv"><span class="vn">${SUR(r[0]).name} ${r[1]}</span>${frHTML(r)}</div>`).join("")}<p class="frsrc">${FR_SRC}</p></div>` : ""}`;
+  el.innerHTML = `${mHideBarHTML()}<div class="rtext ar${mHideOn()?" hide":""}${rPhonOn()?" phon":""}">${refs.map(([s,a],k)=>`${a===1?`<div class="surhead"><b>${SUR(s).name}</b><span class="ar">${SUR(s).ar}</span></div>${s!==1&&s!==9?`<div class="basmala ar">${basmalaShow()}</div>`:""}`:""}<span class="rv${RD.shown.has(k)?" shown":""}" id="rv${k}" onclick="event.stopPropagation();readVerseTap(${k})">${(tajOn()?tajTokens(verseText([s,a])):tokens(verseShow([s,a]))).map(w=>`<span class="tw">${w}</span>`).join(" ")} <span class="vn">﴿${a}﴾</span>${rPhonOn() ? `<span class="rph">${versePhon([s,a]).join(" ")}</span>` : ""}</span> `).join("")}</div>${rpnHTML(p)}${frOn() ? `<div class="rfr"><h2 class="sec sm">Traduction des sens · page ${p}</h2>${refs.map(r=>`<div class="rfrv"><span class="vn">${SUR(r[0]).name} ${r[1]}</span>${frHTML(r)}</div>`).join("")}<p class="frsrc">${FR_SRC}</p></div>` : ""}`;
   el.classList.remove("turn"); void el.offsetWidth; el.classList.add("turn");
   if(playingHere) rvHL(NOW.v||0);
   toTop();

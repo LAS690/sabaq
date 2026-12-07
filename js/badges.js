@@ -100,7 +100,7 @@ function badgesView(){
   const got = S.badges || {}, b = bstats(), n = BADGES.filter(x=>got[x[0]]).length;
   $("#app").innerHTML = `${back("go('me')","Moi")}${largeTitle("Badges", `${n} sur ${BADGES.length} obtenus`)}
   ${BADGE_CATS.map(([c,l])=>{ const L = BADGES.filter(x=>x[7]===c), k = L.filter(x=>got[x[0]]).length;
-    return `<h3 class="sec">${l} <small class="mut">${k}/${L.length}</small></h3><div class="card"><div class="badges">${L.map(x=>badgeHTML(x, got[x[0]])).join("")}</div></div>`; }).join("")}
+    return `<h2 class="sec">${l} <small class="mut">${k}/${L.length}</small></h2><div class="card"><div class="badges">${L.map(x=>badgeHTML(x, got[x[0]])).join("")}</div></div>`; }).join("")}
   <p class="foot">Touche un badge pour voir où tu en es.</p>`;
   toTop();
 }
@@ -127,6 +127,7 @@ function checkLevel(){
   const gel = S.freeze < 3; if(gel) S.freeze++;
   S.lvSeen = lv; save();
   const nt = lvNextTitle(lv);
+  if(!S.set.kid) return false;   // v4.1 : niveaux seulement en mode enfant (on les compte quand même)
   const p = document.createElement("div"); p.className = "bpop"; p.onclick = () => p.remove();
   p.innerHTML = `<div><div class="lvbig">${lv}</div><h3>Niveau ${lv}</h3><p>${lvTitle(lv)}</p>
     <p class="small">${gel ? `${ic("snow")} Récompense : un gel de série (tu en as ${S.freeze})` : "Tes 3 gels de série sont déjà pleins"}${nt ? `<br>Prochain titre au niveau ${nt[0]} : ${nt[1]}` : ""}</p>
@@ -147,6 +148,7 @@ function checkBadges(){
     S.badges = S.badges || {}; const b = bstats(), fresh = [];
     for(const x of BADGES) if(!S.badges[x[0]] && bVal(x, b) >= bTarget(x)){ S.badges[x[0]] = today(); fresh.push(x); }
     if(!fresh.length) return; save();
+    if(!S.set.kid) return toast(`Nouveau badge : ${fresh[0][2]}${fresh.length>1 ? ` (+${fresh.length-1})` : ""}`);
     sfx("win"); confetti(); showBadge(fresh[0], fresh.length>1 ? `+ ${fresh.length-1} autre${fresh.length>2?"s":""} badge${fresh.length>2?"s":""} !` : "Nouveau badge !");
   }, 900);
 }

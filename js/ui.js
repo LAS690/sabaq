@@ -43,6 +43,9 @@ const ICONS = {
   rec:     '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5" fill="currentColor"/>',
   car:     '<path d="M5 16.5V12l2-5h10l2 5v4.5M3.5 12h17"/><circle cx="7.5" cy="15" r="1.3" fill="currentColor"/><circle cx="16.5" cy="15" r="1.3" fill="currentColor"/><path d="M6 16.5V19M18 16.5V19"/>',
   mic:     '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  moon:    '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',
+  home:    '<path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/>',
+  dusk:    '<path d="M3 18h18M6 21h12"/><path d="M7 18a5 5 0 0 1 10 0"/><path d="M12 7v2.5M5.6 10.6l1.6 1.6M18.4 10.6l-1.6 1.6"/>',
   globe:   '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.8 5.3 3.8 8.5s-1.2 6.1-3.8 8.5c-2.6-2.4-3.8-5.3-3.8-8.5s1.2-6.1 3.8-8.5z"/>',
   grid:    '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
   calendar:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
@@ -55,7 +58,7 @@ const ic = (n, cls="") => `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none
 /* Icône dans une pastille colorée, comme dans Réglages d'iOS */
 const tile = (n, color) => `<span class="tileic" style="--t:${color}">${ic(n)}</span>`;
 /* Grand titre façon iOS, avec une ligne au-dessus (date, contexte) */
-const largeTitle = (title, over="", right="") => `<header class="lt"><div>${over?`<small>${over}</small>`:""}<h1>${title}</h1></div><div class="ltr">${right}<button class="ltsearch" onclick="searchOpen()" aria-label="Rechercher">${ic("search")}</button></div></header>`;
+const largeTitle = (title, over="", right="", noSearch) => `<header class="lt"><div>${over?`<small>${over}</small>`:""}<h1>${title}</h1></div><div class="ltr">${right}${noSearch ? "" : `<button class="ltsearch" onclick="searchOpen()" aria-label="Rechercher">${ic("search")}</button>`}</div></header>`;
 const todayLabel = () => new Date().toLocaleDateString("fr-FR",{weekday:"long", day:"numeric", month:"long"});
 
 /* ---------- Défilement : la page défile normalement (document) ---------- */
@@ -97,7 +100,7 @@ function fixGap(){
 }
 addEventListener("resize", fixGap); addEventListener("orientationchange", ()=>setTimeout(fixGap, 300)); fixGap();
 /* Pas de zoom à deux doigts : Safari iOS ignore « user-scalable=no », on bloque donc ses gestes de zoom.
-   La taille du texte coranique se règle dans Moi › Affichage. */
+   La taille du texte coranique se règle dans Moi › Réglages › Affichage. */
 ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t, e=>e.preventDefault(), {passive:false}));
 document.addEventListener("touchmove", e=>{ if(e.touches.length>1) e.preventDefault(); }, {passive:false});
 
@@ -111,9 +114,19 @@ addEventListener("DOMContentLoaded", ()=>{ const a = document.getElementById("ap
 function sheet(html){
   closeSheet(true);
   const bg = document.createElement("div"); bg.className = "sheetbg"; bg.onclick = e=>{ if(e.target===bg) closeSheet(); };
-  bg.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div><div id="sheetin">${html}</div></div>`;
+  bg.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheett"><div class="grab"></div><div id="sheetin">${html}</div></div>`;
   document.body.appendChild(bg); requestAnimationFrame(()=>bg.classList.add("on")); haptic();
+  const h = bg.querySelector("h3,h2"); if(h) h.id = "sheett";
+  SHEET_FROM = document.activeElement;
+  setTimeout(()=>bg.querySelector("button:not([disabled])")?.focus({preventScroll:true}), 60);   // le clavier et VoiceOver arrivent dans le panneau
 }
+let SHEET_FROM = null;
+/* Échap : ferme le panneau du bas, sinon la présentation (ordinateur, clavier) */
+addEventListener("keydown", e => {
+  if(e.key !== "Escape") return;
+  if(document.querySelector(".sheetbg")){ closeSheet(); SHEET_FROM?.focus?.({preventScroll:true}); return; }
+  if(document.querySelector(".intro") && typeof introClose === "function") introClose();
+});
 function sheetSet(html){ const x = $("#sheetin"); if(x){ x.innerHTML = html; x.classList.remove("swap"); void x.offsetWidth; x.classList.add("swap"); } }
 function closeSheet(now){
   $$(".sheetbg").forEach(bg=>{ if(now){ bg.remove(); return; } bg.classList.remove("on"); setTimeout(()=>bg.remove(), 280); });

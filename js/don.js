@@ -7,8 +7,8 @@
 const DON_URL = "https://ko-fi.com/sabaq";   // Ko-fi : don unique par défaut, sans commission sur les dons
 const AVIS_URL = "mailto:contact@sabaq.fr?subject=Sabaq%20%C2%B7%20mon%20avis%20(b%C3%AAta)";
 function aboutRows(){
-  return `<button class="set link" onclick="donView()"><span>Soutenir Sabaq <small class="mut">· facultatif</small></span></button>
-    ${AVIS_URL ? `<a class="set link" href="${AVIS_URL}" target="_blank" rel="noopener"><span>Donner mon avis (bêta)</span></a>` : ""}
+  return `<button class="set link" onclick="donView()"><span>Soutenir Sabaq</span><small class="mut">Facultatif</small></button>
+    ${AVIS_URL ? `<a class="set link" href="${AVIS_URL}" target="_blank" rel="noopener"><span>Signaler un bug, donner mon avis</span></a>` : ""}
     <a class="set link" href="relecture/sources.html" target="_blank" rel="noopener"><span>Sources et vérifications</span></a>`;
 }
 function donView(){ track("soutenir","Écran Soutenir");
@@ -17,7 +17,7 @@ function donView(){ track("soutenir","Écran Soutenir");
   <div class="card">
     <p><b>Sabaq est gratuit, en entier, pour tout le monde.</b> Pas de publicité, pas de compte, pas de version payante, et ta progression ne quitte jamais ton téléphone. Seules des statistiques anonymes sont comptées, sans cookie ni identifiant (visites, tranches de progression comme « série de 3 à 6 jours », fonctions utilisées, erreurs techniques), pour améliorer Sabaq. Un don ne débloque rien : tout est déjà à toi.</p>
   </div>
-  <h3 class="sec">Si tu veux aider</h3>
+  <h2 class="sec">Si tu veux aider</h2>
   <div class="card">
     <p style="margin-top:0"><b>À quoi servent les dons</b></p>
     <ol class="donl">
@@ -28,7 +28,7 @@ function donView(){ track("soutenir","Écran Soutenir");
     ${DON_URL ? `<a class="btn wide" href="${DON_URL}" target="_blank" rel="noopener">${ic("heart")} Faire un don</a>
       <p class="small mut center">Sur Ko-fi, le don est unique par défaut et ne demande pas de créer de compte.</p>` : `<p class="small mut center">Le lien de don arrive bientôt, in shâ' Allâh.</p>`}
   </div>
-  <h3 class="sec">Sans dépenser un centime</h3>
+  <h2 class="sec">Sans dépenser un centime</h2>
   <div class="card">
     <p style="margin-top:0">Une douʿâ pour ceux qui ont fait l'app, et la partager à qui en a besoin : c'est le plus beau soutien.</p>
     <p class="small mut">« Celui qui guide vers un bien a la même récompense que celui qui le fait. » (Muslim 1893)</p>

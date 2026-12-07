@@ -5,23 +5,23 @@
 /* Lettres : c = caractère, n = nom, t = translittération (MAJUSCULE = lettre lourde),
    a = articulation, z = zone (index dans ZONES : 0 lèvres … 5 gorge, 6 côtés de la langue, 7 cavité), h = indice visuel, sun = lettre solaire */
 const LETTERS = [
-  ["ا","Alif","â","Voyelle longue « â » : le son sort librement de la bouche ouverte, sans point d'appui. Il sert aussi de support au hamza (coup de glotte, au fond de la gorge). Ne se lie jamais à la lettre suivante.",7,"Un simple trait vertical."],
-  ["ب","Bâ'","b","Lèvres fermées puis ouvertes : « b ».",0,"Une barque avec 1 point EN DESSOUS."],
-  ["ت","Tâ'","t","Bout de la langue contre la base des dents de devant du haut : « t » net et léger.",2,"Même barque, 2 points AU-DESSUS."],
+  ["ا","Alif","â","Voyelle longue « â » : le son sort librement de la bouche ouverte, sans point d'appui. Il sert aussi de support à la hamza (coup de glotte, au fond de la gorge). Ne se lie jamais à la lettre suivante.",7,"Un simple trait vertical."],
+  ["ب","Bâ'","b","Lèvres fermées puis ouvertes : « b ».",0,"Une barque avec 1 point <b>en dessous</b>."],
+  ["ت","Tâ'","t","Bout de la langue contre la base des dents de devant du haut : « t » net et léger.",2,"Même barque, 2 points <b>au-dessus</b>."],
   ["ث","Thâ'","th","Langue entre les dents, souffle doux, comme le « th » anglais de « think ».",1,"Même barque, 3 points au-dessus."],
   ["ج","Jîm","j","Milieu de la langue au palais : « dj » doux.",3,"Un crochet avec 1 point dans le creux."],
-  ["ح","Ḥâ'","ḥ","« h » soufflé depuis le milieu de la gorge, comme pour embuer une vitre.",5,"Même crochet, AUCUN point."],
-  ["خ","Khâ'","kh","Frottement en haut de la gorge, comme la « jota » espagnole.",5,"Même crochet, 1 point AU-DESSUS."],
+  ["ح","Ḥâ'","ḥ","« h » soufflé depuis le milieu de la gorge, comme pour embuer une vitre.",5,"Même crochet, <b>aucun</b> point."],
+  ["خ","Khâ'","kh","Frottement en haut de la gorge, comme la « jota » espagnole.",5,"Même crochet, 1 point <b>au-dessus</b>."],
   ["د","Dâl","d","Bout de la langue contre la base des dents de devant du haut : « d » léger. Ne se lie pas à la suivante.",2,"Petit crochet, aucun point."],
   ["ذ","Dhâl","dh","Comme le « th » anglais de « this » (avec la voix). Ne se lie pas.",1,"Le د avec 1 point au-dessus."],
   ["ر","Râ'","r","« r » battu : le bout de la langue frappe une seule fois derrière les dents du haut, sans rouler. Il est tantôt lourd, tantôt léger, selon sa voyelle ou celle de la lettre d'avant. Ne se lie pas.",2,"Descend sous la ligne, aucun point."],
   ["ز","Zây","z","Comme le « z » de zèbre. Ne se lie pas.",2,"Le ر avec 1 point au-dessus."],
   ["س","Sîn","s","Comme le « s » de sac.",2,"Trois petites « dents », aucun point."],
   ["ش","Shîn","sh","Comme le « ch » de chat.",3,"Trois dents + 3 points au-dessus."],
-  ["ص","Ṣâd","S","« s » LOURD : l'arrière de la langue monte, la voix devient grave.",2,"Une boucle allongée + une petite dent."],
-  ["ض","Ḍâd","D","« d » LOURD : un côté de la langue (le plus souvent le gauche) s'appuie contre les molaires du haut.",6,"Le ص avec 1 point au-dessus."],
-  ["ط","Ṭâ'","T","« t » LOURD : langue plaquée, voix grave.",2,"Une boucle + une barre verticale."],
-  ["ظ","Ẓâ'","DH","« dh » LOURD : comme ذ mais grave et plein.",1,"Le ط avec 1 point au-dessus."],
+  ["ص","Ṣâd","ṣ","« s » <b>lourd</b> : l'arrière de la langue monte, la voix devient grave.",2,"Une boucle allongée + une petite dent."],
+  ["ض","Ḍâd","ḍ","« d » <b>lourd</b> : un côté de la langue (le plus souvent le gauche) s'appuie contre les molaires du haut.",6,"Le ص avec 1 point au-dessus."],
+  ["ط","Ṭâ'","ṭ","« t » <b>lourd</b> : langue plaquée, voix grave.",2,"Une boucle + une barre verticale."],
+  ["ظ","Ẓâ'","ẓ","« dh » <b>lourd</b> : comme ذ mais grave et plein.",1,"Le ط avec 1 point au-dessus."],
   ["ع","ʿAyn","ʿ","Gorge serrée, la voix vibre au milieu de la gorge. Se travaille surtout à l'oreille.",5,"Une « tête » ouverte, aucun point."],
   ["غ","Ghayn","gh","Comme un « r » grasseyé français (Paris).",5,"Le ع avec 1 point au-dessus."],
   ["ف","Fâ'","f","Bout des dents du haut posé sur l'intérieur de la lèvre du bas.",0,"Une petite boucle + 1 point au-dessus."],
@@ -32,7 +32,7 @@ const LETTERS = [
   ["ن","Nûn","n","Bout de la langue aux gencives : « n ».",2,"Un bol avec 1 point au-dessus."],
   ["ه","Hâ'","h","« h » aspiré léger, comme un soupir.",5,"Forme ronde, change beaucoup selon la position."],
   ["و","Wâw","w","Lèvres arrondies : « w » (ou voyelle longue « û »). Ne se lie pas.",0,"Une petite boucle avec une queue."],
-  ["ي","Yâ'","y","« y » de yaourt (ou voyelle longue « î »).",3,"Comme ى, avec 2 points EN DESSOUS."]
+  ["ي","Yâ'","y","« y » de yaourt (ou voyelle longue « î »).",3,"Comme ى, avec 2 points <b>en dessous</b>."]
 ].map(([c,n,t,a,z,h],i)=>({i,c,n,t,a,z,h,sun:"تثدذرزسشصضطظلن".includes(c)}));
 
 const L = c => LETTERS.findIndex(l => l.c === c);
@@ -58,8 +58,8 @@ const LETTER_GROUPS = [
 
 /* Voyelles et variantes de syllabes */
 const VOW = {
-  fa:{n:"Fatha", m:"َ", t:"a",  d:"Petit trait AU-DESSUS : « a »."},
-  ki:{n:"Kasra", m:"ِ", t:"i",  d:"Petit trait EN DESSOUS : « i »."},
+  fa:{n:"Fatha", m:"َ", t:"a",  d:"Petit trait <b>au-dessus</b> : « a »."},
+  ki:{n:"Kasra", m:"ِ", t:"i",  d:"Petit trait <b>en dessous</b> : « i »."},
   da:{n:"Damma", m:"ُ", t:"u",  d:"Petit « و » au-dessus : « u » (se prononce « ou »)."},
   su:{n:"Soukoun",           d:"Pas de voyelle : on s'arrête sur la lettre (ab). Selon le livre, il s'écrit comme un petit rond (ْ) ou, dans le Mushaf de Médine, comme une petite tête de « ح » sans point (ۡ). Attention : dans le Mushaf de Médine, un petit rond posé sur ا, و ou ي veut dire au contraire que la lettre ne se prononce pas (ex. مِا۟ئَةٍ)."},
   sh:{n:"Shadda",            d:"Petit « w » : la lettre est doublée, on appuie (abba). Elle se combine avec une voyelle : la fatha ou la damma se placent au-dessus de la shadda ; la kasra se place, selon le Mushaf ou la police, juste sous la shadda ou sous la lettre. Les deux se lisent pareil."},
@@ -81,14 +81,14 @@ function syl(i,v){
 
 /* Signes spéciaux de l'écriture coranique */
 const SPECIALS = [
-  {g:"ء", ex:"جَآءَ", n:"Hamza", r:"Coup de glotte, comme entre « a » et « a » dans « la_amie ».", tr:"ʾ"},
-  {g:"أ", ex:"أَحَدٌ", n:"Hamza sur alif", r:"Le alif porte un hamza : on prononce la voyelle nettement.", tr:"a / u"},
+  {g:"ء", ex:"جَآءَ", n:"Hamza", r:"Coup de glotte : une petite coupure nette dans la gorge, comme entre les deux « a » de « la amie » quand on ne les lie pas.", tr:"ʾ coup de glotte"},
+  {g:"أ", ex:"أَحَدٌ", n:"Hamza sur alif", r:"Le alif porte une hamza : on prononce la voyelle nettement.", tr:"a / u"},
   {g:"إ", ex:"إِيَّاكَ", n:"Hamza sous alif", r:"Toujours avec kasra : « i ».", tr:"i"},
   {g:"ة", ex:"لَيْلَةِ", n:"Tâ' marbûṭa", r:"En fin de mot (souvent la marque du féminin) : « t » quand on enchaîne, « h » quand on s'arrête dessus.", tr:"t / h"},
   {g:"ى", ex:"ٱلضُّحَىٰ", n:"Alif maqṣûra", r:"Un yâ' sans points : après une fatha, il se lit « â » (ٱلضُّحَىٰ). Dans le Coran, il note aussi « î » après une kasra (فِى = fî).", tr:"â"},
   {g:"ٱ", ex:"ٱلْحَمْدُ", n:"Alif waṣla", r:"Alif avec petit ṣâd : il est muet quand on enchaîne avec le mot d'avant. Si on commence la lecture par ce mot, on le prononce : « a » devant l'article ٱلْ (ٱلْحَمْدُ = al-ḥamdu), sinon « i » ou « u ».", tr:"(muet)"},
   {g:"مَٰ", ex:"مَٰلِكِ", n:"Alif suscrit", r:"Petit alif vertical au-dessus d'une lettre : « â » long.", tr:"â"},
-  {g:"آ", ex:"ٱلضَّآلِّينَ", n:"Madda", r:"Vague (~) au-dessus d'une lettre de prolongation : on allonge plus que 2 temps. 4 ou 5 temps devant un hamza, 6 temps devant une lettre doublée ou sans voyelle (ٱلضَّآلِّينَ).", tr:"âââ"}
+  {g:"آ", ex:"ٱلضَّآلِّينَ", n:"Madda", r:"Vague (~) au-dessus d'une lettre de prolongation : on allonge plus que 2 temps. 4 ou 5 temps devant une hamza, 6 temps devant une lettre doublée ou sans voyelle (ٱلضَّآلِّينَ).", tr:"âââ"}
 ];
 
 /* Mots du Coran : ar, translittération, sens, [sourate, verset, mot] pour l'audio mot à mot */
@@ -106,7 +106,7 @@ const WORDS = [
   ["أَحَدٌ","aḥadun","Unique",112,1,4],
   ["ٱلْحَمْدُ","al-ḥamdu","la louange",1,2,1],
   ["ٱلْفَلَقِ","al-falaqi","l'aube naissante",113,1,4],
-  ["وَٱلْعَصْرِ","wal-ʿaSri","par le Temps",103,1,1],
+  ["وَٱلْعَصْرِ","wal-ʿaṣri","par le Temps",103,1,1],
   ["ٱلْكَوْثَرَ","al-kawthara","l'Abondance",108,1,3],
   ["ٱلْقَدْرِ","al-qadri","la Destinée",97,1,5],
   ["وَٱلْفَجْرِ","wal-fajri","par l'aube",89,1,1],
@@ -115,10 +115,10 @@ const WORDS = [
   ["ٱلرَّحْمَٰنِ","ar-raḥmâni","le Tout Miséricordieux",1,1,3],
   ["ٱلرَّحِيمِ","ar-raḥîmi","le Très Miséricordieux",1,1,4],
   ["ٱلدِّينِ","ad-dîni","la Rétribution",1,4,3],
-  ["ٱلصَّمَدُ","aS-Samadu","le Seul imploré",112,2,2],
+  ["ٱلصَّمَدُ","aṣ-ṣamadu","le Seul imploré",112,2,2],
   ["وَٱلشَّمْسِ","wash-shamsi","par le soleil",91,1,1],
   ["وَٱلتِّينِ","wat-tîni","par le figuier",95,1,1],
-  ["وَٱلضُّحَىٰ","waD-Duḥâ","par le jour montant",93,1,1],
+  ["وَٱلضُّحَىٰ","waḍ-ḍuḥâ","par le jour montant",93,1,1],
   ["بِسْمِ","bismi","au nom de",1,1,1],
   ["ٱللَّهِ","allâhi","Allah",1,1,2],
   ["لِلَّهِ","lillâhi","à Allah",1,2,2],
@@ -128,14 +128,14 @@ const WORDS = [
   ["نَعْبُدُ","naʿbudu","nous adorons",1,5,2],
   ["نَسْتَعِينُ","nastaʿînu","nous implorons le secours",1,5,4],
   ["ٱهْدِنَا","ihdinâ","guide-nous",1,6,1],
-  ["ٱلصِّرَٰطَ","aS-SirâTa","le chemin",1,6,2],
+  ["ٱلصِّرَٰطَ","aṣ-ṣirâṭa","le chemin",1,6,2],
   ["ٱلَّذِينَ","alladhîna","ceux",1,7,2],
   ["أَنْعَمْتَ","anʿamta","Tu as comblé",1,7,3],
   ["عَلَيْهِمْ","ʿalayhim","sur eux",1,7,4],
   ["غَيْرِ","ghayri","non pas",1,7,5],
-  ["ٱلْمَغْضُوبِ","al-maghDûbi","ceux qui ont encouru la colère",1,7,6],
+  ["ٱلْمَغْضُوبِ","al-maghḍûbi","ceux qui ont encouru la colère",1,7,6],
   ["وَلَا","walâ","ni",1,7,8],
-  ["ٱلضَّآلِّينَ","aD-Dâââllîna","les égarés",1,7,9],
+  ["ٱلضَّآلِّينَ","aḍ-ḍâââllîna","les égarés",1,7,9],
   ["ٱللَّهُ","allâhu","Allah",112,1,3],
   ["يَلِدْ","yalid","engendrer",112,3,2],
   ["يُولَدْ","yûlad","être engendré",112,3,4],

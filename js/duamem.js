@@ -71,11 +71,11 @@ function dmList(){
   const prog = all.filter(x=>!(x.st.b>=0));
   const due = dmDue();
   const row = x => { const lr = x.st.b>=0, isDue = lr && x.st.due<=today();
-    return `<button class="dmrow" onclick="duaMemo('${x.key}','${lr?"review":"learn"}')"><span class="sn dcat">${x.d.c.e}</span><span class="grow"><b>${x.d.it.t}</b><small>${x.d.c.t} · ${lr ? (isDue ? `<b class="warn">à réviser aujourd'hui</b>` : `prochaine révision ${dueLabel(x.st.due)}`) : `étape ${(x.st.lvl||0)+1} / 5`}</small></span>${ic("chev")}</button>`; };
+    return `<button class="dmrow" onclick="duaMemo('${x.key}','${lr?"review":"learn"}')"><span class="sn dcat">${duaIc(x.d.c.e)}</span><span class="grow"><b>${x.d.it.t}</b><small>${x.d.c.t} · ${lr ? (isDue ? `<b class="warn">à réviser aujourd'hui</b>` : `prochaine révision ${dueLabel(x.st.due)}`) : `étape ${(x.st.lvl||0)+1} / 5`}</small></span>${ic("chev")}</button>`; };
   $("#app").innerHTML = `${back("go('douas')","Invocations")}${largeTitle("Par cœur", `${learned.length} apprise${learned.length>1?"s":""}${prog.length?` · ${prog.length} en cours`:""}`)}
   ${due.length ? `<button class="btn wide" onclick="dmReview()">${ic("brain")} Réviser maintenant · ${due.length}</button>` : learned.length ? `<div class="info">${ic("check")} Rien à réviser aujourd'hui. Les révisions reviennent de plus en plus espacées (1, 3, 7, 16, 35 jours…).</div>` : ""}
-  ${learned.length ? `<h3 class="sec">Apprises</h3><div class="card" style="padding:0">${learned.map(row).join("")}</div>` : ""}
-  ${prog.length ? `<h3 class="sec">En cours</h3><div class="card" style="padding:0">${prog.map(row).join("")}</div>` : ""}
+  ${learned.length ? `<h2 class="sec">Apprises</h2><div class="card" style="padding:0">${learned.map(row).join("")}</div>` : ""}
+  ${prog.length ? `<h2 class="sec">En cours</h2><div class="card" style="padding:0">${prog.map(row).join("")}</div>` : ""}
   ${all.length ? "" : `<div class="empty"><p class="mut center">Aucune invocation apprise pour l'instant.<br>Ouvre une invocation puis touche « Mémoriser ».</p><button class="btn wide" onclick="duaList('${duaNow()}')">${ic("play")} Choisir une invocation</button></div>`}`;
   toTop();
 }

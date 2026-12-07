@@ -9,6 +9,16 @@
 const APP_VER = (document.querySelector("script[src*=\"core.js\"]")?.src.match(/v=([\d.]+)/) || [,"?"])[1];
 const NEWS_VER = () => NEWS[0][0];
 const NEWS = [
+  ["4.3", [
+    ["refresh", "Tu as déjà mémorisé ? Coran › Mémoriser › « Ce que je connais déjà » : ajoute d'un coup Juz ʿAmma, plusieurs juz ou tout le Coran, Sabaq organise ta révision"],
+    ["gear", "Les réglages ont leur page : Moi › Réglages"],
+    ["quran", "Coran : Lire, Mémoriser, Écouter. Apprendre : Parcours, Alphabet, Tajwîd, 99 Noms, À revoir"],
+    ["eyeoff", "Page du Mushaf : un seul bouton, versets Cachés ou Visibles"],
+    ["text", "Phonétique : ṣ ḍ ṭ ẓ partout, comme dans le nom des lettres (Ṣâd, Ḍâd, Ṭâ', Ẓâ')"],
+    ["check", "Une leçon ratée propose « Refaire cette leçon », et quitter une séance garde tes réponses"],
+    ["medal", "Les badges sont de retour pour tous, dans Moi"],
+    ["share", "Sabaq est sur X : @Sabaq_fr, pour suivre les nouveautés"],
+  ]],
   ["4.0", [
     ["mic", "Le micro vérifie maintenant ta prononciation, pas seulement les mots : les mots mal prononcés passent en rouge pendant que tu récites. Touche un mot rouge pour savoir ce qui a été entendu (« ou » au lieu de « i », voyelle trop courte…)"],
     ["repeat", "Talqîn et « imiter le récitant » : ta répétition est vérifiée de la même façon, mots et prononciation"],
@@ -72,7 +82,7 @@ function installSteps(){
       <li>Touche le bouton Partager ${share} ${other ? "(en haut à droite, à côté de l'adresse)" : "en bas de Safari (ou en haut sur iPad)"}.</li>
       <li>Fais défiler et choisis <b>« Sur l'écran d'accueil »</b>.</li>
       <li>Touche <b>Ajouter</b>, puis ouvre Sabaq depuis son icône.</li></ol>
-      ${S.xp || memCount() ? `<div class="tip"><b>Ta progression actuelle</b> : sur iPhone, l'app installée ne voit pas les données de Safari. Avant d'installer, touche « Exporter ma progression » ci-dessous, puis dans l'app : Moi › Importer une progression.</div>
+      ${S.xp || memCount() ? `<div class="tip"><b>Ta progression actuelle</b> : sur iPhone, l'app installée ne voit pas les données de Safari. Avant d'installer, touche « Exporter ma progression » ci-dessous, puis dans l'app : Moi › Réglages › Importer une progression.</div>
       <button class="btn ghost wide" onclick="exportData()">${ic("download")} Exporter ma progression</button>` : ""}`;
   }
   if(INSTALL_EVT) return `<p>Ton navigateur peut installer Sabaq directement :</p><button class="btn wide" onclick="installNow()">${ic("download")} Installer Sabaq</button>`;
@@ -89,6 +99,7 @@ function installOpen(){ track("installer-aide","Aide installation"); sheet(`<h3>
 function installCardHTML(){
   if(isStandalone() || !S.onboarded && !S.xp) return "";
   if(S.instHide && daysBetween(S.instHide, today()) < 14) return "";
+  if(Object.keys(S.days||{}).filter(d=>d!==today()).length < 1) return "";   // pas le premier jour : une chose à la fois
   return `<div class="card instc"><button class="instx" onclick="S.instHide=today();save();this.closest('.instc').remove()" aria-label="Masquer">${ic("close")}</button>
     <button class="task" style="padding:0;width:100%;background:none;border:0;text-align:left;color:inherit;font:inherit" onclick="installOpen()">${tile("download","#007aff")}<span class="grow"><b>Installe Sabaq sur ton écran d'accueil</b><small>Plein écran, hors-ligne, progression mieux protégée · 20 secondes</small></span></button></div>`;
 }
@@ -105,7 +116,7 @@ const INTRO = () => [
      .map(([i,t,d])=>`<div class="intab"><span class="tileic" style="--t:var(--ac)">${ic(i)}</span><span><b>${t}</b><small>${d}</small></span></div>`).join("")}</div>
    <p class="mut small">Glisse depuis le bord gauche de l'écran pour revenir en arrière.</p>`,
   isStandalone()
-    ? `<h2>Ta progression reste chez toi</h2><p>Pas de compte : tout est gardé sur ce téléphone. Pour changer d'appareil, utilise Moi › Exporter ma progression.</p><p class="mut small">Un souci, une idée ? <b>contact@sabaq.fr</b></p>`
+    ? `<h2>Ta progression reste chez toi</h2><p>Pas de compte : tout est gardé sur ce téléphone. Pour changer d'appareil, utilise Moi › Réglages › Exporter ma progression.</p><p class="mut small">Un souci, une idée ? <b>contact@sabaq.fr</b></p>`
     : `<h2>Installe l'app</h2>${installSteps()}${installWhy}`,
 ];
 function introOpen(){ if(!S.seenVer) funnel("1-presentation-vue", "présentation vue");
@@ -128,7 +139,7 @@ function newsOpen(all){
   S.seenVer = NEWS_VER(); save();
   sheet(`<h3>Nouveautés de Sabaq</h3>
     ${list.map(([v,items,msg])=>`<div class="news"><small class="mut">Version ${v}</small>${msg?`<p class="newsmsg">${msg}</p>`:""}${items.map(([i,t])=>`<div class="newsi">${ic(i)}<span>${t}</span></div>`).join("")}</div>`).join("")}
-    <div class="tip">Tu remarques un bug ou tu aimerais une nouvelle fonctionnalité ? Écris-nous : <a href="mailto:contact@sabaq.fr">contact@sabaq.fr</a></div>
+    <div class="tip">Tu remarques un bug ou tu aimerais une nouvelle fonctionnalité ? Écris-nous : <a href="mailto:contact@sabaq.fr">contact@sabaq.fr</a> · Suis Sabaq sur X : <a href="https://x.com/Sabaq_fr" target="_blank" rel="noopener">@Sabaq_fr</a></div>
     <button class="btn wide" onclick="closeSheet()">Super</button>`);
 }
 const verLt = (a, b) => { const x = a.split(".").map(Number), y = b.split(".").map(Number); return x[0]<y[0] || (x[0]===y[0] && x[1]<y[1]); };
