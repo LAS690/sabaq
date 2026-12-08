@@ -679,21 +679,27 @@ function sayJudge(t, d){
   return {ok:true, msg:`J'ai bien entendu « ${t.tr} ».${nearMsg}`};
 }
 let SAY = null;
-function sayStop(){ const s = SAY; if(!s) return; SAY = null; s.dead = true; Promise.resolve(s.session || s.p).then(x=>x?.cancel?.()).catch(()=>{}); }
+const sayLive = on => document.body.classList.toggle("saying", on);
+function sayStop(){ const s = SAY; if(!s) return; SAY = null; sayLive(false); s.dead = true; clearTimeout(s.wd); Promise.resolve(s.session || s.p).then(x=>x?.cancel?.()).catch(()=>{}); }
 /* À appeler pendant le toucher (iPhone). box : où afficher ; onDone({ok:true|false|null, msg}) */
 function sayStart(t, box, onDone){
   if(!qlOn()) return toast("La vérification de la prononciation n'est pas disponible ici.");
   stopAudio(); if(TLC) tlStop(true); sayStop();
-  const me = SAY = {t, box, onDone, dead:false};
+  const me = SAY = {t, box, onDone, dead:false}; sayLive(true);
   const st = h => { if(SAY===me || !SAY) box.innerHTML = `<div class="saystat">${h}</div>`; };
-  const open = () => { try{ return QL.model.listen({endOnSilenceMs:1500}); }catch(e){ return Promise.reject(e); } };
-  if(QL.model) me.p = open();
+  /* Garde-fou : chargement figé ou micro qui ne renvoie aucun son → on sort avec un message au lieu de tourner sans fin */
+  const watch = (ms, why) => { clearTimeout(me.wd); me.wd = setTimeout(()=>{ if(SAY!==me) return; sayStop();
+    reportError("QuranLab " + why, "quranlab", 0);
+    box.innerHTML = `<div class="sayres mid"><p>${why==="load" ? "Le vérificateur ne s'est pas chargé (connexion ?)." : "Le micro ne s'est pas activé."} Réessaie ; si ça recommence, ferme puis rouvre l'app.</p></div>`;
+    onDone && onDone({ok:null, err:true}); }, ms); };
+  const open = () => { watch(15000, "micro"); try{ return QL.model.listen({endOnSilenceMs:1500}); }catch(e){ return Promise.reject(e); } };
+  if(QL.model) me.p = open(); else watch(30000, "load");
   st(`${ic("mic")} Préparation…`);
   (async()=>{
     try{
       if(!QL.model){
-        QL.onProgress = p => { const f = typeof p==="number" ? p : p?.fraction ?? (p?.total ? p.loaded/p.total : null); if(SAY===me) st(`${ic("download")} Téléchargement du vérificateur (une seule fois)${f!=null?` : ${Math.round(f*100)} %`:"…"}`); };
-        await qlLoad(); if(SAY!==me) return;
+        QL.onProgress = p => { if(SAY===me) watch(30000, "load"); const f = typeof p==="number" ? p : p?.fraction ?? (p?.total ? p.loaded/p.total : null); if(SAY===me) st(`${ic("download")} Téléchargement du vérificateur (une seule fois)${f!=null?` : ${Math.round(f*100)} %`:"…"}`); };
+        await qlLoad(); clearTimeout(me.wd); if(SAY!==me) return;
         me.p = await new Promise(res=>{
           box.innerHTML = `<div class="saystat"><button class="btn" id="saygo">${ic("mic")} Toucher pour démarrer le micro</button></div>`;
           $("#saygo").onclick = ev => { ev.stopPropagation(); res({p:open()}); };
@@ -705,16 +711,16 @@ function sayStart(t, box, onDone){
       let last = null, stop = 0;
       for await (const ch of s.chunks){                                   // le 1er morceau prouve que le micro est vraiment ouvert
         if(me.dead) break; last = ch.decoded;
-        if(!stop){ stop = setTimeout(()=>s.finish?.().catch?.(()=>{}), 6500); haptic(); st(`<span class="tlrec"></span> Parle maintenant : ${t.name ? `dis le nom de <span class="ar inl">${t.ar}</span>` : `dis « <span class="ar inl">${t.ar}</span> » <small>(${t.tr})</small>`}`); }
+        if(!stop){ clearTimeout(me.wd); stop = setTimeout(()=>s.finish?.().catch?.(()=>{}), 6500); haptic(); st(`<span class="tlrec"></span> Parle maintenant : ${t.name ? `dis le nom de <span class="ar inl">${t.ar}</span>` : `dis « <span class="ar inl">${t.ar}</span> » <small>(${t.tr})</small>`}`); }
       }
-      clearTimeout(stop); if(me.dead) return; SAY = null;
+      clearTimeout(stop); clearTimeout(me.wd); if(me.dead) return; SAY = null; sayLive(false);
       use("quranlab-lettre");
       const r = sayJudge(t, last);
       box.innerHTML = `<div class="sayres ${r.ok ? "ok" : r.ok===false ? "ko" : "mid"}"><b>${r.ok ? ic("check")+" Bien prononcé" : r.ok===false ? ic("close")+" Pas tout à fait" : "🤔 Pas sûr"}</b><p>${r.msg}</p>${r.tip ? `<p class="small mut">${r.tip}</p>` : ""}<p class="small mut">La vérification automatique peut se tromper.</p></div>`;
       if(r.ok) sfx("ok"); else if(r.ok===false){ sfx("ko"); haptic("ko"); }
       onDone && onDone(r);
     }catch(e){
-      if(SAY!==me) return; SAY = null;
+      clearTimeout(me.wd); if(SAY!==me) return; SAY = null; sayLive(false);
       const code = e?.code || "";
       if(code!=="microphone_denied" && code!=="microphone_unavailable") reportError("QuranLab " + (code || e?.message || e), "quranlab", 0);
       box.innerHTML = `<div class="sayres mid"><p>${code==="microphone_denied" ? "Micro refusé : autorise-le dans les réglages (Safari › Micro), puis réessaie." : code==="microphone_unavailable" ? "Aucun micro disponible." : "La vérification n'a pas pu se faire (connexion ?)."}</p></div>`;

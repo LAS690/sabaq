@@ -984,10 +984,14 @@ html.fits{overscroll-behavior:none}
 .saystat .ar.inl{font-size:26px}
 .sayres{text-align:center;padding:12px 14px;border-radius:var(--r-sm);margin:10px 0;background:var(--c2)}
 .sayres b{display:flex;align-items:center;justify-content:center;gap:6px;font-size:16px}.sayres p{margin:6px 0 0}
-.sayres.ok{background:var(--ac-t)}.sayres.ko{background:rgba(255,59,48,.1)}
+.sayres.ok{background:rgba(52,199,89,.14)}.sayres.ok b{color:#1f9d4c}.sayres.ko{background:rgba(255,59,48,.1)}
 .sayrow .btn{gap:6px}.sayrow .ar{font-size:22px}
 /* v3.8 (dev) : micro à côté du haut-parleur, syllabes à prononcer */
 .saypair{display:flex;justify-content:center;align-items:center;gap:18px}.saypair .say{margin:0}
+.saypair .say.sm2,.saypair .say.big{width:64px;height:64px;box-shadow:none}.saypair .say .ic{width:28px;height:28px}
+body.saying :is(.say.big,.say.mic,.mic-s){background:#34c759;color:#fff;box-shadow:0 0 0 0 rgba(52,199,89,.5);animation:micon 1.2s infinite}
+@keyframes micon{70%{box-shadow:0 0 0 12px rgba(52,199,89,0)}}
+@media (prefers-reduced-motion:reduce){body.saying :is(.say.big,.say.mic,.mic-s){animation:none}}
 .say.mic{background:var(--c1);color:var(--ac);box-shadow:inset 0 0 0 2.5px var(--ac),var(--shadow)}
 .saychip{border:none;cursor:pointer;font:inherit}.saychip small .ic{width:12px;height:12px;vertical-align:-1px;opacity:.7}
 .aq .saybox{margin:6px 16px}

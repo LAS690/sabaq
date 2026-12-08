@@ -294,16 +294,15 @@ function ordTap(j){ if(CUR.answered) return; const b=$("#or"+j); if(b.disabled) 
 function selfMic(){
   const q = CUR; $("#revb").remove();
   tlStart(q.refs, $("#rev"), {onCancel:()=>renderStep(), onDone:r=>{ if(CUR!==q) return; const g = tlGrade(r); q.answered = true;
-    $("#rev").insertAdjacentHTML("beforeend", `<p class="center"><b>${tlSummary(r)}</b></p>`); result(g===2); if(g===2) tlAutoNext($("#cont")); }});
+    $("#rev").insertAdjacentHTML("beforeend", `<p class="center"><b>${tlSummary(r)}</b></p>`); result(g===2); }});
 }
 /* Prononcer : bien → réussi ; faux → on peut réessayer ou continuer (compté comme erreur, sans baisser la révision) ; doute → réessayer */
 function sayQ(){
-  const q = CUR; if(!q || q.answered) return; q.tries = (q.tries||0) + 1;
-  $("#sayb").hidden = true;
+  const q = CUR; if(!q || q.answered || SAY) return; q.tries = (q.tries||0) + 1;
   sayStart(q.target, $("#saybox"), r=>{
     if(CUR!==q) return;
-    if(r.ok){ q.answered = true; result(true); return tlAutoNext($("#cont"), 1300); }
-    $("#sayb").hidden = false; $("#saylbl").textContent = "Appuie pour réessayer";
+    if(r.ok){ q.answered = true; $("#sayb").hidden = true; return result(true); } $("#saylbl").textContent = "Appuie pour réessayer";
+    if(r.err && !$("#sayskip")) $("#sayb").insertAdjacentHTML("beforeend", ` <button class="btn ghost sm" id="sayskip" onclick="CUR.answered=true;nextStep()">Passer</button>`);   // micro en panne : on passe sans compter d'erreur
     if(r.ok===false && q.tries>=2 && !$("#saynext")) $("#sayb").insertAdjacentHTML("beforeend", ` <button class="btn ghost sm" id="saynext" onclick="CUR.answered=true;result(false)">Continuer</button>`);
   });
 }

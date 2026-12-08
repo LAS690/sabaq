@@ -183,7 +183,7 @@ function aqMic(){
   const i = AQ.ids[AQ.k], aq = AQ, k = AQ.k;
   sayStart(nameTarget(i), $("#saybox"), r=>{
     if(AQ!==aq || AQ.k!==k) return;
-    if(r.ok){ grade("L"+i, true); AQ.ok++; save(); $("#aqa").innerHTML = `<h2>${LETTERS[i].n} <small class="mut">${soundLabel(i)}</small></h2>`; setTimeout(()=>{ if(AQ===aq && AQ.k===k){ AQ.k++; aqDraw(); } }, 1400); }
+    if(r.ok){ grade("L"+i, true); AQ.ok++; save(); $("#aqa").innerHTML = `<h2>${LETTERS[i].n} <small class="mut">${soundLabel(i)}</small></h2>`; $("#aqb").innerHTML = `<button class="btn" onclick="AQ.k++;aqDraw()">Continuer</button>`; }
     else if(r.ok===false) aqReveal();
   });
 }
@@ -193,7 +193,9 @@ function aqPick(k){
   if(k===i){
     b.classList.add("ok"); sfx("ok");
     if(!AQ.tried) AQ.ok++; grade("L"+i, !AQ.tried); save();
-    AQ.lock = true; setTimeout(()=>{ AQ.lock = false; AQ.k++; aqDraw(); }, 650);
+    AQ.lock = true; $$(".aqgrid button").forEach(x=>x.disabled = true);
+    const m = $("#aqmsg"); if(m) m.innerHTML = `Bravo : <span class="ar inl">${LETTERS[i].c}</span> <b>${LETTERS[i].n}</b>`;
+    $("#aqidk").innerHTML = `<button class="btn" onclick="AQ.lock=false;AQ.k++;aqDraw()">Continuer</button>`;
   } else {
     b.classList.add("ko"); setTimeout(()=>b.classList.remove("ko"), 500); sfx("ko");
     if(!AQ.tried){ AQ.tried = true; AQ.miss.push(i); noteConfusion(i, k); }
