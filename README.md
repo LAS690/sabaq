@@ -20,7 +20,7 @@
 
 ## Ce que fait Sabaq
 
-- 🎙️ **Récite, Sabaq t'écoute** : au micro, Tilawa suit chaque mot et signale l'oubli ou l'erreur. L'analyse se fait sur le téléphone : la voix n'est ni enregistrée ni envoyée.
+- 🎙️ **Récite, Sabaq t'écoute** : au micro, QuranLab suit chaque mot et vérifie la prononciation, son par son. L'analyse se fait sur le téléphone.
 - ✨ **Mot à mot** : chaque mot s'allume pendant la récitation ; on touche un mot pour l'entendre seul.
 - 📖 **Lire l'arabe en partant de zéro** : les 28 lettres et leurs formes, les voyelles, le tajwîd pas à pas, avec une vraie voix humaine (aucune voix de synthèse).
 - 🎨 **Le Coran en couleur** : tajwîd coloré, phonétique, traduction Hamidullah (éd. du Complexe du Roi Fahd), tafsîr court al-Mukhtaṣar, 24 récitants, Mushaf Ḥafṣ et Warsh.
@@ -39,7 +39,7 @@ Pas besoin de store : c'est une application web installable, qui marche ensuite 
 
 - Aucun compte, aucune publicité.
 - La progression est enregistrée **uniquement sur le téléphone** (export / import possible depuis l'écran Moi).
-- La vérification de la récitation tourne sur l'appareil : le son ne quitte jamais le téléphone.
+- La vérification de la récitation tourne sur l'appareil. Le son n'est envoyé à QuranLab que si tu l'acceptes quand il te le propose (pour améliorer son modèle).
 - Seules des statistiques anonymes sont comptées, sans cookie ni identifiant ([GoatCounter](https://www.goatcounter.com/)) : visites, tranches de progression (par ex. « série de 3 à 6 jours », jamais de valeur exacte), fonctions utilisées dans la journée et erreurs techniques. Rien ne permet de reconnaître une personne.
 
 ## Soutenir et contacter
@@ -57,20 +57,17 @@ Un bug, une idée, une correction ? **contact@sabaq.fr**
 - **Hifz** : écoute → lecture répétée → récitation par petits blocs → liaison → sourate entière → sabaq / sabqi / manzil.
 
 ## Sources et crédits
-- Traduction française des sens du Coran : Muhammad Hamidullah, édition revue par le Complexe du Roi Fahd, publiée par
-  QuranEnc.com (Encyclopédie du noble Coran) ; données dans `data/fr/`, générées par `scripts/build_fr.py`.
-- Tafsîr court : traduction française du « Résumé de l'Exégèse du noble Coran » (al-Mukhtaṣar fî at-Tafsîr, Centre de
-  Tafsîr pour les études coraniques), publiée par QuranEnc.com ; données dans `data/tafsir/`, `scripts/build_tafsir.py`.
-- Traduction française des invocations : « La Citadelle du Musulman, issue des invocations du Coran et de la Tradition
-  Prophétique » (Ḥiṣn al-Muslim, Saʿîd al-Qaḥṭânî), éd. Message des deux Saintes Mosquées (risala.prh.gov.sa), diffusée
-  par IslamHouse ; textes dans `js/duas-fr.js`. Deux invocations absentes du recueil (Laylat al-Qadr, salutation)
-  gardent le sens donné par l'app, signalé comme tel.
-- Texte du Coran : Tanzil (texte uthmani). Récitations : EveryAyah.com ; mot à mot et horodatage : Quran.com.
-- Nom des lettres : Wikipédia arabe (GFDL), voir `audio/CREDITS.md`.
-- Vérification de la récitation : Tilawa (tilawa.dev), code MIT, modèles CC BY 4.0 (entraînés notamment sur tarteel-ai/tlog, Tarteel, CC BY 4.0).
-- Audio des invocations : Ḥiṣn al-Muslim (hisnmuslim.com), associées automatiquement par `scripts/match_hisn.py`.
-- Polices : Amiri Quran (Khaled Hosny), Scheherazade New (SIL), Noto Naskh Arabic (Google), licence SIL OFL, dans `fonts/`.
-- Texte de Warsh : Complexe du Roi Fahd, via fawazahmed0/quran-api (numérotation alignée sur Ḥafṣ). Récitations Warsh : EveryAyah.com.
+
+- Texte du Coran : Tanzil (Ḥafṣ, uthmani, CC BY 3.0, non modifié) ; Warsh : Complexe du Roi Fahd, via fawazahmed0/quran-api (Unlicense, numérotation alignée sur Ḥafṣ).
+- Pages du Mushaf en image : quran-ws/quran-svg (CC BY 4.0), d'après les éditions du Complexe du Roi Fahd.
+- Traduction des sens : Muhammad Hamidullah (éd. du Complexe du Roi Fahd) ; tafsîr court : al-Mukhtaṣar fî at-Tafsîr ; tous deux publiés par QuranEnc.com.
+- Invocations : « La Citadelle du Musulman » (Ḥiṣn al-Muslim, Saʿîd al-Qaḥṭânî), éd. Message des deux Saintes Mosquées.
+- Audio : récitants d'EveryAyah.com ; sourates entières, mot à mot et minutage de Quran.com ; invocations de hisnmuslim.com ; nom des lettres de Wikipédia arabe (GFDL, voir `audio/CREDITS.md`).
+- Photos des récitants : Wikimedia Commons, domaine public ou licences libres (voir `img/reciters/CREDITS.md`).
+- Polices : Amiri Quran, Scheherazade New, Noto Naskh Arabic, Inter (SIL OFL).
+- Vérification de la récitation : QuranLab (quranlab.ai, licence NPL-1.3, merci pour l'usage gratuit de son modèle) ; Tilawa en secours (tilawa.dev, code MIT, modèles CC BY 4.0 entraînés notamment sur tarteel-ai/tlog de Tarteel).
+
+Liste complète, avec liens, auteurs, licences vérifiées à la source et usage dans l'app : **[CREDITS.md](CREDITS.md)**.
 
 ## Versions
 
@@ -96,7 +93,7 @@ puis ouvrir http://localhost:8765.
 | Dossier | Contenu |
 |---|---|
 | `index.html`, `sw.js`, `manifest.json` | Page de l'app, service worker (hors-ligne), manifeste PWA |
-| `js/` | Code de l'app (un fichier par fonction : `core.js` état et audio, `screens.js` onglets, `hifz.js` Coran et mémorisation, `recite-check.js` Tilawa, `duas*.js` invocations…) |
+| `js/` | Code de l'app (un fichier par fonction : `core.js` état et audio, `screens.js` onglets, `hifz.js` Coran et mémorisation, `recite-check.js` vérification au micro, `duas*.js` invocations…) |
 | `css/` | Styles |
 | `data/` | Texte du Coran (Ḥafṣ et Warsh), traduction, tafsîr : un fichier par sourate |
 | `audio/letters/` | Nom des 28 lettres (voix humaine) |
