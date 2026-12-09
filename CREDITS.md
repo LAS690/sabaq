@@ -18,9 +18,13 @@ explications des douas) sont écrits pour l'app ; leurs vérifications sont dét
 
 | Quoi | Source | Auteur / éditeur | Conditions | Ce que Sabaq en fait |
 |---|---|---|---|---|
-| Traduction française des sens du Coran | [QuranEnc.com](https://quranenc.com/fr/browse/french_hameedullah) (`french_hameedullah`) | Muhammad Hamidullah, édition revue par le Complexe du Roi Fahd | [Conditions QuranEnc](https://quranenc.com/en/home/api/) : pas de modification, citer l'éditeur et QuranEnc.com, mentionner la version, suivre les mises à jour | `data/fr/*.json` (`scripts/build_fr.py`) |
-| Tafsîr court | [QuranEnc.com](https://quranenc.com/fr/browse/french_mokhtasar) (`french_mokhtasar`) | « Résumé de l'Exégèse du noble Coran » (al-Mukhtaṣar fî at-Tafsîr), Centre de Tafsîr pour les études coraniques | Mêmes conditions QuranEnc | `data/tafsir/*.json` (`scripts/build_tafsir.py`) |
+| Traduction française des sens du Coran | [QuranEnc.com](https://quranenc.com/fr/browse/french_hameedullah) (`french_hameedullah`) | Muhammad Hamidullah, édition revue par le Complexe du Roi Fahd | [Conditions QuranEnc](https://quranenc.com/en/home/api/) : pas de modification, citer l'éditeur et QuranEnc.com, mentionner la version, suivre les mises à jour. IslamHouse a confirmé (9 déc. 2026, sans restriction de licence) que la traduction reste accessible ; ils demandent la citation « Source : QuranEnc.com » + le nom de la traduction + son numéro de version s'il existe. Aucun numéro de version n'est publié pour cette traduction (ni sur sa page ni dans l'API de liste QuranEnc, vérifié le 9 déc. 2026) : on cite « QuranEnc.com, french_hameedullah, récupérée le 2 déc. 2026 » (Réglages › crédits, pages `guides/`) | `data/fr/*.json` (`scripts/build_fr.py`) |
+| Tafsîr court | [QuranEnc.com](https://quranenc.com/fr/browse/french_mokhtasar) (`french_mokhtasar`) | « Résumé de l'Exégèse du noble Coran » (al-Mukhtaṣar fî at-Tafsîr), Centre de Tafsîr pour les études coraniques | Mêmes conditions QuranEnc ; citation « Source : QuranEnc.com » + nom de la traduction (`french_mokhtasar`, récupérée le 2 déc. 2026 ; aucun numéro de version publié, vérifié le 9 déc. 2026) | `data/tafsir/*.json` (`scripts/build_tafsir.py`) |
 | Traduction française des invocations | « La Citadelle du Musulman » (Ḥiṣn al-Muslim, Saʿîd al-Qaḥṭânî), éd. Message des deux Saintes Mosquées ([risala.prh.gov.sa](https://risala.prh.gov.sa)), diffusée par [IslamHouse](https://islamhouse.com/fr/) | Présidence des affaires des deux Saintes Mosquées | Aucune licence écrite trouvée ; ouvrage diffusé gratuitement par l'éditeur | `js/duas-fr.js` ; deux invocations absentes du recueil gardent le sens donné par l'app, signalé comme tel |
+
+## Pages de guides (`guides/`)
+
+Pages de contenu générées par `scripts/build_guides.js` : texte arabe copié tel quel de `data/quran` (Tanzil, avec la mention et le lien tanzil.net), traduction de Hamidullah telle quelle de `data/fr` avec « Source : QuranEnc.com » et la date de récupération, phonétique et règles de tajwîd de l'app (aucun ajout). Pas d'audio ni de tafsîr sur ces pages. Aucune vertu de sourate sans source validée.
 
 ## Audio
 
