@@ -262,6 +262,8 @@ async function refreshDl(key){
 }
 async function downloadPassage(key){
   const b = $("#dlb"), u = passageUrls(key);
+  if(b?.classList.contains("on")) return ask("Supprimer ce téléchargement ?", "Il ne sera plus disponible sans internet. Ta progression n'est pas touchée.", "Supprimer", async () => {   // déjà téléchargé : toucher propose de le supprimer
+    await dlRemove(u.map(x => [AUDIO_CACHE, x])); toast("Supprimé"); const x = $("#dlb"); if(x){ x.classList.remove("on"); cbSet(x, "download", "Hors-ligne"); } }, true);
   if(!("caches" in window)) return toast("Hors-ligne non pris en charge par ce navigateur");
   surahsOf(P(key).refs).forEach(s=>segsFor(s));                // horodatage mot à mot gardé aussi
   b.disabled = true;

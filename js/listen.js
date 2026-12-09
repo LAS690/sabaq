@@ -201,14 +201,20 @@ const lnDlUrls = async () => { const ch = QDC_ID[NOW.rec] && !isWarsh() ? await 
 async function lnDlState(){
   const b = $("#lndl"); if(!b || NOW?.kind !== "listen") return; const k = NOW.rec + ":" + NOW.s; if(b.dataset.k === k) return; b.dataset.k = k;
   const u = await lnDlUrls(), n = await cachedCount(u);
-  if($("#lndl") === b && n === u.length){ b.innerHTML = `${ic("check")} Hors-ligne`; b.classList.add("on"); b.disabled = true; }
+  if($("#lndl") === b && n === u.length){ b.innerHTML = `${ic("check")} Hors-ligne`; b.classList.add("on"); b.disabled = false; b.title = "Toucher pour supprimer le téléchargement"; }
 }
 async function lnDownload(){
+  if($("#lndl")?.classList.contains("on")) return lnUndownload();        // déjà téléchargée : toucher propose de la supprimer
   if(NOW?.kind !== "listen" || !("caches" in window)) return; if(navigator.onLine === false) return toast("Connecte-toi à internet pour télécharger.");
   const b = $("#lndl"); haptic(); if(b){ b.disabled = true; b.innerHTML = `${ic("download")} Téléchargement…`; }
   const u = await lnDlUrls(), fail = await cacheUrls(u, (d, t) => { const x = $("#lndl"); if(x && t > 1) x.innerHTML = `${ic("download")} ${d}/${t}`; });
   DLS.t = 0; toast(fail ? "Téléchargement incomplet : vérifie ta connexion." : "Sourate disponible hors-ligne ✔");
   const x = $("#lndl"); if(x){ x.disabled = false; delete x.dataset.k; x.innerHTML = `${ic("download")} Télécharger`; lnDlState(); }
+}
+function lnUndownload(){
+  ask("Supprimer ce téléchargement ?", "Il ne sera plus disponible sans internet. Ta progression n'est pas touchée.", "Supprimer", async () => {
+    const u = await lnDlUrls(); await dlRemove(u.map(x => [AUDIO_CACHE, x])); toast("Supprimé");
+    const x = $("#lndl"); if(x){ x.classList.remove("on"); x.removeAttribute("title"); delete x.dataset.k; x.innerHTML = `${ic("download")} Télécharger`; lnDlState(); } }, true);
 }
 let LNUS = 0, LNTICK = 0;
 async function lnRedraw(){ const b = $("#lnbody"); if(!b) return; if(NOW?.s){ if(frOn()) await ensureFr([NOW.s]); if(tfsOn()) await ensureTafsir([NOW.s]); } delete b.dataset.s; LNUS = 0; lnDraw(); }          // LNUS : dernier défilement à la main (on ne recentre pas pendant 4 s)
