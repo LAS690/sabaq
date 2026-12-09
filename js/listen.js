@@ -172,7 +172,7 @@ function lnDraw(){
   const basm = !!NOW.basm;
   const s = SUR(NOW.s), v = NOW.v || 0, [n, st] = lnName(NOW.rec);
   const head = `<div class="lnttl"><div class="grow"><h2>${s.name}</h2><small class="mut">${n}${st ? " · " + st : ""}</small></div><span class="ar sname">${s.ar.replace("سُورَةُ ","")}</span></div>
-    <div class="lnprog"><div class="lnseekw"><div class="bar thin"><i id="lnbar" style="width:${(v + 1) / s.v * 100}%"></i></div><input type="range" class="lnseek" id="lnseek" min="0" max="1000" value="${Math.round((v + 1) / s.v * 1000)}" aria-label="Position dans la sourate" oninput="lnSeekPrev(this.value / 1000)" onchange="lnSeek(this.value / 1000)" onpointerup="lnSeek(this.value / 1000)"></div><div class="sp"><small class="mut tnum" id="lnpos"></small><small class="mut" id="lnvs">${basm ? "Basmala" : `Verset ${v + 1} / ${s.v}`}</small><small class="mut tnum" id="lnend"></small></div></div>
+    <div class="lnprog"><div class="lnseekw"><div class="bar thin"><i id="lnbar" style="width:${(v + 1) / s.v * 100}%"></i></div><input type="range" class="lnseek" id="lnseek" min="0" max="10000" value="${Math.round((v + 1) / s.v * 10000)}" aria-label="Position dans la sourate" oninput="lnSeekPrev(this.value / 10000)" onchange="lnSeek(this.value / 10000)" onpointerup="lnSeek(this.value / 10000)" onpointercancel="lnSeek(this.value / 10000)"></div><div class="sp"><small class="mut tnum" id="lnpos"></small><small class="mut" id="lnvs">${basm ? "Basmala" : `Verset ${v + 1} / ${s.v}`}</small><small class="mut tnum" id="lnend"></small></div></div>
     <div class="lnctl">
       <button onclick="listenSkip(-2)" aria-label="Sourate précédente" ${NOW.s<=1?"disabled":""}>${ic("next")}</button>
       <button onclick="listenSkip(-1)" aria-label="Verset précédent">${ic("chev")}</button>
@@ -201,20 +201,14 @@ const lnDlUrls = async () => { const ch = QDC_ID[NOW.rec] && !isWarsh() ? await 
 async function lnDlState(){
   const b = $("#lndl"); if(!b || NOW?.kind !== "listen") return; const k = NOW.rec + ":" + NOW.s; if(b.dataset.k === k) return; b.dataset.k = k;
   const u = await lnDlUrls(), n = await cachedCount(u);
-  if($("#lndl") === b && n === u.length){ b.innerHTML = `${ic("check")} Hors-ligne`; b.classList.add("on"); b.disabled = false; b.title = "Toucher pour supprimer le téléchargement"; }
+  if($("#lndl") === b && n === u.length){ b.innerHTML = `${ic("check")} Hors-ligne`; b.classList.add("on"); b.disabled = true; }
 }
 async function lnDownload(){
-  if($("#lndl")?.classList.contains("on")) return lnUndownload();        // déjà téléchargée : toucher propose de la supprimer
   if(NOW?.kind !== "listen" || !("caches" in window)) return; if(navigator.onLine === false) return toast("Connecte-toi à internet pour télécharger.");
   const b = $("#lndl"); haptic(); if(b){ b.disabled = true; b.innerHTML = `${ic("download")} Téléchargement…`; }
   const u = await lnDlUrls(), fail = await cacheUrls(u, (d, t) => { const x = $("#lndl"); if(x && t > 1) x.innerHTML = `${ic("download")} ${d}/${t}`; });
   DLS.t = 0; toast(fail ? "Téléchargement incomplet : vérifie ta connexion." : "Sourate disponible hors-ligne ✔");
   const x = $("#lndl"); if(x){ x.disabled = false; delete x.dataset.k; x.innerHTML = `${ic("download")} Télécharger`; lnDlState(); }
-}
-function lnUndownload(){
-  ask("Supprimer ce téléchargement ?", "Il ne sera plus disponible sans internet. Ta progression n'est pas touchée.", "Supprimer", async () => {
-    const u = await lnDlUrls(); await dlRemove(u.map(x => [AUDIO_CACHE, x])); toast("Supprimé");
-    const x = $("#lndl"); if(x){ x.classList.remove("on"); x.removeAttribute("title"); delete x.dataset.k; x.innerHTML = `${ic("download")} Télécharger`; lnDlState(); } }, true);
 }
 let LNUS = 0, LNTICK = 0;
 async function lnRedraw(){ const b = $("#lnbody"); if(!b) return; if(NOW?.s){ if(frOn()) await ensureFr([NOW.s]); if(tfsOn()) await ensureTafsir([NOW.s]); } delete b.dataset.s; LNUS = 0; lnDraw(); }          // LNUS : dernier défilement à la main (on ne recentre pas pendant 4 s)
@@ -247,7 +241,7 @@ function lnDurs(){
   for(let a = 1; a <= SUR(NOW.s).v; a++){ const x = d[a] || (seg?.[a]?.length ? seg[a].at(-1)[2] + 300 : 0); if(!x) return null; out.push(x); }
   return out;
 }
-const lnBar = f => { const bar = $("#lnbar"), r = $("#lnseek"); f = Math.max(0, Math.min(1, f)); if(bar) bar.style.width = f * 100 + "%"; if(r && !LNDRAG) r.value = Math.round(f * 1000); };
+const lnBar = f => { const bar = $("#lnbar"), r = $("#lnseek"); f = Math.max(0, Math.min(1, f)); if(bar) bar.style.width = f * 100 + "%"; if(r && !LNDRAG) r.value = Math.round(f * 10000); };
 const lnTot = () => NOW?.chap ? (isFinite(AU.duration) && AU.duration ? AU.duration * 1000 : NOW.chap.t.at(-1)[1]) : (lnDurs() || []).reduce((x, y) => x + y, 0);
 /* Barre glissable : f = 0..1 de la sourate → verset et position (ms) dans le fichier (sourate entière) ou dans le verset */
 function lnAt(f){
@@ -259,15 +253,18 @@ function lnAt(f){
   return {a, ms: null, tot, at: f * tot};
 }
 let LNDRAG = false;
+let LNRAF = 0, LNF = 0;
 function lnSeekPrev(f){                // pendant le glissement : temps et verset sous le doigt, sans couper la récitation
-  if(NOW?.kind !== "listen") return; LNDRAG = true;
-  const p = lnAt(f), sp = S.set.sp || 1, bar = $("#lnbar"); if(bar) bar.style.width = f * 100 + "%";
-  const pos = $("#lnpos"), vs = $("#lnvs");
-  if(pos && p.tot) pos.textContent = lnFmt((p.ms ?? p.at) / sp);
-  if(vs) vs.textContent = `Verset ${p.a + 1} / ${SUR(NOW.s).v}`;
+  if(NOW?.kind !== "listen") return; LNDRAG = true; LNF = f; $(".lnseekw")?.classList.add("drag");
+  if(LNRAF) return;                    // v4.5.7 : une seule mise à jour par image (la barre suit le doigt sans saccade), valeur lue sans tout redessiner
+  LNRAF = requestAnimationFrame(() => { LNRAF = 0; if(!LNDRAG || NOW?.kind !== "listen") return;
+    const p = lnAt(LNF), sp = S.set.sp || 1, bar = $("#lnbar"); if(bar) bar.style.width = LNF * 100 + "%";
+    const pos = $("#lnpos"), vs = $("#lnvs");
+    if(pos && p.tot) pos.textContent = lnFmt((p.ms ?? p.at) / sp);
+    if(vs) vs.textContent = `Verset ${p.a + 1} / ${SUR(NOW.s).v}`; });
 }
 function lnSeek(f, force){             // force : depuis l'écran verrouillé (pas de glissement dans l'app)
-  if(NOW?.kind !== "listen" || (!LNDRAG && !force)) return; LNDRAG = false;
+  if(NOW?.kind !== "listen" || (!LNDRAG && !force)) return; LNDRAG = false; if(LNRAF){ cancelAnimationFrame(LNRAF); LNRAF = 0; } $(".lnseekw")?.classList.remove("drag");
   const p = lnAt(f); haptic();
   if(NOW.chap && PLAYING && AU.src){ AU.currentTime = p.ms / 1000; return; }        // même fichier : on se déplace dedans, le verset suit tout seul
   listenPlay(NOW.s, p.a, null, p.ms);

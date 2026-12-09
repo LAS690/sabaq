@@ -92,6 +92,20 @@ async function dlPaint(el, rec){
   if(!el || !("caches" in window)) return; const set = await dlOffline(rec || curRec());
   if(!set.size) return;
   el.querySelectorAll(".srow[data-s]").forEach(r => { if(!set.has(+r.dataset.s) || r.querySelector(".dlok")) return;
-    const m = document.createElement("span"); m.className = "dlok"; m.setAttribute("role", "img"); m.setAttribute("aria-label", "Disponible hors-ligne"); m.title = "Disponible hors-ligne"; m.innerHTML = ic("download");
+    const m = document.createElement("span"); m.className = "dlok"; m.setAttribute("role", "img"); m.setAttribute("aria-label", "Disponible hors-ligne"); m.title = "Disponible hors-ligne · toucher pour supprimer"; m.innerHTML = ic("download");
+    m.onclick = e => { e.stopPropagation(); e.preventDefault(); dlAskSurah(+r.dataset.s, rec || curRec()); };
     const ar = r.querySelector(".sar"); ar ? ar.after(m) : r.appendChild(m); });
+}
+
+/* Toucher la flèche d'une sourate : confirmation, puis suppression de l'audio de cette sourate pour ce récitant (la progression n'est pas touchée) */
+function dlAskSurah(s, rec){
+  ask("Supprimer le téléchargement de cette sourate ?", `${s}. ${SUR(s).name} · ${dlRec(rec)}. Elle ne sera plus disponible sans internet. Ta progression n'est pas touchée.`, "Supprimer", async () => {
+    const c = await caches.open("sabaq-audio-v1"), ks = await c.keys(), pre = `https://everyayah.com/data/${rec}/`, qid = QDC_ID[rec];
+    for(const k of ks){
+      if(k.url.startsWith(pre) && +k.url.slice(pre.length, pre.length + 3) === s) await c.delete(k);
+      else if(qid && k.url.includes("reciters/" + qid + "/") && k.url.endsWith("chapter=" + s + "&segments=true")){ try{ const f = (await (await c.match(k)).json()).audio_files?.[0]; if(f?.audio_url) await c.delete(f.audio_url); }catch(e){} await c.delete(k); }
+    }
+    delete LNCH[rec + ":" + s]; DLS.t = 0;
+    document.querySelectorAll(`.srow[data-s="${s}"] .dlok`).forEach(x => x.remove()); toast("Téléchargement supprimé");
+  }, true);
 }

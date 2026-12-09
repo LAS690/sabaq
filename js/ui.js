@@ -57,7 +57,8 @@ const ICONS = {
   mail:    '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/>',
   xlogo:   '<path d="M4.5 4l15 16M19.5 4l-15 16"/>',
   insta:   '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r=".6"/>',
-  youtube: '<rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5v5l4.5-2.5z"/>'
+  youtube: '<rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5v5l4.5-2.5z"/>',
+  tiktok:  '<path d="M13 3.5v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M13 3.5c.5 2.6 2.3 4.2 5 4.5"/>'
 };
 const ic = (n, cls="") => `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]||""}</svg>`;
 /* Icône dans une pastille colorée, comme dans Réglages d'iOS */

@@ -957,7 +957,11 @@ html.fits{overscroll-behavior:none}
 .lnttl{display:flex;align-items:flex-end;gap:10px}.lnttl h2{margin:0;font-size:24px}
 .lnprog{margin:14px 0 6px}
 .lnseekw{position:relative}.lnseekw .bar.thin{transition:height .15s}.lnseekw:active .bar.thin{height:9px}
-.lnseek{position:absolute;left:0;right:0;top:-6px;width:100%;height:calc(100% + 12px);margin:0;opacity:0;cursor:pointer;touch-action:none}
+.lnseek{position:absolute;left:0;right:0;top:-18px;width:100%;height:calc(100% + 36px);margin:0;opacity:0;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
+/* v4.5.7 : la barre suit le doigt sans retard (pas de transition pendant le glissement), pastille sous le doigt */
+#lnbar{transition:width .5s linear}.lnseekw.drag #lnbar{transition:none}
+.lnseekw .bar.thin{overflow:visible;position:relative}.lnseekw .bar.thin i{position:relative}
+.lnseekw.drag .bar.thin i::after{content:"";position:absolute;right:-9px;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;background:var(--ac);box-shadow:0 1px 4px rgba(0,0,0,.35)}
 .lnctl{display:flex;align-items:center;justify-content:space-between;margin:6px 4px 14px}
 .lnctl button{border:0;background:none;color:var(--tx);width:48px;height:48px;display:grid;place-items:center;cursor:pointer;border-radius:50%}
 .lnctl button:disabled{opacity:.3}

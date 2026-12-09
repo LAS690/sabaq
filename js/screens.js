@@ -62,10 +62,23 @@ function startLesson(id){
   startSession({title:les.title, lesson:id, queue:buildLessonQueue(les), after:here()});
 }
 /* Nos réseaux : une adresse vide = « bientôt » (ne mettre que des adresses confirmées par le CM) */
+const TIKTOK_URL = "https://www.tiktok.com/@sabaq.fr";
+const reseauxList = () => [["mail","Mail", "mailto:contact@sabaq.fr", "contact@sabaq.fr"], ["xlogo","X", "https://x.com/Sabaq_fr", "@Sabaq_fr"], ["insta","Instagram", "https://www.instagram.com/sabaq.fr/", "@sabaq.fr"],
+  ["youtube","YouTube", "https://www.youtube.com/@sabaq_fr", "@sabaq_fr"], ["tiktok","TikTok", TIKTOK_URL, "@sabaq.fr"]];
+const reseauxRow = ([i,n,url,sub]) => `<a class="set link" href="${url}"${url.startsWith("http")?' target="_blank" rel="noopener"':""}><span class="setic">${ic(i)}<span><b>${n}</b>${sub?`<small class="mut">${sub}</small>`:""}</span></span></a>`;
+/* v4.5.8 : message de nouveauté « Sabaq est sur les réseaux », une seule fois (S.socialSeen, gardé avec la progression, donc aussi après une mise à jour) ;
+   jamais en mode enfant, jamais au tout premier lancement, jamais par-dessus un autre panneau (on réessaie quelques secondes plus tard). */
+function socialCheck(){
+  if(S.socialSeen || S.set.kid) return;
+  if(!S.onboarded && !S.xp && !memCount() && !Object.keys(S.done || {}).length) return;      // tout premier lancement : l'accueil d'abord
+  // un autre panneau (nouveautés, badge gagné, rappel…) est ouvert : on attend qu'il soit fermé, sans limite de temps
+  if(document.querySelector(".bpop, .sheetbg, .intro") || document.body.classList.contains("in-session")){ clearTimeout(socialCheck.t); socialCheck.t = setTimeout(socialCheck, 2500); return; }
+  S.socialSeen = true; save();
+  sheet(`<h3>Nouveau : Sabaq est sur les réseaux !</h3><p class="mut">Suis-nous.</p><div class="group">${reseauxList().filter(r => r[0] !== "mail" && r[2]).map(reseauxRow).join("")}</div>
+    <button class="btn wide" onclick="closeSheet()">Fermer</button>`);
+}
 function reseauxOpen(){
-  const MAIL = "contact@sabaq.fr", X = "https://x.com/Sabaq_fr", INSTAGRAM = "https://www.instagram.com/sabaq.fr/", YOUTUBE = "https://www.youtube.com/@sabaq_fr";
-  const R = [["mail","Mail", MAIL && "mailto:"+MAIL, MAIL], ["xlogo","X", X, "@Sabaq_fr"], ["insta","Instagram", INSTAGRAM, "@sabaq.fr"],
-             ["youtube","YouTube", YOUTUBE, "@sabaq_fr"]];
+  const R = reseauxList();
   sheet(`<h3>Nos réseaux</h3><div class="group">${R.map(([i,n,url,sub])=> url
     ? `<a class="set link" href="${url}"${url.startsWith("http")?' target="_blank" rel="noopener"':""}><span class="setic">${ic(i)}<span><b>${n}</b>${sub?`<small class="mut">${sub}</small>`:""}</span></span></a>`
     : `<div class="set" aria-disabled="true" style="opacity:.55"><span class="setic">${ic(i)}<span><b>${n}</b><small class="mut">Bientôt</small></span></span></div>`).join("")}</div>
