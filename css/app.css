@@ -27,7 +27,8 @@
   :root[data-theme=auto]{ --bg:#000; --c1:#1c1c1e; --c2:#2c2c2e; --c3:#3a3a3c; --sep:rgba(84,84,88,.55); --tx:#f5f5f7; --mut:#98989d; --mut2:#48484a; --ac:#30d696; --ac2:#30d696; --ac-t:rgba(48,214,150,.16); --on-ac:#03170f; --ko:#ff453a; --shadow:none; --glass:rgba(30,30,32,.75); --navbg:rgba(44,44,46,.8); --navbd:rgba(255,255,255,.16); --navsh:0 8px 32px rgba(0,0,0,.6); }
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{touch-action:manipulation}   /* pas de zoom au double tap */
+html{touch-action:manipulation}
+.js .seo{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}   /* pas de zoom au double tap */
 html{-webkit-text-size-adjust:100%;background:var(--bg)}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--tx);font:16px/1.45 var(--font);-webkit-font-smoothing:antialiased}
 /* La page défile normalement (comme tout site) : Safari sur iPhone fait passer le contenu sous sa barre

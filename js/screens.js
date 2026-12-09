@@ -15,7 +15,7 @@ function go(t, sub){
 }
 function setTab(t){ if(curTab!==t){ curTab=t; renderNav(); } }   // garde l'onglet actif juste
 function renderNav(){
-  $("#nav").innerHTML = `<div class="brand"><img src="icons/favicon-64.png" alt=""> Sabaq</div>` + TABS.map(x=>`<button class="${x[0]===curTab?"on":""}" onclick="haptic();go('${x[0]}')" aria-label="${x[2]}">${ic(x[1])}<span>${x[2]}</span></button>`).join("");
+  $("#nav").innerHTML = `<div class="brand"><img src="icons/favicon-64.png" alt=""> Sabaq</div>` + TABS.map(x=>`<button class="${x[0]===curTab?"on":""}" onclick="haptic();go('${x[0]}')" aria-label="${x[2]}"${x[0]===curTab?' aria-current="page"':""}>${ic(x[1])}<span>${x[2]}</span></button>`).join("");
 }
 const back = (fn,label="Retour") => `<button class="back" onclick="${fn}">${ic("back")}${label}</button>`;
 const here = () => `go('${curTab}')`;               // où revenir après une session

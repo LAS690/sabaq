@@ -7,8 +7,27 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<meta name="description" content="Apprendre à lire l'arabe du Coran et mémoriser les sourates, pas à pas.">
-<title>Sabaq · Lire et mémoriser le Coran</title>
+<meta name="description" content="Apprendre l'arabe et lire le Coran, c'est gratuit sur Sabaq : alphabet arabe avec prononciation, tajwîd en couleur, mémorisation des sourates et récitation vérifiée au micro. Sans compte, sans pub.">
+<title>Sabaq · Apprendre l'arabe et lire le Coran, tajwîd et mémorisation</title>
+<link rel="canonical" href="https://sabaq.fr/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sabaq">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:url" content="https://sabaq.fr/">
+<meta property="og:title" content="Sabaq · Apprendre l'arabe et lire le Coran, tajwîd et mémorisation">
+<meta property="og:description" content="Alphabet arabe avec prononciation, tajwîd en couleur, mémorisation des sourates et récitation vérifiée au micro. Gratuit, sans compte, sans pub.">
+<meta property="og:image" content="https://sabaq.fr/icons/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Sabaq : apprendre l'arabe et lire le Coran">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@Sabaq_fr">
+<meta name="twitter:title" content="Sabaq · Apprendre l'arabe et lire le Coran">
+<meta name="twitter:description" content="Alphabet arabe, tajwîd en couleur, mémorisation des sourates et récitation vérifiée au micro. Gratuit, sans compte.">
+<meta name="twitter:image" content="https://sabaq.fr/icons/og.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[
+{"@type":"WebApplication","@id":"https://sabaq.fr/#app","name":"Sabaq","url":"https://sabaq.fr/","description":"Application gratuite pour apprendre l'arabe et lire le Coran : alphabet arabe avec prononciation, tajwîd en couleur, mémorisation des sourates et récitation vérifiée au micro.","applicationCategory":"EducationalApplication","operatingSystem":"Web, iOS, Android","inLanguage":"fr","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"publisher":{"@id":"https://sabaq.fr/#org"}},
+{"@type":"Organization","@id":"https://sabaq.fr/#org","name":"Sabaq","url":"https://sabaq.fr/","logo":"https://sabaq.fr/icons/icon-512.png","sameAs":["https://x.com/Sabaq_fr","https://www.instagram.com/sabaq.fr/","https://www.youtube.com/@sabaq_fr","https://www.tiktok.com/@sabaq.fr"]}]}</script>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/favicon-64.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -26,66 +45,71 @@
 <link rel="apple-touch-startup-image" media="(device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (prefers-color-scheme:light)" href="icons/splash-1320x2868.png">
 <link rel="apple-touch-startup-image" media="(device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (prefers-color-scheme:dark)" href="icons/splash-1320x2868-dark.png">
 <!-- v4.5.1 : plus de Google Fonts : les polices arabes sont dans fonts/ (préchargées), l'interface prend la police du système -->
-<link rel="stylesheet" href="css/app.css?v=4.5.10">
+<link rel="stylesheet" href="css/app.css?v=4.5.12">
 <style>/* écran de lancement, identique à l'image de démarrage de l'iPhone */#launch{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:8vh;background:#f2f2f7;color:#1c1c1e;transition:opacity .4s}#launch img{width:min(27vw,120px);height:min(27vw,120px);border-radius:22.5%;margin-bottom:min(8vw,34px)}#launch b{font:700 min(8.5vw,36px)/1.1 Inter,-apple-system,system-ui,sans-serif;letter-spacing:-.01em}#launch span{margin-top:8px;font:500 min(4.3vw,18px)/1.3 Inter,-apple-system,system-ui,sans-serif;color:#8e8e93}#launch.out{opacity:0;pointer-events:none}@media (prefers-color-scheme:dark){#launch{background:#000;color:#fff}}@media (prefers-reduced-motion:reduce){#launch{transition:none}}</style>
 </head>
 <body>
 <div id="launch" aria-hidden="true"><img src="icons/icon-512.png" alt=""><b>Sabaq</b><span>Lire et mémoriser le Coran</span></div>
 <script>/* v4.4.7 : écran de lancement (comme l'image de démarrage de l'iPhone), seulement dans l'app installée */
 if(!(matchMedia("(display-mode: standalone)").matches || navigator.standalone)) document.getElementById("launch").remove();
+document.documentElement.classList.add("js");   // le texte de repli pour les robots est masqué à l'œil dès que l'app tourne
 const LAUNCH_T0 = performance.now();
 function hideLaunch(){ const l = document.getElementById("launch"); if(!l) return; setTimeout(() => { l.classList.add("out"); setTimeout(() => l.remove(), 450); }, Math.max(0, 1200 - (performance.now() - LAUNCH_T0))); }</script>
-<div id="scroller"><main id="app"></main></div>
+<div id="scroller"><main id="app"><div class="seo"><h1>Sabaq : apprendre l'arabe et lire le Coran</h1>
+<p>Sabaq est une application gratuite, sans compte et sans publicité, pour apprendre l'alphabet arabe, lire le Coran et le mémoriser pas à pas.</p>
+<ul><li>Alphabet arabe : les 28 lettres, leurs formes et leur prononciation.</li><li>Lecture du Coran avec phonétique en français, traduction et tajwîd en couleur.</li><li>Mémorisation (hifz) des sourates avec révisions espacées.</li><li>Écoute de plusieurs récitants et vérification de ta récitation au micro (elle peut se tromper).</li></ul>
+<p>Pour l'utiliser, active JavaScript puis ouvre <a href="https://sabaq.fr/">sabaq.fr</a>. <a href="mentions-legales.html">Mentions légales</a> · <a href="confidentialite.html">Confidentialité</a></p></div></main></div>
+<noscript><p style="padding:16px;font:16px system-ui">Sabaq a besoin de JavaScript pour fonctionner. Active-le dans ton navigateur pour apprendre l'arabe et lire le Coran.</p></noscript>
 <div id="topbar" aria-hidden="true"><span></span></div>
 <div class="navfade" aria-hidden="true"></div>
-<nav id="nav"></nav>
+<nav id="nav" aria-label="Navigation principale"></nav>
 <!-- Mesure d'audience anonyme (GoatCounter) : sans cookie, rien sur la progression. -->
 <script>window.goatcounter = {no_onload: true}; window.GC_Q = [];</script>
 <script>/* anciens iPhone (iOS < 15.4) */if(!window.structuredClone)window.structuredClone=o=>JSON.parse(JSON.stringify(o));[Array,String].forEach(C=>{if(!C.prototype.at)Object.defineProperty(C.prototype,"at",{value:function(n){n=Math.trunc(n)||0;if(n<0)n+=this.length;return n<0||n>=this.length?undefined:this[n]},writable:true,configurable:true})});</script>
 <script data-goatcounter="https://sabaq.goatcounter.com/count" async src="https://gc.zgo.at/count.js" onload="GC_Q.splice(0).forEach(a=>goatcounter.count(a))"></script>
-<script src="js/data.js?v=4.5.10"></script>
-<script src="js/core.js?v=4.5.10"></script>
-<script src="js/ui.js?v=4.5.10"></script>
-<script src="js/phonetic.js?v=4.5.10"></script>
-<script src="js/tajwid.js?v=4.5.10"></script>
-<script src="js/quran.js?v=4.5.10"></script>
-<script src="js/curriculum.js?v=4.5.10"></script>
-<script src="js/exercises.js?v=4.5.10"></script>
-<script src="js/screens.js?v=4.5.10"></script>
-<script src="js/hifz.js?v=4.5.10"></script>
-<script src="js/extras.js?v=4.5.10"></script>
-<script src="js/mushaf.js?v=4.5.10"></script>
-<script src="js/listen.js?v=4.5.10"></script>
-<script src="js/player.js?v=4.5.10"></script>
-<script src="js/names-data.js?v=4.5.10"></script>
-<script src="js/names.js?v=4.5.10"></script>
-<script src="js/duas-data.js?v=4.5.10"></script>
-<script src="js/duas.js?v=4.5.10"></script>
-<script src="js/duamem.js?v=4.5.10"></script>
-<script src="js/tasbih.js?v=4.5.10"></script>
-<script src="js/speech.js?v=4.5.10"></script>
-<script src="js/recite-check.js?v=4.5.10"></script>
-<script src="js/duas-audio.js?v=4.5.10"></script>
-<script src="js/tajwid-learn.js?v=4.5.10"></script>
-<script src="js/search.js?v=4.5.10"></script>
-<script src="js/freq-data.js?v=4.5.10"></script>
-<script src="js/freq.js?v=4.5.10"></script>
-<script src="js/voice.js?v=4.5.10"></script>
-<script src="js/plan.js?v=4.5.10"></script>
-<script src="js/fr.js?v=4.5.10"></script>
-<script src="js/duas-fr.js?v=4.5.10"></script>
-<script src="js/tafsir.js?v=4.5.10"></script>
-<script src="js/manzil.js?v=4.5.10"></script>
-<script src="js/remind.js?v=4.5.10"></script>
-<script src="js/duacar.js?v=4.5.10"></script>
-<script src="js/stats.js?v=4.5.10"></script>
-<script src="js/don.js?v=4.5.10"></script>
-<script src="js/badges.js?v=4.5.10"></script>
-<script src="js/memlist.js?v=4.5.10"></script>
-<script src="js/intro.js?v=4.5.10"></script>
-<script src="js/share.js?v=4.5.10"></script>
-<script src="js/downloads.js?v=4.5.10"></script>
-<script src="js/metrics.js?v=4.5.10"></script>
+<script src="js/data.js?v=4.5.12"></script>
+<script src="js/core.js?v=4.5.12"></script>
+<script src="js/ui.js?v=4.5.12"></script>
+<script src="js/phonetic.js?v=4.5.12"></script>
+<script src="js/tajwid.js?v=4.5.12"></script>
+<script src="js/quran.js?v=4.5.12"></script>
+<script src="js/curriculum.js?v=4.5.12"></script>
+<script src="js/exercises.js?v=4.5.12"></script>
+<script src="js/screens.js?v=4.5.12"></script>
+<script src="js/hifz.js?v=4.5.12"></script>
+<script src="js/extras.js?v=4.5.12"></script>
+<script src="js/mushaf.js?v=4.5.12"></script>
+<script src="js/listen.js?v=4.5.12"></script>
+<script src="js/player.js?v=4.5.12"></script>
+<script src="js/names-data.js?v=4.5.12"></script>
+<script src="js/names.js?v=4.5.12"></script>
+<script src="js/duas-data.js?v=4.5.12"></script>
+<script src="js/duas.js?v=4.5.12"></script>
+<script src="js/duamem.js?v=4.5.12"></script>
+<script src="js/tasbih.js?v=4.5.12"></script>
+<script src="js/speech.js?v=4.5.12"></script>
+<script src="js/recite-check.js?v=4.5.12"></script>
+<script src="js/duas-audio.js?v=4.5.12"></script>
+<script src="js/tajwid-learn.js?v=4.5.12"></script>
+<script src="js/search.js?v=4.5.12"></script>
+<script src="js/freq-data.js?v=4.5.12"></script>
+<script src="js/freq.js?v=4.5.12"></script>
+<script src="js/voice.js?v=4.5.12"></script>
+<script src="js/plan.js?v=4.5.12"></script>
+<script src="js/fr.js?v=4.5.12"></script>
+<script src="js/duas-fr.js?v=4.5.12"></script>
+<script src="js/tafsir.js?v=4.5.12"></script>
+<script src="js/manzil.js?v=4.5.12"></script>
+<script src="js/remind.js?v=4.5.12"></script>
+<script src="js/duacar.js?v=4.5.12"></script>
+<script src="js/stats.js?v=4.5.12"></script>
+<script src="js/don.js?v=4.5.12"></script>
+<script src="js/badges.js?v=4.5.12"></script>
+<script src="js/memlist.js?v=4.5.12"></script>
+<script src="js/intro.js?v=4.5.12"></script>
+<script src="js/share.js?v=4.5.12"></script>
+<script src="js/downloads.js?v=4.5.12"></script>
+<script src="js/metrics.js?v=4.5.12"></script>
 <script>
   (async()=>{
     applySettings();
