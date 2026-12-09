@@ -1,115 +1,14 @@
-<p align="center">
-  <img src="icons/icon-512.png" alt="Icône de Sabaq" width="120">
-</p>
+# Sabaq DEV
 
-<h1 align="center">Sabaq</h1>
-
-<p align="center">
-  <b>Apprendre à lire et mémoriser le Coran, en français.</b><br>
-  Gratuit · sans publicité · sans compte · ta progression reste sur ton téléphone
-</p>
-
-<p align="center">
-  👉 <a href="https://sabaq.fr/"><b>sabaq.fr</b></a>
-</p>
-
----
-
-> *Sabaq* : la leçon du jour dans les écoles coraniques (avec *sabqi*, le récent, et *manzil*, l'ancien).
-> Le logo reprend l'étoile ۞ qui marque les quarts de hizb dans le Mushaf, avec la lettre س.
-
-## Ce que fait Sabaq
-
-- 🎙️ **Récite, Sabaq t'écoute** : au micro, QuranLab suit chaque mot et vérifie la prononciation, son par son. L'analyse se fait sur le téléphone.
-- ✨ **Mot à mot** : chaque mot s'allume pendant la récitation ; on touche un mot pour l'entendre seul.
-- 📖 **Lire l'arabe en partant de zéro** : les 28 lettres et leurs formes, les voyelles, le tajwîd pas à pas, avec une vraie voix humaine (aucune voix de synthèse).
-- 🎨 **Le Coran en couleur** : tajwîd coloré, phonétique, traduction Hamidullah (éd. du Complexe du Roi Fahd), tafsîr court al-Mukhtaṣar, 24 récitants, Mushaf Ḥafṣ et Warsh.
-- 🧠 **Mémoriser pour de bon** : plan sur mesure, répétition espacée, révision manzil, écoute mains libres écran verrouillé.
-- 🤲 **Douas et adhkâr** d'après *La Citadelle du Musulman*, avec audio, compteur de tasbîḥ et rappels.
-- 📚 **881 textes relus et sourcés** : [Sources et vérifications](https://sabaq.fr/relecture/sources.html).
-
-## L'installer
-
-Pas besoin de store : c'est une application web installable, qui marche ensuite hors-ligne.
-
-- **iPhone** : ouvrir [sabaq.fr](https://sabaq.fr/) dans Safari › Partager › *Sur l'écran d'accueil*
-- **Android** : ouvrir [sabaq.fr](https://sabaq.fr/) dans Chrome › ⋮ › *Ajouter à l'écran d'accueil*
-
-## Vie privée
-
-- Aucun compte, aucune publicité.
-- La progression est enregistrée **uniquement sur le téléphone** (export / import possible depuis l'écran Moi).
-- La vérification de la récitation tourne sur l'appareil. Le son n'est envoyé à QuranLab que si tu l'acceptes quand il te le propose (pour améliorer son modèle).
-- Seules des statistiques anonymes sont comptées, sans cookie ni identifiant ([GoatCounter](https://www.goatcounter.com/)) : visites, tranches de progression (par ex. « série de 3 à 6 jours », jamais de valeur exacte), fonctions utilisées dans la journée et erreurs techniques. Rien ne permet de reconnaître une personne.
-
-## Soutenir et contacter
-
-Sabaq est gratuit en entier ; un don ne débloque rien. Les dons, facultatifs, paient le nom de domaine et le reste est donné en sadaqa : [ko-fi.com/sabaq](https://ko-fi.com/sabaq).
-
-Un bug, une idée, une correction ? **contact@sabaq.fr**
-
-## Méthodes d'apprentissage
-
-- **Progression inspirée de la Qaida Nouraniya** : lettres → formes → voyelles → soukoun/shadda/tanwîn → madd → mots → tajwîd.
-- **Rappel actif** : on teste au lieu de relire ; vérification juste après chaque nouvelle lettre.
-- **Répétition espacée** : chaque élément revient à 1, 2, 4, 8, 16 puis 35 jours ; une erreur le fait revenir plus tôt.
-- **Entrelacement** et **maîtrise** : chaque leçon mélange des éléments déjà vus ; une question ratée revient plus loin.
-- **Hifz** : écoute → lecture répétée → récitation par petits blocs → liaison → sourate entière → sabaq / sabqi / manzil.
+Build de développement privé de Sabaq, publié sur https://dev.sabaq.fr par Cloudflare Pages (gratuit), protégé par mot de passe (`functions/_middleware.js`, variables Cloudflare SITE_USER / SITE_PASSWORD).
+Chaque push sur `main` redéploie automatiquement. La prod (sabaq.fr, dépôt LAS690/sabaq) n'est jamais touchée.
 
 ## Sources et crédits
 
-- Texte du Coran : Tanzil (Ḥafṣ, uthmani, CC BY 3.0, non modifié) ; Warsh : Complexe du Roi Fahd, via fawazahmed0/quran-api (Unlicense, numérotation alignée sur Ḥafṣ).
-- Pages du Mushaf en image : quran-ws/quran-svg (CC BY 4.0), d'après les éditions du Complexe du Roi Fahd.
-- Traduction des sens : Muhammad Hamidullah (éd. du Complexe du Roi Fahd) ; tafsîr court : al-Mukhtaṣar fî at-Tafsîr ; tous deux publiés par QuranEnc.com.
-- Invocations : « La Citadelle du Musulman » (Ḥiṣn al-Muslim, Saʿîd al-Qaḥṭânî), éd. Message des deux Saintes Mosquées.
-- Audio : récitants d'EveryAyah.com ; sourates entières, mot à mot et minutage de Quran.com ; invocations de hisnmuslim.com ; nom des lettres de Wikipédia arabe (GFDL, voir `audio/CREDITS.md`).
-- Photos des récitants : Wikimedia Commons, domaine public ou licences libres (voir `img/reciters/CREDITS.md`).
-- Polices : Amiri Quran, Scheherazade New, Noto Naskh Arabic, Inter (SIL OFL).
-- Vérification de la récitation : QuranLab (quranlab.ai, licence NPL-1.3, merci pour l'usage gratuit de son modèle) ; Tilawa en secours (tilawa.dev, code MIT, modèles CC BY 4.0 entraînés notamment sur tarteel-ai/tlog de Tarteel).
+Texte du Coran : Tanzil (Ḥafṣ, CC BY 3.0, non modifié) et Complexe du Roi Fahd via fawazahmed0/quran-api (Warsh) ;
+lignes du Mushaf de Médine : DigitalKhatt (MIT) ; pages en image : quran-ws/quran-svg (CC BY 4.0, pages du Complexe du Roi Fahd).
+Traduction Hamidullah et tafsîr al-Mukhtaṣar : QuranEnc.com. Douas : La Citadelle du Musulman (Ḥiṣn al-Muslim).
+Audio : EveryAyah.com, Quran.com (sourates, mot à mot, minutage), hisnmuslim.com ; nom des lettres : Wikipédia arabe (GFDL).
+Polices Amiri Quran, Scheherazade New, Noto Naskh Arabic (SIL OFL). Récitation au micro : QuranLab (NPL-1.3), Tilawa en secours (MIT, modèles CC BY 4.0).
 
-Liste complète, avec liens, auteurs, licences vérifiées à la source et usage dans l'app : **[CREDITS.md](CREDITS.md)**.
-
-## Versions
-
-L'historique complet est dans [CHANGELOG.md](CHANGELOG.md).
-
-À venir, in shâ' Allâh : sens mot à mot, statistiques par lettre, syllabes enregistrées par un enseignant, Mushaf IndoPak.
-
-<details>
-<summary><b>Pour les développeurs</b></summary>
-
-### Lancer en local
-
-HTML/CSS/JS pur, sans dépendance ni build. Les données sont chargées par `fetch`, il faut donc un petit serveur :
-
-```powershell
-python -m http.server 8765
-```
-
-puis ouvrir http://localhost:8765.
-
-### Organisation
-
-| Dossier | Contenu |
-|---|---|
-| `index.html`, `sw.js`, `manifest.json` | Page de l'app, service worker (hors-ligne), manifeste PWA |
-| `js/` | Code de l'app (un fichier par fonction : `core.js` état et audio, `screens.js` onglets, `hifz.js` Coran et mémorisation, `recite-check.js` vérification au micro, `duas*.js` invocations…) |
-| `css/` | Styles |
-| `data/` | Texte du Coran (Ḥafṣ et Warsh), traduction, tafsîr : un fichier par sourate |
-| `audio/letters/` | Nom des 28 lettres (voix humaine) |
-| `fonts/`, `icons/` | Polices arabes (OFL) et icônes |
-| `scripts/` | Scripts Python qui régénèrent `data/` et la relecture |
-| `relecture/` | Page « Sources et vérifications » et dossier de relecture |
-
-### Publier une version
-
-L'app est servie par GitHub Pages depuis la branche `main`, sur https://sabaq.fr/ (fichier `CNAME`).
-Monter le numéro `?v=` dans `index.html`, le cache `V` et le suffixe `?v=` de `sw.js`, puis `git push`.
-
-**Ne jamais faire perdre sa progression à quelqu'un.** Tout est dans le `localStorage` du téléphone, sous la clé `sabaq_v1` :
-- ne jamais renommer la clé ni changer d'adresse (domaine, dossier) : un autre site = un stockage vide ;
-- ne jamais supprimer ni changer le sens d'un champ : en ajouter un nouveau, avec sa valeur dans `DEFAULTS` (fusionnés au chargement) ;
-- si une structure doit changer, écrire une reprise qui lit l'ancien format, sans l'effacer ;
-- le service worker ne vide que ses propres caches (`sabaq-v…`), jamais le `localStorage` ni l'audio téléchargé.
-
-</details>
+Liste complète, avec liens, auteurs, licences vérifiées et usage dans l'app : [CREDITS.md](CREDITS.md).

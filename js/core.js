@@ -44,6 +44,7 @@ function load(){
   return s;
 }
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+addEventListener("storage", e => { if(e.key === KEY && e.newValue) S = load(); });   // v4.4.5 : un autre onglet a sauvegardé, on repart de sa version
 
 /* Mesure d'audience anonyme (GoatCounter, sans cookie) : une ouverture de l'app et, au plus une fois
    par ouverture, chaque fonction utilisée. Aucune donnée de progression, aucun texte, aucun son. */
@@ -93,7 +94,7 @@ const weakItems = (n=15) => Object.keys(S.srs).sort((a,b)=> (S.srs[a].b - S.srs[
 function addXP(n){
   const t = today(), before = S.days[t]||0;
   S.xp += n; S.days[t] = before + n;
-  if(before < S.goal && S.days[t] >= S.goal && streak() % 7 === 0 && S.freeze < 2){ S.freeze++; if(S.set.kid) setTimeout(()=>toast("❄️ Gel de série gagné : un jour manqué ne cassera pas ta série"),1200); }
+  if(before < S.goal && S.days[t] >= S.goal && streak() % 7 === 0 && S.freeze < FREEZE_MAX){ S.freeze++; if(S.set.kid) setTimeout(()=>toast("❄️ Gel de série gagné : un jour manqué ne cassera pas ta série"),1200); }
   save();
 }
 const xpToday = () => S.days[today()]||0;
@@ -105,7 +106,8 @@ function streak(){
   return n;
 }
 /* Gel de série : un jour manqué est « gelé » automatiquement s'il reste un gel.
-   On gagne 1 gel tous les 7 jours de série (2 maximum). */
+   On gagne 1 gel tous les 7 jours de série et 1 par niveau (FREEZE_MAX au plus). */
+const FREEZE_MAX = 3;
 function applyFreeze(){
   const y = addDays(today(),-1), yy = addDays(today(),-2);
   if(!active(y) && active(yy) && S.freeze > 0){ S.frozen[y] = 1; S.freeze--; save(); return true; }
@@ -144,6 +146,16 @@ async function playUrl(url, _unused, rate=1){
 
 /* ---------------- Audio hors-ligne (Cache API) ---------------- */
 const AUDIO_CACHE = "sabaq-audio-v1";
+/* JSON d'une API, gardé hors-ligne ; ok(j) dit s'il est utilisable : une réponse incomplète n'est jamais gardée */
+async function cachedJson(url, ok = () => true, noNet = false){
+  let c = null;
+  try{ c = await caches.open(AUDIO_CACHE); const hit = await c.match(url); if(hit){ const j = await hit.json(); if(ok(j)) return j; } }catch(e){}
+  if(noNet) return null;
+  const r = await fetch(url); if(!r.ok) return null;
+  const j = await r.json(); if(!ok(j)) return null;
+  if(c) c.put(url, new Response(JSON.stringify(j), {headers:{"Content-Type":"application/json"}})).catch(()=>{});
+  return j;
+}
 async function offlineSrc(url){
   if(!/^https?:/.test(url) || !("caches" in window)) return url;
   try{ const r = await (await caches.open(AUDIO_CACHE)).match(url); if(r) return URL.createObjectURL(await r.blob()); }catch(e){}
@@ -161,7 +173,7 @@ async function cachedCount(urls){
   try{ const c = await caches.open(AUDIO_CACHE); let n=0; for(const u of urls) if(await c.match(u)) n++; return n; }catch(e){ return 0; }
 }
 /* Nom de la lettre, prononcé par un locuteur arabophone (Lingua Libre, voir audio/CREDITS.md) */
-const letterUrl = i => `audio/letters/${i+1}.wav`;   // une seule voix pour les 28 lettres (voir audio/CREDITS.md)
+const letterUrl = i => `audio/letters/${i+1}.mp3`;   // une seule voix pour les 28 lettres (voir audio/CREDITS.md)
 function playLetter(i){ stopAudio(); return playUrl(letterUrl(i)); }
 /* Riwâya : Ḥafṣ (par défaut) ou Warsh. En Warsh : texte, récitant et affichage changent ; le micro, le tajwîd en couleur,
    la phonétique et le mot à mot restent propres à Ḥafṣ et sont masqués. */
@@ -250,12 +262,3 @@ function applySettings(){
   if(l && d){ l.content = th==="dark" ? "#000000" : "#f2f2f7"; d.content = th==="light" ? "#f2f2f7" : "#000000"; }
 }
 
-/* Rappel quotidien : un événement de calendrier récurrent (.ics), sans serveur ni compte */
-function downloadReminder(time){
-  const [h,m] = (time||"19:00").split(":"), d = today().replace(/-/g,"");
-  const ics = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Sabaq//FR","BEGIN:VEVENT",
-    `UID:sabaq-rappel-${Date.now()}@sabaq.fr`,`DTSTAMP:${d}T000000`,`DTSTART:${d}T${h}${m}00`,`DURATION:PT15M`,
-    "RRULE:FREQ=DAILY","SUMMARY:📖 Sabaq : ma séance du jour","DESCRIPTION:Quelques minutes de lecture et de révision. La régularité fait la mémoire.",
-    "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Sabaq","TRIGGER:PT0M","END:VALARM","END:VEVENT","END:VCALENDAR"].join(String.fromCharCode(13,10));
-  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([ics],{type:"text/calendar"})); a.download = "sabaq-rappel.ics"; a.click();
-}

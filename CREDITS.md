@@ -11,7 +11,8 @@ explications des douas) sont écrits pour l'app ; leurs vérifications sont dét
 |---|---|---|---|---|
 | Texte uthmani (Ḥafṣ ʿan ʿÂṣim) | [Tanzil](https://tanzil.net), téléchargé via [api.alquran.cloud](https://alquran.cloud) | Tanzil Project | [CC BY 3.0, avec les conditions Tanzil](https://tanzil.net/docs/text_license) : copie verbatim seulement, source citée avec un lien vers tanzil.net | `data/quran/*.json` et `data/meta.json` (`scripts/build_quran.py`) : texte non modifié, basmala séparée du verset 1 |
 | Texte de Warsh ʿan Nâfiʿ | [fawazahmed0/quran-api](https://github.com/fawazahmed0/quran-api) (édition `ara_quranwarsh`, v8), d'après le [Complexe du Roi Fahd](https://qurancomplex.gov.sa) | Complexe du Roi Fahd ; mise en forme fawazahmed0 | Dépôt : [Unlicense](https://github.com/fawazahmed0/quran-api/blob/1/LICENSE) ; texte : conditions du Complexe (usage gratuit, y compris sites et logiciels) | `data/warsh/*.json` : numérotation des versets alignée sur Ḥafṣ (faite par fawazahmed0) |
-| Pages du Mushaf en image (Ḥafṣ et Warsh) | [quran-ws/quran-svg](https://github.com/quran-ws/quran-svg), d'après les éditions du Complexe du Roi Fahd | Quran.ws ; pages : Complexe du Roi Fahd | Calque et métadonnées : [CC BY 4.0, attribution levée dans un produit](https://github.com/quran-ws/quran-svg/blob/main/NOTICE.md) ; pages : conditions du Complexe (usage gratuit, y compris sites et logiciels) | Bouton « Page du Mushaf » : pages SVG affichées depuis `mushaf.sabaq.fr` (copie allégée, tracés arrondis), à défaut jsDelivr ou GitHub |
+| Lignes des 604 pages du Mushaf de Médine | [DigitalKhatt](https://github.com/DigitalKhatt/digitalkhatt.org) (`medinapages.dat`) | DigitalKhatt | [MIT](https://github.com/DigitalKhatt/digitalkhatt.org/blob/master/LICENSE) | `data/mushaf/madina.json` (`scripts/build_mushaf_text.py`) : page du Mushaf en texte, ligne par ligne, dans la police de l'app |
+| Pages du Mushaf en image (Ḥafṣ et Warsh) | [quran-ws/quran-svg](https://github.com/quran-ws/quran-svg), d'après les éditions du Complexe du Roi Fahd | Quran.ws ; pages : Complexe du Roi Fahd | Calque et métadonnées : [CC BY 4.0, attribution levée dans un produit](https://github.com/quran-ws/quran-svg/blob/main/NOTICE.md) ; pages : conditions du Complexe (usage gratuit, y compris sites et logiciels) | Pages SVG affichées depuis `mushaf.sabaq.fr` (copie allégée, tracés arrondis), à défaut jsDelivr ou GitHub ; en dev, seulement pour Warsh |
 
 ## Traductions et explications
 
@@ -29,7 +30,7 @@ explications des douas) sont écrits pour l'app ; leurs vérifications sont dét
 | Sourates entières d'un seul fichier (grands récitants) et leur minutage | [Quran.com](https://quran.com) : API `api.qurancdn.com`, fichiers `download.quranicaudio.com` | Quran Foundation | [Conditions développeurs Quran Foundation](https://api-docs.quran.foundation/legal/developer-terms) : gratuit, révocable ; écoute hors-ligne téléchargée sur l'appareil autorisée | Lecture continue dans Écouter, texte synchronisé, téléchargement de la sourate sur le téléphone |
 | Audio mot à mot et minutage des mots | Quran.com : `audio.qurancdn.com/wbw`, `api.quran.com/api/v4` | Quran Foundation | Mêmes conditions | Un mot touché est lu seul ; mot qui s'allume pendant la récitation |
 | Invocations (47 enregistrements) | [hisnmuslim.com](https://www.hisnmuslim.com) | Site Ḥiṣn al-Muslim | Aucune licence publiée sur le site | Lues en direct ; associées au texte par `scripts/match_hisn.py` (≥ 85 % identique) |
-| Nom des 28 lettres | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg) (Wikipédia en arabe) | Ibraheem alex | [GFDL](https://www.gnu.org/licenses/fdl-1.3.html) | `audio/letters/*.wav` : découpé, normalisé, rééchantillonné ; détails dans [audio/CREDITS.md](audio/CREDITS.md) |
+| Nom des 28 lettres | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg) (Wikipédia en arabe) | Ibraheem alex | [GFDL](https://www.gnu.org/licenses/fdl-1.3.html) | `audio/letters/*.mp3` : découpé, normalisé, encodé en MP3 ; détails dans [audio/CREDITS.md](audio/CREDITS.md) |
 
 ## Images
 
@@ -45,7 +46,7 @@ explications des douas) sont écrits pour l'app ; leurs vérifications sont dét
 | [Scheherazade New](https://github.com/silnrsi/font-scheherazade) | SIL International | SIL OFL 1.1 |
 | [Noto Naskh Arabic](https://github.com/notofonts/arabic) | Google / Noto | SIL OFL 1.1 |
 
-L'interface utilise [Inter](https://github.com/rsms/inter) (Rasmus Andersson, SIL OFL 1.1), chargée avec Amiri Quran et Scheherazade New depuis [Google Fonts](https://fonts.google.com).
+L'interface utilise la police du système : aucune police n'est chargée depuis un autre site.
 
 ## Vérification de la récitation au micro
 
@@ -61,5 +62,5 @@ Dans les deux cas l'analyse se fait sur le téléphone ; QuranLab ne reçoit un 
 
 | Service | Licence | Rôle |
 |---|---|---|
-| [GoatCounter](https://www.goatcounter.com) | EUPL 1.2 modifiée ([LICENSE](https://github.com/arp242/goatcounter/blob/master/LICENSE)) | Statistiques anonymes, sans cookie ni identifiant |
+| [GoatCounter](https://www.goatcounter.com) (en prod seulement) | EUPL 1.2 modifiée ([LICENSE](https://github.com/arp242/goatcounter/blob/master/LICENSE)) | Statistiques anonymes, sans cookie ni identifiant |
 | [jsDelivr](https://www.jsdelivr.com), GitHub | — | Secours pour les pages du Mushaf en image |

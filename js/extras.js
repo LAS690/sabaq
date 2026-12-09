@@ -233,7 +233,7 @@ async function traceLetter(i, from="letter"){
     <div id="tres" class="center"></div>
     <div id="tact" class="row center"><button class="btn ghost" onclick="traceClear()">${ic("refresh")} Effacer</button><button class="btn" onclick="traceCheck()">${ic("check")} Vérifier</button></div>
     <div id="tnav" class="row center"><button class="btn ghost sm" onclick="traceLetter((TR.i+27)%28,TR.from)">${ic("back")} ${LETTERS[(i+27)%28].n}</button><button class="btn ghost sm" onclick="traceLetter((TR.i+1)%28,TR.from)">${LETTERS[(i+1)%28].n} ${ic("chev")}</button></div></div>`);
-  try{ await document.fonts.load('200px "Scheherazade New"'); }catch(e){}
+  try{ await document.fonts.load('200px "Sabaq Sch"'); }catch(e){}
   const cv = $("#tcv"); if(!cv) return;
   const size = Math.min(cv.parentElement.clientWidth, 380), dpr = window.devicePixelRatio||1;
   cv.width = cv.height = size*dpr; cv.style.width = cv.style.height = size+"px"; TR.size = size; TR.dpr = dpr;
@@ -246,7 +246,7 @@ async function traceLetter(i, from="letter"){
 }
 const traceBack = () => fsClose(()=> TR.from==="cards" ? letterCards(TR.i) : letterView(TR.i));
 function glyphOn(ctx, size, fill, stroke=0){
-  const c = LETTERS[TR.i].c; ctx.font = `${size*.62}px "Scheherazade New", "Amiri", serif`; ctx.textAlign = "center"; ctx.direction = "rtl";
+  const c = LETTERS[TR.i].c; ctx.font = `${size*.62}px "Sabaq Sch", "Sabaq Amiri", serif`; ctx.textAlign = "center"; ctx.direction = "rtl";
   const m = ctx.measureText(c), h = (m.actualBoundingBoxAscent||size*.4) + (m.actualBoundingBoxDescent||0);
   const y = size/2 + (m.actualBoundingBoxAscent||size*.4) - h/2;
   ctx.fillStyle = fill; ctx.fillText(c, size/2, y);
@@ -329,7 +329,7 @@ async function readStyle(){
   const sample = verseShow([1,2]), cur = S.set.mushaf || "amiri";
   sheet(`<h3>Mushaf et style d'écriture</h3>
   <div class="seg">${[["hafs","Ḥafṣ"],["warsh","Warsh"]].map(([k,l]) => `<button class="${(isWarsh()?"warsh":"hafs")===k?"on":""}" onclick="readRiwaya('${k}')">${l}</button>`).join("")}</div>
-  <p class="small mut">Le style d'écriture s'applique à la vue texte. La page du Mushaf est toujours celle du Complexe du Roi Fahd.</p>
+  <p class="small mut">Le style d'écriture s'applique à la vue texte. Il s'applique aussi à la page du Mushaf en Ḥafṣ ; en Warsh, la page reste celle du Complexe du Roi Fahd.</p>
   ${MUSHAFS.map(([k,t,d]) => `<button class="card mshf ${cur===k?"on":""}" onclick="setMushaf('${k}');readStyle();readMode(RD.p)" data-m="${k}"><div class="sp"><b>${t}</b>${cur===k?`<span class="pill ok-p">${ic("check")}</span>`:""}</div><div class="ar mprev">${sample}</div><small class="mut">${d}</small></button>`).join("")}
   <button class="btn ghost wide" onclick="readOpts()">Retour aux options</button>`);
 }
@@ -344,8 +344,8 @@ function readOpts(){
   const recSet = isWarsh() ? "S.set.recW=this.value" : "S.set.rec=this.value";
   sheet(`<h3>Options de lecture</h3>
   <div class="group inset">
-    ${swRow("Page du Mushaf (page imprimée)", mushafOn(), "closeSheet(true);mushafToggle()")}
-    ${isWarsh() ? "" : swRow("Couleurs du tajwîd (vue texte)", tajOn(), "S.set.tajwid=this.checked;save();readMode(RD.p)")}
+    ${swRow("Page du Mushaf (604 pages de Médine)", mushafOn(), "closeSheet(true);mushafToggle()")}
+    ${isWarsh() ? "" : swRow("Tajwîd en couleur", tajOn(), "S.set.tajwid=this.checked;save();readMode(RD.p)")}
     ${isWarsh() ? "" : swRow("Phonétique sous chaque verset (vue texte)", !!S.set.rphon, "S.set.rphon=this.checked;save();if(this.checked&&mushafOn()){closeSheet(true);mushafToggle()}else readMode(RD.p)")}
     ${swRow("Traduction sous la page", frOn(), "S.set.fr=this.checked;save();readMode(RD.p)")}
     <label class="set"><span>Taille du texte</span><select onchange="S.set.arSize=+this.value;save();applySettings()">${[[.85,"Petite"],[1,"Normale"],[1.2,"Grande"],[1.45,"Très grande"]].map(([v,l])=>`<option value="${v}" ${S.set.arSize==v?"selected":""}>${l}</option>`).join("")}</select></label>
@@ -393,7 +393,6 @@ async function readMode(p, ctx){
 const rpnHTML = p => `<div class="rpn"><button onclick="event.stopPropagation();readMode(${p+1})" ${p>=604?"disabled":""} aria-label="Page suivante">${ic("back")}</button><span>${p}</span><button onclick="event.stopPropagation();readMode(${p-1})" ${p<=1?"disabled":""} aria-label="Page précédente">${ic("chev")}</button></div>`;
 const rPhonOn = () => !!S.set.rphon && !isWarsh() && !mushafOn();
 function readTap(e){ RD.ui = !RD.ui; $(".reader").classList.toggle("ui", RD.ui); }
-function readPlayBtn(on){ const b = $("#rdplay"); if(b) b.innerHTML = ic(on?"pause":"play"); }
 function readPlay(from=0, page){
   const p = page || (NOW?.kind==="page" && !document.querySelector(".fs.reader") ? NOW.page : RD.p);
   if(PLAYING && NOW?.kind==="page" && from===0 && !page){ stopAudio(); return; }

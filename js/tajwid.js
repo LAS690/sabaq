@@ -8,9 +8,9 @@
      (pas en fin de verset sur une lettre de prolongation finale : à l'arrêt, ce madd n'existe pas)
    Règles appliquées par l'app : c'est une aide visuelle, l'oreille et un enseignant restent la référence.
    ============================================================ */
-const TJ_MARK = /[ً-ٰٟۖ-ۭ]/;
-const TJ_VOWEL = /[ً-ْ]/;                 // tanwîn, fatha, damma, kasra, shadda, sukûn
-const TJ_TANWIN = /[ً-ٍ]/;
+const TJ_MARK = /[ً-ٰٟۖ-ࣰۭ-ࣲ]/;      // v4.5 : + tanwîn « ouverts » (U+08F0-08F2) du texte du Mushaf de Médine
+const TJ_VOWEL = /[ً-ࣰْ-ࣲ]/;                // tanwîn, fatha, damma, kasra, shadda, sukûn
+const TJ_TANWIN = /[ً-ࣰٍ-ࣲ]/;
 const TJ_IZHAR = "ءأإؤئآهعحغخ", TJ_IDG_G = "ينمو", TJ_IDG_N = "لر", TJ_QALQ = "قطبجد";
 function tjClusters(w){
   const o = [];

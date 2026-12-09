@@ -38,7 +38,6 @@ const TJ_RULES = [
 const tjRules = L => L.r || [L.id];
 /* Les lettres arabes citées dans un texte français : plus grandes, dans la police du Coran */
 const tjAr = t => t.replace(/[؀-ۿ](?:[؀-ۿ\s،]*[؀-ۿ])?/g, m=>`<span class="ar inl" dir="rtl">${m}</span>`);
-const tjLessonOf = r => TJ_RULES.find(L=>tjRules(L).includes(r));
 const TJ_SURAHS = [1, ...Array.from({length:37}, (_,k)=>78+k)];      // al-Fâtiḥa + Juz ʿAmma
 
 /* Index des exemples : pour chaque règle, les mots où elle s'applique */

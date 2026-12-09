@@ -9,6 +9,12 @@
 const APP_VER = (document.querySelector("script[src*=\"core.js\"]")?.src.match(/v=([\d.]+)/) || [,"?"])[1];
 const NEWS_VER = () => NEWS[0][0];
 const NEWS = [
+  ["4.5", [
+    ["quran", "Page du Mushaf : les 604 pages et 15 lignes du Mushaf de Médine en texte net à toute taille, avec le tajwîd en couleur (Options › Tajwîd en couleur)"],
+    ["play", "Pendant l'écoute, le verset et le mot récités s'allument sur la page ; touche un verset pour l'entendre, cache-les pour réviser"],
+    ["download", "Tout le Mushaf reste disponible hors connexion dès la première ouverture"],
+    ["spark", "Sabaq s'ouvre plus vite et pèse un quart de moins sur le téléphone"],
+  ]],
   ["4.4", [
     ["mic", "Coran › Écouter › « Quelle sourate est récitée ? » : fais écouter une récitation, Sabaq retrouve la sourate et le verset (Tilawa, sur ton téléphone ; il peut se tromper)"],
     ["play", "Écouter : la récitation s'enchaîne sans coupure, d'un seul souffle, pour la plupart des grands récitants (al-Ḥuṣarî, ʿAbd al-Bâsiṭ, al-Minshâwî, al-ʿAfâsî, as-Sudays…)"],

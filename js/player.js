@@ -40,17 +40,20 @@ function miniSkip(d){
 function miniClose(){ stopAudio(); NOW = null; miniRender(); mediaMeta(); if(typeof hlVerse==="function" && CURPAGE) hlVerse(-1); }
 
 /* ---------- Écran verrouillé, écouteurs, Centre de contrôle (Media Session) ---------- */
+let MMK = "";
 function mediaMeta(){
   if(!("mediaSession" in navigator)) return;
   try{
-    if(!NOW){ navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = "none"; return; }
+    if(!NOW){ navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = "none"; MMK = ""; return; }
     const refs = NOW.kind==="passage" ? P(NOW.key).refs : NOW.kind==="listen" ? surahRefs(NOW.s) : pageRefs(NOW.page), r = refs[Math.min(NOW.v||0, refs.length-1)];
+    const title = SUR(r[0]).name, artist = recName(NOW.rec || curRec()).split(" · ")[0], k = title + "|" + artist;
+    navigator.mediaSession.playbackState = PLAYING ? "playing" : "paused";
+    if(k === MMK) return; MMK = k;          // v4.4.7 : refaire la fiche recharge la photo (clignotement) : seulement au changement de sourate ou de récitant
     navigator.mediaSession.metadata = new MediaMetadata({
-      title: `${SUR(r[0]).name} · verset ${r[1]}`, artist: recName(NOW.rec || curRec()).split(" · ")[0], album: "Sabaq",
+      title, artist, album: "Sabaq",
       artwork: typeof RECITER_IMG !== "undefined" && RECITER_IMG[NOW.rec || curRec()]     // photo du récitant sur l'écran verrouillé et la Dynamic Island
         ? [{src:new URL(RECITER_IMG[NOW.rec || curRec()], location.href).href, sizes:"256x256", type:"image/jpeg"}]
         : [{src:"icons/icon-512.png", sizes:"512x512", type:"image/png"}, {src:"icons/apple-touch-icon.png", sizes:"180x180", type:"image/png"}]});
-    navigator.mediaSession.playbackState = PLAYING ? "playing" : "paused";
   }catch(e){}
 }
 if("mediaSession" in navigator){
@@ -60,6 +63,7 @@ if("mediaSession" in navigator){
   h("stop", miniClose);
   h("nexttrack", ()=>miniSkip(NOW?.kind==="listen" ? 2 : 1));        // Écouter : sourate suivante (comme un morceau)
   h("previoustrack", ()=>miniSkip(NOW?.kind==="listen" ? -2 : -1));
+  h("seekto", d=>{ if(NOW?.kind==="listen" && typeof lnSeek==="function"){ const t = lnTot(); if(t) lnSeek(d.seekTime * 1000 / t, true); } });
 }
 
 /* ---------- Mes confusions : les paires de lettres que je mélange ---------- */
@@ -99,14 +103,6 @@ function toggleMark(){
   save(); haptic(); readMarkBtn(); toast(i>=0 ? "Signet retiré" : `Signet ajouté · page ${p}`);
 }
 function readMarkBtn(){ const b = $("#rdmark"); if(b){ const on = S.read.marks.includes(RD.p); b.innerHTML = ic(on?"bookmarkon":"bookmark"); b.classList.toggle("on", on); } }
-function readCardHTML(){
-  const n = readToday(), g = S.read.goal, last = S.readPage;
-  return `<div class="card readc"><div class="task" style="padding:0">${tile("quran","var(--ac)")}<span class="grow"><b>Lire le Coran</b><small>${last?`Reprendre à la page ${last} · ${SUR(pageRefs(last)[0][0]).name}`:"Plein écran, page par page, comme un Mushaf"}</small></span><button class="btn sm" onclick="${last?"readMode()":"readHome()"}">${last?"Reprendre":"Ouvrir"}</button></div>
-    ${g?`<div class="sp" style="margin-top:12px"><small class="mut">Aujourd'hui : <b>${n}/${g}</b> page${g>1?"s":""}</small><small class="mut">Khatm : page ${last||0}/604</small></div><div class="bar thin"><i style="width:${Math.min(1,n/g)*100}%"></i></div>`
-       :""}
-    <button class="link-sm" onclick="readHome()">Choisir une sourate, un juz ou une page ›</button>
-    ${S.read.marks.length?`<div class="marks">${S.read.marks.slice(0,8).map(p=>`<button onclick="readMode(${p})">${ic("bookmarkon")} p. ${p} <small>${SUR(pageRefs(p)[0][0]).name}</small></button>`).join("")}</div>`:""}</div>`;
-}
 
 /* ---------- Mode enfant ---------- */
 function setKid(on){ S.set.kid = on; save(); applySettings(); haptic(); toast(on ? "Mode enfant activé" : "Mode enfant désactivé"); }
@@ -124,10 +120,8 @@ async function segsFor(s, rec=S.set.rec){
   const id = !isWarsh() && QC_ID[rec]; if(!id) return null;
   const k = id+":"+s; if(SEG[k]) return SEG[k];
   try{
-    const url = segUrl(id, s); let r = null, c = null;
-    try{ c = await caches.open(AUDIO_CACHE); r = await c.match(url); }catch(e){}
-    if(!r){ r = await fetch(url); if(!r.ok) return null; if(c) c.put(url, r.clone()).catch(()=>{}); }
-    const j = await r.json(), m = {};
+    const j = await cachedJson(segUrl(id, s), j => j.audio_files?.length > 0); if(!j) return null;
+    const m = {};
     (j.audio_files||[]).forEach(f=>{ m[+f.verse_key.split(":")[1]] = (f.segments||[]).filter(x=>x.length>=4).map(x=>[x[1], x[2], x[3]]); });
     return SEG[k] = m;
   }catch(e){ return null; }
@@ -137,7 +131,10 @@ function wordFollow(ref, el, rec, segs){      // segs : minutage déjà connu (s
   if(WF) WF.words.forEach(x=>x.classList.remove("wl"));
   WF = null;
   if(!ref || !el || S.set.wbw===false || !(segs || wbwOK(rec || curRec()))) return;
-  const words = [...el.querySelectorAll(".tw")]; if(!words.length) return;
+  // page du Mushaf en texte : le verset est en plusieurs morceaux (lignes, pages) ; data-n = rang du mot dans le verset
+  const words = el.dataset?.k == null ? [...el.querySelectorAll(".tw")] : [];
+  if(el.dataset?.k != null) document.querySelectorAll(`#msvg .rv[data-k="${el.dataset.k}"] .tw`).forEach(x => { words[x.dataset.n - 1] = x; });
+  if(!words.length) return;
   const me = WF = {ref, el, words, segs:segs || null, src:null};
   if(!segs) segsFor(ref[0], rec || S.set.rec).then(m=>{ if(m && WF===me) me.segs = m[ref[1]] || null; });
   if(!wfRun){ wfRun = true; requestAnimationFrame(wfTick); }
@@ -170,23 +167,6 @@ function talqinGap(el, on){
 /* ---------- v2.20 : « Lire le Coran », un menu : reprendre, ou aller à une sourate / un juz / une page ---------- */
 let readPick = "surah", readQ = "";
 function readHome(){ S.set.qtab = "lire"; save(); go("quran"); }   // v2.29 : l'écran « Lire le Coran » est devenu l'onglet Coran › Lire
-function readHomeOld(){
-  setTab("quran"); CURPAGE = null; document.body.classList.remove("in-session");
-  const last = S.readPage, g = S.read.goal, n = readToday();
-  const opt = READ_GOALS.map(([v,l])=>`<option value="${v}" ${S.read.goal==v?"selected":""}>${l}</option>`).join("");
-  $("#app").innerHTML = `${back("go('quran')","Coran")}${largeTitle("Lire le Coran", "Page par page, comme un Mushaf")}
-  <div class="card readc">
-    ${last ? `<div class="task" style="padding:0">${tile("bookmarkon","var(--ac)")}<span class="grow"><b>Reprendre ma lecture</b><small>Page ${last} · ${SUR(pageRefs(last)[0][0]).name} · juz ${juzOf(pageRefs(last)[0])}</small></span><button class="btn sm" onclick="readMode()">Reprendre</button></div>`
-      : `<div class="task" style="padding:0">${tile("quran","var(--ac)")}<span class="grow"><b>Commencer au début</b><small>Al-Fâtiḥa · page 1</small></span><button class="btn sm" onclick="readMode(1)">Lire</button></div>`}
-    ${g ? `<div class="sp" style="margin-top:12px"><small class="mut">Aujourd'hui : <b>${n}/${g}</b> page${g>1?"s":""}</small><small class="mut">Khatm : page ${last||0}/604</small></div><div class="bar thin"><i style="width:${Math.min(1,n/g)*100}%"></i></div>` : ""}
-    ${S.read.marks.length?`<div class="marks">${S.read.marks.slice(0,12).map(p=>`<button onclick="readMode(${p})">${ic("bookmarkon")} p. ${p} <small>${SUR(pageRefs(p)[0][0]).name}</small></button>`).join("")}</div>`:""}
-  </div>
-  <h2 class="sec">Lire un endroit précis</h2>
-  <div class="seg">${[["surah","Sourate"],["juz","Juz"],["page","Page"]].map(([k,l])=>`<button class="${readPick===k?"on":""}" onclick="readPick='${k}';readHome()">${l}</button>`).join("")}</div>
-  <div id="rpick"></div>
-  <div class="group inset"><label class="set"><span>Objectif de lecture</span><select onchange="S.read.goal=+this.value;save();readHome()">${opt}</select></label></div>`;
-  readPickDraw(); toTop();
-}
 function readPickDraw(){
   const el = $("#rpick"); if(!el) return;
   if(readPick==="surah"){ el.innerHTML = `<div class="srchrow"><input class="search" type="search" placeholder="Sourate : nom ou numéro" aria-label="Rechercher une sourate" value="${esc(readQ)}" oninput="readQ=this.value;readSurList()">${sortBtn("readSurList()")}</div><div id="rslist" class="slist"></div>`; readSurList(); }

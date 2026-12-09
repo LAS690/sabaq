@@ -298,7 +298,7 @@ async function tqListen(ref, durMs, el, alive){
 const QL_KEYS = {"sabaq.fr":"qlk_v1_kmbz6wsx7jk6_4A_fmlgvFNDUGKsQeEIC8k", "dev.sabaq.fr":"qlk_v1_kwfthskeiqen_vdZ5lNnpCp1gahOF6Mmy7x"};   // clés web publiques, liées chacune à un domaine
 const QL = {key:QL_KEYS[location.hostname], client:null, model:null, loading:null, failed:false, onProgress:null, T:null};
 const QL_WARN = "⚠️ QuranLab vérifie les mots et la prononciation des lettres et des voyelles, mais il peut se tromper : un mot juste peut sortir en rouge et une faute peut passer. Les règles du tajwîd (shadda, ghunna, qalqala…) ne sont pas encore vérifiées.";
-const qlOn = () => !!QL.key && window.isSecureContext && !QL.failed;
+const qlOn = () => !!QL.key && window.isSecureContext && !QL.failed && !S.set?.kid;   // mode enfant : jamais QuranLab (il peut proposer de partager un enregistrement) → Tilawa, qui n'envoie rien
 function qlScript(src){ return new Promise((ok,ko)=>{ const e = document.createElement("script"); e.src = src; e.crossOrigin = "anonymous"; e.onload = ok; e.onerror = ()=>ko(new Error("script")); document.head.appendChild(e); }); }
 /* Chargement : SDK, modèle (téléchargé une fois puis gardé sur le téléphone), référence des versets */
 function qlLoad(){

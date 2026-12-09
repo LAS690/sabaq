@@ -124,13 +124,13 @@ function checkLevel(){
   const lv = level().lv;
   if(!S.lvSeen){ S.lvSeen = lv; save(); return false; }          // première fois : on part du niveau actuel, sans fête
   if(lv <= S.lvSeen) return false;
-  const gel = S.freeze < 3; if(gel) S.freeze++;
+  const gel = S.freeze < FREEZE_MAX; if(gel) S.freeze++;
   S.lvSeen = lv; save();
   const nt = lvNextTitle(lv);
   if(!S.set.kid) return false;   // v4.1 : niveaux seulement en mode enfant (on les compte quand même)
   const p = document.createElement("div"); p.className = "bpop"; p.onclick = () => p.remove();
   p.innerHTML = `<div><div class="lvbig">${lv}</div><h3>Niveau ${lv}</h3><p>${lvTitle(lv)}</p>
-    <p class="small">${gel ? `${ic("snow")} Récompense : un gel de série (tu en as ${S.freeze})` : "Tes 3 gels de série sont déjà pleins"}${nt ? `<br>Prochain titre au niveau ${nt[0]} : ${nt[1]}` : ""}</p>
+    <p class="small">${gel ? `${ic("snow")} Récompense : un gel de série (tu en as ${S.freeze})` : `Tes ${FREEZE_MAX} gels de série sont déjà pleins`}${nt ? `<br>Prochain titre au niveau ${nt[0]} : ${nt[1]}` : ""}</p>
     <button class="btn wide" onclick="this.closest('.bpop').remove()">Super !</button></div>`;
   document.body.appendChild(p); sfx("win"); confetti();
   return true;

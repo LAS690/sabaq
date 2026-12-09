@@ -6,7 +6,7 @@
 - Fichier source : [حروف الأبجدية العربية Arabic alphabet.ogg](https://commons.wikimedia.org/wiki/File:%D8%AD%D8%B1%D9%88%D9%81_%D8%A7%D9%84%D8%A3%D8%A8%D8%AC%D8%AF%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_Arabic_alphabet.ogg)
 - Auteur : Ibraheem alex (Wikipédia en arabe)
 - Licence : GNU Free Documentation License (GFDL) — https://www.gnu.org/licenses/fdl-1.3.html
-- Modifications : découpage en 28 fichiers aux silences, normalisation du volume, rééchantillonnage 22 050 Hz mono.
+- Modifications : découpage en 28 fichiers aux silences, normalisation du volume, rééchantillonnage 22 050 Hz mono, encodage MP3 VBR qualité 2 (≈ 90 kb/s, v4.5.1 ; avant : WAV 16 bits).
 
 Découpes (secondes dans le fichier source, avant marge de 0,08 s / 0,15 s) :
 1:0.37-0.71 2:1.90-2.30 3:3.37-3.80 4:5.09-5.52 5:6.69-7.30 6:8.39-8.98 7:9.97-10.59 8:11.76-12.27

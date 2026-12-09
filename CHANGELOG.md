@@ -2,41 +2,9 @@
 
 Les versions les plus récentes en premier. L'app en ligne : https://sabaq.fr/
 
-## v4.0 — Le micro vérifie la prononciation (QuranLab)
-- Récitation vérifiée au micro (pages des sourates, Mushaf, révision, Me tester, Manzil, invocations du Coran, erreurs) : QuranLab (quranlab.ai) remplace Tilawa. Le modèle tourne sur le téléphone ; Sabaq compare, son par son (consonnes, voyelles brèves et longues), ce qu'il entend à la référence QuranLab de chaque verset.
-  - Ce qui n'est pas encore récité n'est jamais compté ; arrêt (waqf) et enchaînement (waṣl) tolérés ; ta'awwudh, basmala et répétitions ignorés ; un son entendu avec peu d'assurance n'est pas compté.
-  - Les mots fautifs passent en rouge pendant la récitation (jugés dès qu'on les a dépassés d'environ un mot, revus à la fin), avec le détail en français sous le résultat et au toucher.
-  - Avertissement permanent : la vérification automatique peut se tromper ; le tajwîd (shadda, ghunna, qalqala) n'est pas vérifié.
-  - Repli automatique sur Tilawa (mots seulement) si QuranLab ne se charge pas. Clés web QuranLab par domaine (`QL_KEYS`).
-- Talqîn (écoute de la répétition) et « imiter le récitant » : même vérification, via le son poussé au modèle (`qlPushCheck`).
-- Alphabet : micro à côté du haut-parleur (répéter le nom de la lettre), syllabes à prononcer (cartes des lettres et des voyelles), « Dis son nom » au micro, exercice « à voix haute » dans les leçons (un échec ne pénalise pas la révision). Jugement sur les scores image par image du modèle (`decoded.frames`) : 27 noms de lettres de référence sur 28 reconnus.
-- Correctif : en mode texte affiché, les mots en erreur restaient noirs au lieu de rouges.
-- Quiz : la question (« Trouve la lettre ») n'a plus l'allure d'une réponse.
-- Réglages : ligne sur QuranLab (analyse sur le téléphone, statistiques anonymes de son outil, partage d'un enregistrement seulement avec accord).
-
-## v3.3 — Chargement au premier lancement (discrète)
-- Un utilisateur Android voyait « Impossible de charger les données… lance python -m http.server » : `data/meta.json` n'avait pas pu être téléchargé au premier lancement (rien encore en cache, connexion faible ou navigateur intégré d'une appli).
-- `loadMeta()` : 3 essais (le 2e et le 3e sans cache), réponse vérifiée.
-- Écran d'échec pour les utilisateurs : « Sabaq n'a pas pu se charger », conseil (connexion, navigateur intégré), bouton Réessayer, rechargement automatique au retour du réseau. L'erreur est envoyée à GoatCounter (`erreur/…/chargement`).
-
-## v3.2 — Compatibilité des anciens iPhone (discrète, sans écran de nouveautés)
-- iOS antérieur à 16.4 : une expression régulière « lookbehind » empêchait tout `exercises.js` de se charger (leçons et quiz cassés, erreurs « APPLIES » et « SES » remontées par GoatCounter). Remplacée par `firstSentence()`.
-- iOS antérieur à 15.4 : petite compatibilité dans index.html pour `structuredClone` (chargement de la progression) et `.at()`.
-- Apprendre › Les bases du tajwîd : l'icône (un signe de pause seul, placé tout en haut) est remplacée par « مٓ », centré.
-
-## v3.1 — Flou de la page du Mushaf sur iPhone
-- Safari (iPhone) ne redessinait pas le masque du flou quand il devenait vide : le dernier verset dévoilé et « Tout dévoiler » restaient flous. Les masques sont maintenant recréés (nouveau nom) à chaque changement, la couche floue est retirée quand tout est dévoilé, et la page est redessinée. Vérifié dans WebKit sur les 604 pages en Ḥafṣ et en Warsh.
-
-## v3.0 — Coran : Lire, Apprendre, Écouter
-- Onglet Coran refait en trois parties séparées, chacune avec sa propre reprise (`S.readPage`, `S.learnPage`, `S.listen`) :
-  - **Lire** : la lecture ; toucher un verset le fait réciter. Phonétique sous les versets en option (`S.set.rphon`), choix du Mushaf et du style d'écriture dans un volet, sans quitter la page. Lecteur épuré (plus de barre du bas ni de bouton de page en haut).
-  - **Apprendre** : « Mémoriser » (nouvelle sourate, plan) et « Réviser » (réciter sur la page du Mushaf avec les versets floutés, toucher un verset pour vérifier, « Tout dévoiler »).
-  - **Écouter** : façon appli de musique (`js/listen.js`) : récitants et favoris, sourates enchaînées avec la basmala, lecteur plein écran, texte en option (mot à mot ou verset en surbrillance).
-- Flou des versets : seul l'intérieur des versets cachés est flouté ; « Tout dévoiler » vérifié sur les 604 pages en Ḥafṣ et en Warsh.
-- Pages du texte alignées sur le Mushaf KFGQPC (`data/meta.json`, 25 débuts de page corrigés) ; pagination Warsh suivie ; surbrillance recalée.
-- Retour en glissant depuis le bord gauche sur tous les écrans (plein écran, leçons, quiz avec confirmation, recherche, écrans de fin) ; dans Safari et sur Android, le geste ou la touche « retour » du système passent par l'historique.
-- Panneaux du bas et notifications : se ferment en les glissant vers le bas.
-- Numérotée 3.0 (et non 2.3) pour rester au-dessus de la 2.28, retirée mais déjà reçue par certains appareils.
+## v2.28 — Cacher les versets sur la page du Mushaf
+- Page du Mushaf : bouton « Cacher les versets » au-dessus de la page. Chaque verset est recouvert ; 1er toucher : les premiers mots apparaissent (indice), 2e toucher : le verset entier. « Tout recacher » et « Tout afficher ».
+- Le choix est retenu (`S.set.mhide`) ; l'écoute marque le verset en cours même caché.
 
 ## v2.27 — Pages du Mushaf
 - Lire le Coran : nouveau bouton pour afficher les vraies pages imprimées du Complexe du Roi Fahd (Ḥafṣ et Warsh), à la place du texte. La vue texte reste celle par défaut ; le choix est retenu (`S.set.mview`).

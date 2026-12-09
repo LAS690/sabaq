@@ -935,8 +935,8 @@ html.fits{overscroll-behavior:none}
 .msvg use{pointer-events:none}
 .msvg .mblur{opacity:.5}
 .rtext.hide .rv{transition:color .3s,text-shadow .3s}
-.rtext.hide .rv:not(.shown),.rtext.hide .rv:not(.shown) *{color:transparent!important;text-shadow:0 0 10px color-mix(in srgb,var(--tx) 60%,transparent)}
-.rtext.hide .rv:not(.shown) .vn{color:var(--mut)!important;text-shadow:none}
+.rtext.hide .rv:not(.shown),.rtext.hide .rv:not(.shown) *,.mtxt.hide .rv:not(.shown),.mtxt.hide .rv:not(.shown) *{color:transparent!important;text-shadow:0 0 10px color-mix(in srgb,var(--tx) 60%,transparent)}
+.rtext.hide .rv:not(.shown) .vn,.mtxt.hide .rv:not(.shown) .vn{color:var(--mut)!important;text-shadow:none}
 .qtabs{margin:0 0 14px}.qtabs button{font-size:14px}
 .rpicksh{max-height:55vh;overflow:auto}
 .lnrow{display:flex;align-items:center;gap:13px;padding:10px 14px;cursor:pointer;position:relative}
@@ -956,6 +956,8 @@ html.fits{overscroll-behavior:none}
 .lncover .lnav.big{width:min(62vw,240px);height:min(62vw,240px);border-radius:28px;font-size:64px}
 .lnttl{display:flex;align-items:flex-end;gap:10px}.lnttl h2{margin:0;font-size:24px}
 .lnprog{margin:14px 0 6px}
+.lnseekw{position:relative}.lnseekw .bar.thin{transition:height .15s}.lnseekw:active .bar.thin{height:9px}
+.lnseek{position:absolute;left:0;right:0;top:-6px;width:100%;height:calc(100% + 12px);margin:0;opacity:0;cursor:pointer;touch-action:none}
 .lnctl{display:flex;align-items:center;justify-content:space-between;margin:6px 4px 14px}
 .lnctl button{border:0;background:none;color:var(--tx);width:48px;height:48px;display:grid;place-items:center;cursor:pointer;border-radius:50%}
 .lnctl button:disabled{opacity:.3}
@@ -964,9 +966,20 @@ html.fits{overscroll-behavior:none}
 .lnctl .lnbig{width:68px;height:68px;background:var(--ac);color:var(--on-ac)}.lnctl .lnbig .ic{width:32px;height:32px;transform:none}
 .lntxtb{display:flex;align-items:center;gap:6px;margin:0 auto 12px;border:0;border-radius:999px;background:var(--c2);color:var(--tx);padding:8px 16px;font:600 14px var(--font);cursor:pointer}
 .lntxtb.on{background:var(--ac-t);color:var(--ac)}
+.lnbtns{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}.lnbtns .lntxtb{margin:0 0 12px}
 .lntext{max-height:40vh;overflow:auto;position:relative;background:var(--c1);border-radius:var(--r);padding:16px;line-height:2.2;font-size:calc(26px * var(--arz,1));text-align:justify;margin-bottom:24px}
 .lntext .lv{border-radius:8px;transition:background .25s}.lntext .lv.hl{background:var(--ac-t)}
 .msrc{text-align:center;font-size:11px;color:var(--mut);margin:6px 0 18px}
+/* v4.5 : page du Mushaf en texte (Ḥafṣ) : 15 lignes justifiées, taille calculée par mFit */
+.mtxt{direction:rtl;line-height:1.95;padding:4px 2px;color:var(--tx);min-height:60vh}
+.mtxt .ml{white-space:nowrap;text-align:justify;text-align-last:justify}
+.mtxt .ml.c,.mtxt.fit .ml{text-align:center;text-align-last:center}
+.mtxt .mh{text-align:center;text-align-last:center;margin:.15em 8%;border:1.5px solid color-mix(in srgb,var(--ac) 55%,transparent);border-radius:.6em;background:var(--ac-t);line-height:1.7;font-size:.92em}
+.mtxt .mb{text-align:center;text-align-last:center}
+.mtxt.open{max-width:82%;margin:6vh auto 0;min-height:0}
+.mtxt .rv{border-radius:.3em}
+.mtxt .vn{font-size:1em}
+.mtxt .mload{min-height:50vh;justify-content:center}
 :root[data-theme=dark] .msvg svg{filter:invert(1) hue-rotate(180deg)}
 @media (prefers-color-scheme: dark){ :root[data-theme=auto] .msvg svg{filter:invert(1) hue-rotate(180deg)} }
 
@@ -1122,3 +1135,4 @@ select{padding-right:22px;background-image:url('data:image/svg+xml;utf8,<svg xml
 .lnopts button.on{background:var(--ac-t);color:var(--ac)}
 .lntext .lv .ph{font-size:16px;padding:2px 0 0}
 .lntext .lv .tfs{text-align:left;direction:ltr;margin-top:4px}
+

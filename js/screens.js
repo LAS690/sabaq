@@ -61,6 +61,16 @@ function startLesson(id){
   if(!LESSONS.some(l=>isDone(l.id))) funnel("4-1re-lecon-commencee", "1re leçon commencée");
   startSession({title:les.title, lesson:id, queue:buildLessonQueue(les), after:here()});
 }
+/* Nos réseaux : une adresse vide = « bientôt » (ne mettre que des adresses confirmées par le CM) */
+function reseauxOpen(){
+  const MAIL = "contact@sabaq.fr", X = "https://x.com/Sabaq_fr", INSTAGRAM = "https://www.instagram.com/sabaq.fr/", YOUTUBE = "", TIKTOK = "";
+  const R = [["mail","Mail", MAIL && "mailto:"+MAIL, MAIL], ["xlogo","X", X, "@Sabaq_fr"], ["insta","Instagram", INSTAGRAM, "@sabaq.fr"],
+             ["youtube","YouTube", YOUTUBE, ""], ["tiktok","TikTok", TIKTOK, ""]];
+  sheet(`<h3>Nos réseaux</h3><div class="group">${R.map(([i,n,url,sub])=> url
+    ? `<a class="set link" href="${url}"${url.startsWith("http")?' target="_blank" rel="noopener"':""}><span class="setic">${ic(i)}<span><b>${n}</b>${sub?`<small class="mut">${sub}</small>`:""}</span></span></a>`
+    : `<div class="set" aria-disabled="true" style="opacity:.55"><span class="setic">${ic(i)}<span><b>${n}</b><small class="mut">Bientôt</small></span></span></div>`).join("")}</div>
+    <button class="btn ghost wide" onclick="closeSheet()">Fermer</button>`);
+}
 function todayView(){
   const nx = nextLesson(), due = dueItems().length, seen = Object.keys(S.srs).length;
   const order = passageOrder(), prog = order.filter(k=>pasStatus(k)==="prog"), dueQ = pasDue();
@@ -96,7 +106,7 @@ function todayView(){
   ${installCardHTML()}
   <section id="votdsec"><h2 class="sec">Verset du jour</h2>
   <div class="card votd" id="votd"><div class="sk sk1"></div><div class="sk sk2"></div></div></section>
-  <p class="foot">Envie d'autre chose ? <a href="#" onclick="go('learn','train');return false">S'entraîner</a> · <a href="#" onclick="go('quran');return false">Coran</a></p>`}`;
+  <div class="group"><button class="set link" onclick="reseauxOpen()"><span class="setic">${ic("heart")}<span><b>Suis Sabaq</b><small class="mut">Nos réseaux, et pour nous écrire</small></span></span></button></div>`}`;
   if(!fresh) verseOfDay();
 }
 /* Verset du jour : un verset court de Juz ʿAmma, le même toute la journée */
@@ -219,7 +229,6 @@ function trainHTML(){
     <div class="pick txt">${TAJWID.map(t=>`<button class="${PK.T.has(t.id)?"on":""}" onclick="pkToggle('T','${t.id}',this)">${t.t}</button>`).join("")}</div>
     <div class="row"><button class="btn" onclick="runCustom('tj')">Quiz sur ces règles</button><button class="btn ghost" onclick="runCustom('tjlearn')">Revoir les explications</button></div>`)}`;
 }
-function customView(){ go("learn","train"); }
 function runCustom(kind, arg){
   const lettersSel = PK.L.size ? [...PK.L] : ALL_L;
   let ids = [], title = "Entraînement";
@@ -340,7 +349,7 @@ function settingsView(){
   </div>
   <input id="imp" type="file" accept=".json" hidden onchange="importData(this.files[0])">
   <p class="foot" style="text-align:left">Ta progression reste sur cet appareil. Seules des statistiques anonymes, sans cookie ni identifiant, sont envoyées.</p>
-  <details class="small how setcred"><summary>Confidentialité et crédits</summary><p class="foot" style="text-align:left">Statistiques envoyées : tranches de progression, fonctions utilisées, erreurs techniques, pour améliorer l'app. Vérification au micro : QuranLab (quranlab.ai) analyse ta voix sur ton téléphone ; son outil compte son utilisation de façon anonyme, et un enregistrement n'est partagé que si tu l'acceptes quand il te le propose (pour améliorer son modèle). À défaut, Tilawa (tilawa.dev, mots seulement). Texte coranique : Tanzil (uthmani). Récitations : EveryAyah.com et Quran.com. Nom des lettres : Wikipédia arabe, licence GFDL (audio/CREDITS.md). Photos des récitants : Wikimedia Commons, domaine public ou licences libres, dont Saʿd al-Ghâmidî par الشيخ هيثم الدخين (CC BY-SA 4.0) et ʿAbd ar-Raḥmân as-Sudays par le Prime Minister's Office (Inde, GODL) (<a href="img/reciters/CREDITS.md" target="_blank" rel="noopener">détails</a>). Chaque texte écrit par l'app a été vérifié dans des sources reconnues : <a href="relecture/sources.html" target="_blank" rel="noopener">sources et vérifications</a>.</p></details>`;
+  <details class="small how setcred"><summary>Confidentialité et crédits</summary><p class="foot" style="text-align:left">Statistiques envoyées : tranches de progression, fonctions utilisées, erreurs techniques, pour améliorer l'app. Vérification au micro : QuranLab (quranlab.ai) analyse ta voix sur ton téléphone ; son outil compte son utilisation de façon anonyme, et un enregistrement n'est partagé que si tu l'acceptes quand il te le propose (pour améliorer son modèle). À défaut, Tilawa (tilawa.dev, mots seulement). Texte coranique : <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil</a> (uthmani, CC BY 3.0, sans modification). Traduction : Muhammad Hamidullah, revue par le Complexe du Roi Fahd, et Tafsîr al-Mukhtaṣar, via QuranEnc.com (récupérés le 2 décembre 2026). Invocations : La Citadelle du Musulman, recueil audio hisnmuslim.com. Récitations : EveryAyah.com et Quran.com. Nom des lettres : Wikipédia arabe, licence GFDL (audio/CREDITS.md). Photos des récitants : Wikimedia Commons, domaine public ou licences libres, dont Saʿd al-Ghâmidî par الشيخ هيثم الدخين (CC BY-SA 4.0) et ʿAbd ar-Raḥmân as-Sudays par le Prime Minister's Office (Inde, GODL) (<a href="img/reciters/CREDITS.md" target="_blank" rel="noopener">détails</a>). Chaque texte écrit par l'app a été vérifié dans des sources reconnues : <a href="relecture/sources.html" target="_blank" rel="noopener">sources et vérifications</a>. En mode enfant, seul Tilawa est utilisé : aucun partage d'enregistrement n'est proposé.</p><p class="foot" style="text-align:left"><a href="mentions-legales.html" target="_blank" rel="noopener">Mentions légales</a> · <a href="confidentialite.html" target="_blank" rel="noopener">Politique de confidentialité</a> · <a href="https://github.com/LAS690/sabaq/blob/main/CREDITS.md" target="_blank" rel="noopener">Sources et crédits complets</a></p></details>`;
   offlineInfo(); toTop();
 }
 function clearAudio(){ ask("Supprimer l'audio téléchargé ?", "L'audio des récitants enregistré pour le hors-ligne sera effacé. Ta progression n'est pas touchée.", "Supprimer", ()=>caches.delete(AUDIO_CACHE).then(()=>{ toast("Audio supprimé"); settingsView(); }), true); }
@@ -357,9 +366,12 @@ function exportData(){
   a.download=`sabaq-progression-${today()}.json`; a.click();
   S.lastExport = today(); save(); track("export","Progression exportée"); if(curTab==="me") setTimeout(meView, 300);
 }
+// v4.4.4 : un fichier importé est une donnée étrangère ; ses textes sont ensuite affichés tels quels, donc on refuse tout caractère qui pourrait devenir du code
+const safeImport = v => typeof v === "number" ? isFinite(v) : typeof v === "string" ? !/[<>"'`()=;{}\\]/.test(v)
+  : Array.isArray(v) ? v.every(safeImport) : v && typeof v === "object" ? Object.entries(v).every(([k, x]) => safeImport(k) && safeImport(x)) : true;
 function importData(f){
   if(!f) return; const r=new FileReader();
-  r.onload=()=>{ try{ const o=JSON.parse(r.result); if(typeof o.xp!=="number"||!o.srs) throw 0; S=Object.assign(structuredClone(DEFAULTS),o); S.set=Object.assign(structuredClone(DEFAULTS.set),o.set||{}); save(); toast("Progression importée ✔"); go("me"); }catch(e){ toast("Fichier invalide"); } };
+  r.onload=()=>{ try{ const o=JSON.parse(r.result); if(typeof o.xp!=="number"||!o.srs||!safeImport(o)) throw 0; S=Object.assign(structuredClone(DEFAULTS),o); S.set=Object.assign(structuredClone(DEFAULTS.set),o.set||{}); save(); toast("Progression importée ✔"); go("me"); }catch(e){ toast("Fichier invalide"); } };
   r.readAsText(f);
 }
 function resetAll(){ ask("Effacer toute ta progression ?", "Cette action est définitive. Pense à exporter ta progression avant.", "Tout effacer", ()=>{ localStorage.removeItem(KEY); localStorage.removeItem(KEY_V1); S=structuredClone(DEFAULTS); save(); go("today"); }, true); }

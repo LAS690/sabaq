@@ -81,12 +81,15 @@ function lnSurList(id){
 
 /* Lecture : la basmala (verset 1:1) est lue avant chaque sourate, sauf Al-Fâtiḥa et At-Tawba */
 const lnBasm = s => s !== 1 && s !== 9;
-async function listenPlay(s, v = 0, rec){
+async function listenPlay(s, v = 0, rec, atMs){
   const L = LN(); if(rec) L.rec = rec; L.rec = lnRec(); L.s = s; L.v = v; save();
   try{ await ensureSurahs([s]); }catch(e){ toast("Sourate indisponible hors connexion."); return; }
   if(typeof use === "function") use("ecoute");
-  const ch = QDC_ID[L.rec] && !isWarsh() && navigator.onLine !== false ? await lnChapter(s, L.rec) : null;
-  if(ch && await lnChapPlay(s, v, L.rec, ch) !== false) return;          // échec (réseau) : verset par verset, avec l'audio téléchargé
+  const noNet = navigator.onLine === false;              // v4.4.9 : sans réseau, la sourate téléchargée (fichier entier ou versets)
+  let ch = QDC_ID[L.rec] && !isWarsh() ? await lnChapter(s, L.rec, noNet) : null;
+  if(ch && noNet && !(await cachedCount([ch.url]))) ch = null;
+  if(noNet && !ch && !(await cachedCount(surahRefs(s).map(([ss, a]) => verseUrl(ss, a, L.rec))))){ toast("Cette sourate n'est pas téléchargée : télécharge-la avec internet (bouton Télécharger) pour l'écouter hors-ligne."); return; }
+  if(ch && await lnChapPlay(s, v, L.rec, ch, atMs) !== false) return;          // échec (réseau) : verset par verset, avec l'audio téléchargé
   const off = lnBasm(s) && v === 0 ? 1 : 0, refs = [...(off ? [[1,1]] : []), ...surahRefs(s).slice(v)];
   nowSet({kind:"listen", s, rec:L.rec, v});
   playRefs(refs, {rec:L.rec, noGap:true, onVerse:k => {
@@ -108,14 +111,13 @@ function listenToggle(){
 const QDC_ID = {Abdul_Basit_Mujawwad_128kbps:1, Abdul_Basit_Murattal_192kbps:2, "Abdurrahmaan_As-Sudais_192kbps":3, Husary_128kbps:6, Alafasy_128kbps:7,
   Minshawy_Mujawwad_192kbps:8, Minshawy_Murattal_128kbps:9, "Saood_ash-Shuraym_128kbps":10, Husary_Muallim_128kbps:12};
 const LNCH = {};
-async function lnChapter(s, rec){
+async function lnChapter(s, rec, noNet){
   const k = rec + ":" + s; if(LNCH[k]) return LNCH[k];
   const url = `https://api.qurancdn.com/api/qdc/audio/reciters/${QDC_ID[rec]}/audio_files?chapter=${s}&segments=true`;
   try{
-    let r = null, c = null;
-    try{ c = await caches.open(AUDIO_CACHE); r = await c.match(url); }catch(e){}
-    if(!r){ r = await fetch(url); if(!r.ok) return null; if(c) c.put(url, r.clone()).catch(()=>{}); }
-    const f = (await r.json()).audio_files?.[0]; if(!f?.audio_url || !f.verse_timings?.length) return null;
+    const ok = j => { const f = j.audio_files?.[0]; return !!f?.audio_url && f.verse_timings?.length === SUR(s).v; };
+    const j = await cachedJson(url, ok, noNet); if(!j) return null;
+    const f = j.audio_files[0];
     const t = [], segs = [];
     f.verse_timings.forEach(x => { const a = +x.verse_key.split(":")[1]; t[a - 1] = [x.timestamp_from, x.timestamp_to]; segs[a - 1] = (x.segments || []).filter(g => g.length >= 3).map(g => [g[0], g[1], g[2]]); });
     if(t.length !== SUR(s).v || t.some(x => !x)) return null;          // minutage incomplet : on reste verset par verset
@@ -123,10 +125,10 @@ async function lnChapter(s, rec){
   }catch(e){ return null; }
 }
 let LNCT = 0;
-async function lnChapPlay(s, v, rec, ch){
+async function lnChapPlay(s, v, rec, ch, atMs){
   const same = NOW?.kind === "listen" && NOW.chap === ch && AU.src && !AU.ended;
-  const at = (v === 0 ? 0 : ch.t[v][0]) / 1000;
-  const keep = same && (NOW.v || 0) === v && AU.currentTime >= at && AU.currentTime < ch.t[v][1] / 1000;   // reprise après pause : on repart d'où on était
+  const at = (atMs != null ? atMs : v === 0 ? 0 : ch.t[v][0]) / 1000;
+  const keep = atMs == null && same && (NOW.v || 0) === v && AU.currentTime >= at && AU.currentTime < ch.t[v][1] / 1000;   // reprise après pause : on repart d'où on était
   stopAudio(); const tk = audioToken;
   nowSet({kind:"listen", s, rec, v, chap:ch}); NOW.basm = false;
   if(!same){ const src = await offlineSrc(ch.url); if(tk !== audioToken) return; AU.src = src; }
@@ -168,9 +170,8 @@ function lnDraw(){
   const b = $("#lnbody"); if(!b || NOW?.kind !== "listen") return;
   const basm = !!NOW.basm;
   const s = SUR(NOW.s), v = NOW.v || 0, [n, st] = lnName(NOW.rec);
-  const head = `${LNTXT ? "" : `<div class="lncover">${lnAvatar(NOW.rec, true)}</div>`}
-    <div class="lnttl"><div class="grow"><h2>${s.name}</h2><small class="mut">${n}${st ? " · " + st : ""}</small></div><span class="ar sname">${s.ar.replace("سُورَةُ ","")}</span></div>
-    <div class="lnprog"><div class="bar thin"><i id="lnbar" style="width:${(v + 1) / s.v * 100}%"></i></div><div class="sp"><small class="mut tnum" id="lnpos"></small><small class="mut">${basm ? "Basmala" : `Verset ${v + 1} / ${s.v}`}</small><small class="mut tnum" id="lnend"></small></div></div>
+  const head = `<div class="lnttl"><div class="grow"><h2>${s.name}</h2><small class="mut">${n}${st ? " · " + st : ""}</small></div><span class="ar sname">${s.ar.replace("سُورَةُ ","")}</span></div>
+    <div class="lnprog"><div class="lnseekw"><div class="bar thin"><i id="lnbar" style="width:${(v + 1) / s.v * 100}%"></i></div><input type="range" class="lnseek" id="lnseek" min="0" max="1000" value="${Math.round((v + 1) / s.v * 1000)}" aria-label="Position dans la sourate" oninput="lnSeekPrev(this.value / 1000)" onchange="lnSeek(this.value / 1000)" onpointerup="lnSeek(this.value / 1000)"></div><div class="sp"><small class="mut tnum" id="lnpos"></small><small class="mut" id="lnvs">${basm ? "Basmala" : `Verset ${v + 1} / ${s.v}`}</small><small class="mut tnum" id="lnend"></small></div></div>
     <div class="lnctl">
       <button onclick="listenSkip(-2)" aria-label="Sourate précédente" ${NOW.s<=1?"disabled":""}>${ic("next")}</button>
       <button onclick="listenSkip(-1)" aria-label="Verset précédent">${ic("chev")}</button>
@@ -178,18 +179,35 @@ function lnDraw(){
       <button onclick="listenSkip(1)" aria-label="Verset suivant">${ic("chev")}</button>
       <button onclick="listenSkip(2)" aria-label="Sourate suivante" ${NOW.s>=114?"disabled":""}>${ic("next")}</button>
     </div>
-    <button class="lntxtb ${LNTXT?"on":""}" onclick="LNTXT=!LNTXT;lnDraw()">${ic("text")} ${LNTXT ? "Masquer le texte" : "Afficher le texte"}</button>
+    <div class="lnbtns"><button class="lntxtb ${LNTXT?"on":""}" onclick="LNTXT=!LNTXT;lnDraw()">${ic("text")} ${LNTXT ? "Masquer le texte" : "Afficher le texte"}</button><button class="lntxtb" id="lndl" onclick="lnDownload()">${ic("download")} Télécharger</button></div>
     ${LNTXT ? `<div class="lnopts">${isWarsh() ? "" : `<button class="${S.set.phon?"on":""}" onclick="S.set.phon=!S.set.phon;save();lnRedraw()">Phonétique</button>`}<button class="${frOn()?"on":""}" onclick="frToggle(lnRedraw)">Traduction</button><button class="${tfsOn()?"on":""}" onclick="tfsToggle(lnRedraw)">Tafsîr</button></div>` : ""}`;
-  if(!b.dataset.s || +b.dataset.s !== NOW.s || !!b.dataset.t !== LNTXT || !$("#lnhead")){
-    b.dataset.s = NOW.s; b.dataset.t = LNTXT ? "1" : "";
+  if(!b.dataset.s || +b.dataset.s !== NOW.s || !!b.dataset.t !== LNTXT || b.dataset.r !== NOW.rec || !$("#lnhead")){
+    b.dataset.s = NOW.s; b.dataset.t = LNTXT ? "1" : ""; b.dataset.r = NOW.rec;   // v4.4.6 : la photo du récitant est posée une fois, plus à chaque verset (elle clignotait)
     // texte façon paroles : un verset par ligne, le verset lu en haut du cadre, touche un verset pour y aller
-    b.innerHTML = `<div id="lnhead"></div>${LNTXT ? `<div class="lntext" ontouchstart="LNUS=Date.now()" onwheel="LNUS=Date.now()">${surahRefs(NOW.s).map(([ss,a],k) => `<div class="lv" id="lv${k}" role="button" tabindex="0" onclick="listenPlay(${ss},${k})"><div class="ar">${tokens(verseShow([ss,a])).map(w => `<span class="tw">${w}</span>`).join(" ")} <span class="vn">﴿${a}﴾</span></div>${S.set.phon && !isWarsh() ? `<div class="ph">${versePhon([ss,a]).join(" ")}</div>` : ""}${frOn() ? frHTML([ss,a]) : ""}${tfsOn() ? tfsHTML([ss,a]) : ""}</div>`).join("")}</div>` : ""}`;
+    b.innerHTML = `${LNTXT ? "" : `<div class="lncover">${lnAvatar(NOW.rec, true)}</div>`}<div id="lnhead"></div>${LNTXT ? `<div class="lntext" ontouchstart="LNUS=Date.now()" onwheel="LNUS=Date.now()">${surahRefs(NOW.s).map(([ss,a],k) => `<div class="lv" id="lv${k}" role="button" tabindex="0" onclick="listenPlay(${ss},${k})"><div class="ar">${tokens(verseShow([ss,a])).map(w => `<span class="tw">${w}</span>`).join(" ")} <span class="vn">﴿${a}﴾</span></div>${S.set.phon && !isWarsh() ? `<div class="ph">${versePhon([ss,a]).join(" ")}</div>` : ""}${frOn() ? frHTML([ss,a]) : ""}${tfsOn() ? tfsHTML([ss,a]) : ""}</div>`).join("")}</div>` : ""}`;
   }
+  if(LNDRAG) return;                 // le doigt est sur la barre : on ne la redessine pas sous lui
   $("#lnhead").innerHTML = head;
   $$(".lntext .lv").forEach(x => x.classList.remove("hl"));
   const e = LNTXT && !basm && $("#lv" + v);
   if(e){ e.classList.add("hl"); const box = e.closest(".lntext"); if(Date.now() - LNUS > 4000) box.scrollTo({top: e.offsetTop - box.clientHeight/3, behavior:"smooth"}); if(PLAYING) wordFollow([NOW.s, v + 1], e, NOW.rec, NOW.chap?.segs[v]); }
   lnTime(); if(!LNTICK) LNTICK = setInterval(lnTime, 500);
+  lnDlState();
+}
+/* v4.4.9 : télécharger la sourate pour l'écouter sans réseau (le fichier entier pour les grands récitants, sinon chaque verset) */
+const lnDlUrls = async () => { const ch = QDC_ID[NOW.rec] && !isWarsh() ? await lnChapter(NOW.s, NOW.rec, navigator.onLine === false) : null;
+  return ch ? [ch.url] : surahRefs(NOW.s).map(([s, a]) => verseUrl(s, a, NOW.rec)); };
+async function lnDlState(){
+  const b = $("#lndl"); if(!b || NOW?.kind !== "listen") return; const k = NOW.rec + ":" + NOW.s; if(b.dataset.k === k) return; b.dataset.k = k;
+  const u = await lnDlUrls(), n = await cachedCount(u);
+  if($("#lndl") === b && n === u.length){ b.innerHTML = `${ic("check")} Hors-ligne`; b.classList.add("on"); b.disabled = true; }
+}
+async function lnDownload(){
+  if(NOW?.kind !== "listen" || !("caches" in window)) return; if(navigator.onLine === false) return toast("Connecte-toi à internet pour télécharger.");
+  const b = $("#lndl"); haptic(); if(b){ b.disabled = true; b.innerHTML = `${ic("download")} Téléchargement…`; }
+  const u = await lnDlUrls(), fail = await cacheUrls(u, (d, t) => { const x = $("#lndl"); if(x && t > 1) x.innerHTML = `${ic("download")} ${d}/${t}`; });
+  toast(fail ? "Téléchargement incomplet : vérifie ta connexion." : "Sourate disponible hors-ligne ✔");
+  const x = $("#lndl"); if(x){ x.disabled = false; delete x.dataset.k; x.innerHTML = `${ic("download")} Télécharger`; lnDlState(); }
 }
 let LNUS = 0, LNTICK = 0;
 async function lnRedraw(){ const b = $("#lnbody"); if(!b) return; if(NOW?.s){ if(frOn()) await ensureFr([NOW.s]); if(tfsOn()) await ensureTafsir([NOW.s]); } delete b.dataset.s; LNUS = 0; lnDraw(); }          // LNUS : dernier défilement à la main (on ne recentre pas pendant 4 s)
@@ -199,22 +217,53 @@ const LNDUR = {}; let LNT = {};
 const lnFmt = ms => { const t = Math.max(0, Math.round(ms/1000)), h = Math.floor(t/3600), m = Math.floor(t/60) % 60, s = String(t % 60).padStart(2, "0"); return h ? `${h}:${String(m).padStart(2,"0")}:${s}` : `${m}:${s}`; };
 function lnTime(){
   const pos = $("#lnpos"); if(!pos || NOW?.kind !== "listen"){ clearInterval(LNTICK); LNTICK = 0; return; }
+  if(LNDRAG) return;
   const s = NOW.s, v = NOW.v || 0, k = NOW.rec + ":" + s, d = LNDUR[k] ||= {};
   if(NOW.chap){ const t = NOW.chap.t, tot = isFinite(AU.duration) && AU.duration ? AU.duration * 1000 : t.at(-1)[1], cur = AU.currentTime * 1000;
     pos.textContent = lnFmt(cur); $("#lnend").textContent = lnFmt(tot);
-    const bar = $("#lnbar"); if(bar) bar.style.width = Math.min(100, cur / tot * 100) + "%";
+    if(!LNDRAG) lnBar(cur / tot);
     try{ navigator.mediaSession?.setPositionState?.({duration:tot / 1000, position:Math.min(cur, tot) / 1000, playbackRate:AU.playbackRate || 1}); }catch(e){}
     return; }
   if(LNT.v !== v || LNT.s !== s){ LNT = {v, s, stale:AU.src}; }            // au changement de verset, l'audio du verset précédent peut finir : on l'ignore
   const fresh = AU.src !== LNT.stale;
   if(PLAYING && fresh && !NOW.basm && AU.currentTime > .5 && isFinite(AU.duration)) d[v + 1] = AU.duration * 1000;
   if(!d.seg && wbwOK(NOW.rec)){ d.seg = 1; segsFor(s, NOW.rec).then(m => { if(m) d.seg = m; }); }
-  const seg = typeof d.seg === "object" ? d.seg : null, n = SUR(s).v, sp = S.set.sp || 1;
-  const dur = a => d[a] || (seg?.[a]?.length ? seg[a].at(-1)[2] + 300 : 0);
-  let tot = 0, before = 0; for(let a = 1; a <= n; a++){ const x = dur(a); if(!x) return; tot += x; if(a <= v) before += x; }
+  const durs = lnDurs(), sp = S.set.sp || 1; if(!durs || LNDRAG) return;
+  const tot = durs.reduce((x, y) => x + y, 0), before = durs.slice(0, v).reduce((x, y) => x + y, 0);
   const cur = before + (PLAYING && fresh && !NOW.basm ? AU.currentTime * 1000 : 0);
   pos.textContent = lnFmt(cur / sp); $("#lnend").textContent = lnFmt(tot / sp);
-  const bar = $("#lnbar"); if(bar) bar.style.width = Math.min(100, cur / tot * 100) + "%";
+  lnBar(cur / tot);
+}
+/* Durée de chaque verset de la sourate (audio déjà lu, sinon découpage Quran.com) ; null tant qu'il en manque une */
+function lnDurs(){
+  const d = LNDUR[NOW.rec + ":" + NOW.s] || {}, seg = typeof d.seg === "object" ? d.seg : null, out = [];
+  for(let a = 1; a <= SUR(NOW.s).v; a++){ const x = d[a] || (seg?.[a]?.length ? seg[a].at(-1)[2] + 300 : 0); if(!x) return null; out.push(x); }
+  return out;
+}
+const lnBar = f => { const bar = $("#lnbar"), r = $("#lnseek"); f = Math.max(0, Math.min(1, f)); if(bar) bar.style.width = f * 100 + "%"; if(r && !LNDRAG) r.value = Math.round(f * 1000); };
+const lnTot = () => NOW?.chap ? (isFinite(AU.duration) && AU.duration ? AU.duration * 1000 : NOW.chap.t.at(-1)[1]) : (lnDurs() || []).reduce((x, y) => x + y, 0);
+/* Barre glissable : f = 0..1 de la sourate → verset et position (ms) dans le fichier (sourate entière) ou dans le verset */
+function lnAt(f){
+  const n = SUR(NOW.s).v, tot = lnTot();
+  if(NOW.chap){ const ms = f * tot, t = NOW.chap.t; let a = 0; while(a < n - 1 && ms >= t[a + 1][0]) a++; return {a, ms, tot}; }
+  const durs = lnDurs();
+  if(!durs) return {a: Math.min(n - 1, Math.floor(f * n)), ms: null, tot: 0};         // durées inconnues : au début du verset
+  let ms = f * tot, a = 0; while(a < n - 1 && ms >= durs[a]){ ms -= durs[a]; a++; }
+  return {a, ms: null, tot, at: f * tot};
+}
+let LNDRAG = false;
+function lnSeekPrev(f){                // pendant le glissement : temps et verset sous le doigt, sans couper la récitation
+  if(NOW?.kind !== "listen") return; LNDRAG = true;
+  const p = lnAt(f), sp = S.set.sp || 1, bar = $("#lnbar"); if(bar) bar.style.width = f * 100 + "%";
+  const pos = $("#lnpos"), vs = $("#lnvs");
+  if(pos && p.tot) pos.textContent = lnFmt((p.ms ?? p.at) / sp);
+  if(vs) vs.textContent = `Verset ${p.a + 1} / ${SUR(NOW.s).v}`;
+}
+function lnSeek(f, force){             // force : depuis l'écran verrouillé (pas de glissement dans l'app)
+  if(NOW?.kind !== "listen" || (!LNDRAG && !force)) return; LNDRAG = false;
+  const p = lnAt(f); haptic();
+  if(NOW.chap && PLAYING && AU.src){ AU.currentTime = p.ms / 1000; return; }        // même fichier : on se déplace dedans, le verset suit tout seul
+  listenPlay(NOW.s, p.a, null, p.ms);
 }
 
 /* « Quelle sourate ? » façon Shazam : Tilawa écoute une récitation libre (sur le téléphone, rien n'est envoyé)

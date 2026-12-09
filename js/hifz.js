@@ -83,7 +83,6 @@ function qLearn(){
     : `<p class="small mut" style="margin:0 4px 8px">Un juz, c'est un trentième du Coran : une vingtaine de pages.</p><div class="slist">${Array.from({length:30},(_,k)=>k+1).map(j=>{ const r=juzRatio(j); return `<button class="srow ${r===1?"done":r>0?"prog":""}" onclick="juzPage(${j})"><span class="sn">${j}</span><span class="grow"><b>Juz ${j}</b><small>commence à ${SUR(META.juz[j-1][0]).name} ${META.juz[j-1][1]}</small></span>${statusBadge(r)}</button>`; }).join("")}</div>`}</details>`;
   if(quranList!=="juz") drawSurahList();
 }
-const memHub = () => { S.set.qtab = "apprendre"; save(); go("quran"); };
 const normalize = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[ʿ'’\- ]/g,"");
 function drawSurahList(){
   const q = normalize(quranQuery.trim()), el = $("#slist"); if(!el) return;

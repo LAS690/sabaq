@@ -8,6 +8,9 @@
    · data/mushaf/hafs.json, warsh.json : versets de chaque page (numérotation de chaque riwâya).
      data/mushaf/warsh-hafs.json : verset Warsh → versets Ḥafṣ (l'app, l'audio et le texte suivent la
      numérotation Ḥafṣ) ; seules les sourates au découpage différent y figurent.
+   · v4.5 : en Ḥafṣ, la page est du texte et non plus une image : les 604 pages et 15 lignes du Mushaf de Médine
+     (data/mushaf/madina.json, lignes de DigitalKhatt, construit par scripts/build_mushaf_text.py), dans la police
+     choisie, justifiées ligne par ligne, avec le tajwîd en couleur (S.set.tajwid, le même réglage que la vue texte). Warsh garde les pages SVG.
    ============================================================ */
 const MSVG_SHA = "ed31f95b79413be19ed42d7cc6cc5c4b61751cfd";
 const MSVG_SRC = (ed, p) => { const n = String(p).padStart(3, "0"); return [
@@ -25,8 +28,8 @@ function mIndex(){
   const e = mEd();
   if(MIDX[e] && (e !== "warsh" || MW2H)) return Promise.resolve(MIDX[e]);
   return MIDX_LOADING ||= (async()=>{
-    if(!MIDX[e]) MIDX[e] = await (await fetch(`data/mushaf/${e}.json`)).json();
-    if(e === "warsh" && !MW2H) MW2H = await (await fetch("data/mushaf/warsh-hafs.json")).json();
+    if(!MIDX[e]) MIDX[e] = await (await fetch(`data/mushaf/${e}.json?v=1`)).json();
+    if(e === "warsh" && !MW2H) MW2H = await (await fetch("data/mushaf/warsh-hafs.json?v=1")).json();
     return MIDX[e];
   })().finally(()=>{ MIDX_LOADING = null; });
 }
@@ -58,7 +61,7 @@ async function mSvg(ed, p){
 }
 /* Éléments (zones de verset) à surligner pour le verset k de la page ; en vue texte : le verset lui-même */
 let MRV = {};
-const rvEls = k => mushafOn() && document.querySelector("#rdpage .msvg") ? (MRV[k] || []) : [$("#rv"+k)].filter(Boolean);
+const rvEls = k => mushafOn() && document.getElementById("msvg") ? (MRV[k] || []) : [$("#rv"+k)].filter(Boolean);
 function rvHL(k, scroll){
   const els = rvEls(k); els.forEach(e => e.classList.add("hl"));
   if(scroll && els[0]) els[0].scrollIntoView({block:"center", behavior:"smooth"});
@@ -67,6 +70,7 @@ function rvHL(k, scroll){
 /* Dessine la page p dans el (appelé par readMode) */
 async function mushafDraw(p, el, refs){
   const ed = mEd(); MRV = {};
+  if(ed === "hafs") return mTextDraw(p, el, refs);
   el.innerHTML = `${mHideBarHTML()}<div class="mpage"><div class="msvg" id="msvg"><div class="mload">${ic("quran")}<span>Page ${p}…</span></div></div></div>${rpnHTML(p)}${frOn() ? `<div class="rfr"><h2 class="sec sm">Traduction des sens · page ${p}</h2>${refs.map(r=>`<div class="rfrv"><span class="vn">${SUR(r[0]).name} ${r[1]}</span>${frHTML(r)}</div>`).join("")}<p class="frsrc">${FR_SRC}</p></div>` : ""}<p class="msrc">Mushaf ${ed === "warsh" ? "Warsh" : "Ḥafṣ"} du Complexe du Roi Fahd · pages : quran.ws</p>`;
   let svg;
   try{ svg = await mSvg(ed, p); }
@@ -141,12 +145,12 @@ function mRepaint(){
 /* dévoile (on) ou recache un verset k de la page */
 function mReveal(k, on){
   on ? RD.shown.add(k) : RD.shown.delete(k); haptic();
-  const t = $("#rv" + k); if(t) t.classList.toggle("shown", on);
+  rvEls(k).forEach(t => t.classList.toggle("shown", on));
   mClipDraw();
 }
 function mShowAll(on){
   RD.shown = on ? new Set(pageRefs(RD.p).map((r, k) => k)) : new Set();
-  $$(".rtext .rv").forEach(e => e.classList.toggle("shown", on)); mClipDraw(); haptic();
+  $$(".rtext .rv, .mtxt .rv").forEach(e => e.classList.toggle("shown", on)); mClipDraw(); haptic();
 }
 function mHideToggle(){
   S.set.mhide = !mHideOn(); save(); RD.shown = new Set();
@@ -165,3 +169,67 @@ async function mushafToggle(){
   const b = $("#rdview"); if(b){ b.innerHTML = ic(mushafOn() ? "text" : "quran"); b.setAttribute("aria-label", mushafOn() ? "Afficher le texte" : "Afficher la page du Mushaf"); b.dataset.l = mushafOn() ? "Texte" : "Mushaf"; }
   readMode(RD.p);
 }
+
+/* ---------- v4.5 : page du Mushaf en texte (Ḥafṣ) ---------- */
+let MTXT = null; const MPARSE = new Map();
+const mTxtLoad = () => MTXT ? Promise.resolve(MTXT) : fetch("data/mushaf/madina.json?v=1").then(r => { if(!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(j => MTXT = j);
+/* v4.5.2 : un seul réglage du tajwîd pour les deux vues ; l'ancien choix de la page du Mushaf (4.5.0) : activé si l'un des deux l'était */
+if("mtajwid" in S.set){ S.set.tajwid = S.set.tajwid !== false || !!S.set.mtajwid; delete S.set.mtajwid; save(); }
+/* Lignes de la page p : {h:s} cadre de sourate, {b:1} basmala, sinon {ws:[…]} : mot {s,a,t}, fin de verset {s,a,t,m}, signe {t} (۞) */
+function mParse(p){
+  if(MPARSE.has(p)) return MPARSE.get(p);
+  let [s, a, ...ls] = MTXT[p-1];
+  const out = ls.map(l => {
+    if(l[0] === "#"){ s = +l.slice(1); a = 1; return {h:s}; }
+    if(l === "*") return {b:1};
+    return {ws: l.split(" ").map(t => {
+      if(t[0] === "۝"){ const w = {s, a, t, m:1}; a++; return w; }
+      return AR_BASE.test(t) ? {s, a, t} : {t};
+    })};
+  });
+  MPARSE.set(p, out); return out;
+}
+/* Chaque page du Mushaf de Médine commence par un verset (vérifié par le script) : un verset est entier sur sa page */
+const mWordsOf = (p, s, a) => mParse(p).flatMap(l => l.ws || []).filter(w => w.s === s && w.a === a && !w.m);
+async function mTextDraw(p, el, refs){
+  const fr = frOn() ? `<div class="rfr"><h2 class="sec sm">Traduction des sens · page ${p}</h2>${refs.map(r=>`<div class="rfrv"><span class="vn">${SUR(r[0]).name} ${r[1]}</span>${frHTML(r)}</div>`).join("")}<p class="frsrc">${FR_SRC}</p></div>` : "";
+  el.innerHTML = `${mHideBarHTML()}<div class="mpage"><div class="mtxt ar${mHideOn()?" hide":""}${p <= 2 ? " open" : ""}" id="msvg"><div class="mload">${ic("quran")}<span>Page ${p}…</span></div></div></div>${rpnHTML(p)}${fr}<p class="msrc">Mushaf de Médine (Ḥafṣ) · 604 pages et 15 lignes : DigitalKhatt</p>`;
+  try{ await mTxtLoad(); }
+  catch(e){ if(RD.p === p) $("#msvg").innerHTML = `<div class="mload"><span>Page indisponible hors connexion.</span><button class="btn ghost sm" onclick="readMode(${p})">Réessayer</button></div>`; return; }
+  if(RD.p !== p || mEd() !== "hafs" || !mushafOn()) return;
+  const idx = new Map(refs.map(([s,a],k) => [s+":"+a, k])), box = $("#msvg"), V = new Map(), cnt = {};
+  const taj = (s, a) => { const key = s+":"+a; if(!V.has(key)) V.set(key, tajOn() ? tajTokens(mWordsOf(p, s, a).map(x => x.t).join(" ")) : []); return V.get(key); };
+  box.innerHTML = mParse(p).map(l => {
+    if(l.h) return `<div class="ml mh"><span>${SUR(l.h).ar}</span></div>`;
+    if(l.b) return `<div class="ml mb"><span>${basmalaShow()}</span></div>`;
+    const segs = []; let cur = null;
+    l.ws.forEach(w => {
+      const k = w.s ? idx.get(w.s+":"+w.a) : null;
+      let h = w.t;
+      if(w.m) h = `<span class="vn">${w.t}</span>`;
+      else if(w.s){                              // n : rang du mot dans le verset (1 = premier), comme le minutage mot à mot
+        const key = w.s+":"+w.a, n = cnt[key] = (cnt[key] || 0) + 1;
+        h = `<span class="tw" data-n="${n}">${taj(w.s, w.a)[n-1] ?? w.t}</span>`;
+      }
+      if(k == null){ cur = null; segs.push(h); return; }
+      if(!cur || cur.k !== k){ cur = {k, h:[]}; segs.push(cur); }
+      cur.h.push(h);
+    });
+    return `<div class="ml"><span>${segs.map(x => typeof x === "string" ? x : `<span class="rv${RD.shown.has(x.k)?" shown":""}" data-k="${x.k}" onclick="event.stopPropagation();readVerseTap(${x.k})">${x.h.join(" ")}</span>`).join(" ")}</span></div>`;
+  }).join("");
+  box.querySelectorAll(".rv").forEach(e => (MRV[e.dataset.k] ||= []).push(e));
+  mFit(box); document.fonts?.ready.then(() => { if(box.isConnected) mFit(box); });
+  if(PLAYING && NOW?.kind === "page" && NOW.page === p) rvHL(NOW.v || 0);
+}
+/* Taille du texte : la ligne la plus longue remplit la largeur ; chaque ligne est ensuite justifiée (une ligne
+   de moins de la moitié reste centrée, comme les pages d'ouverture) */
+function mFit(box){
+  const W = box.clientWidth; if(!W) return;
+  box.style.fontSize = "20px"; box.classList.add("fit");
+  const ls = [...box.querySelectorAll(".ml:not(.mh):not(.mb)")], ws = ls.map(l => l.firstChild.getBoundingClientRect().width);
+  const max = Math.max(...ws, 1);
+  ls.forEach((l, i) => l.classList.toggle("c", box.classList.contains("open") || ws[i] < max * .5));
+  box.classList.remove("fit");
+  box.style.fontSize = (20 * W / max * .985).toFixed(2) + "px";
+}
+addEventListener("resize", () => { const b = document.querySelector(".mtxt"); if(b) mFit(b); });

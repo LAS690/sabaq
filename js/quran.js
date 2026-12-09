@@ -31,7 +31,6 @@ async function ensureSurahs(list){
 const QWARSH = {};
 const verseShow = r => (isWarsh() && QWARSH[r[0]]?.[r[1]-1]) || verseText(r);
 const basmalaShow = () => isWarsh() ? "بِسْمِ اِ۬للَّهِ اِ۬لرَّحْمَٰنِ اِ۬لرَّحِيمِ" : "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ";
-const surahText = n => QTEXT[n] || null;
 const verseText = ([s,a]) => QTEXT[s]?.[a-1] || "";
 const PHCACHE = {};
 const versePhon = ([s,a]) => PHCACHE[s+":"+a] ||= phonetic(verseText([s,a]), s, a);

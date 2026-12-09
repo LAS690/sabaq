@@ -21,7 +21,7 @@ const UNITS = [
         items:uniq(SIMILAR.join("").split("")).map(c=>"L"+L(c)), types:["similar","letter","name"], n:12 },
       { id:"a9", title:"Légères & lourdes", sub:"ت / ط · س / ص · د / ض · ذ / ظ",
         teach:[{k:"concept", title:"Le secret des lettres lourdes", ar:"ت ط · س ص · د ض · ذ ظ",
-          html:"Une lettre <b>lourde</b> se dit l'arrière de la langue relevé vers le palais, la bouche « pleine » : la voix devient <b>grave</b>. Il y en a 7 : <span class='ar'>خ ص ض غ ط ق ظ</span>. Dans Sabaq, les 4 plus lourdes (<span class='ar'>ص ض ط ظ</span>) s'écrivent en <b>MAJUSCULE</b> (S, D, T, DH), et leurs sœurs légères en minuscule (s, d, t, dh). Les 3 autres lettres lourdes gardent kh, gh, q.", pairs:PAIRS_LH}],
+          html:"Une lettre <b>lourde</b> se dit l'arrière de la langue relevé vers le palais, la bouche « pleine » : la voix devient <b>grave</b>. Il y en a 7 : <span class='ar'>خ ص ض غ ط ق ظ</span>. Dans Sabaq, les 4 plus lourdes (<span class='ar'>ص ض ط ظ</span>) s'écrivent avec un <b>point dessous</b> (<b>ṣ, ḍ, ṭ, ẓ</b>), et leurs sœurs légères sans point (s, d, t, dh). Les 3 autres lettres lourdes gardent kh, gh, q.", pairs:PAIRS_LH}],
         items:PAIRS_LH.flat().map(i=>"L"+i), types:["letter","sound","similar","listen"], n:10 },
       { id:"a10", title:"Bilan de l'alphabet", sub:"20 questions sur les 28 lettres", check:true,
         teach:[], items:ALL_L.map(i=>"L"+i), types:["name","letter","sound","similar","listen"], n:20 }

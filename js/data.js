@@ -2,7 +2,7 @@
    Sabaq — contenu pédagogique (lettres, voyelles, mots, tajwîd, sourates)
    ============================================================ */
 
-/* Lettres : c = caractère, n = nom, t = translittération (MAJUSCULE = lettre lourde),
+/* Lettres : c = caractère, n = nom, t = translittération (point dessous ṣ ḍ ṭ ẓ = lettre lourde),
    a = articulation, z = zone (index dans ZONES : 0 lèvres … 5 gorge, 6 côtés de la langue, 7 cavité), h = indice visuel, sun = lettre solaire */
 const LETTERS = [
   ["ا","Alif","â","Voyelle longue « â » : le son sort librement de la bouche ouverte, sans point d'appui. Il sert aussi de support à la hamza (coup de glotte, au fond de la gorge). Ne se lie jamais à la lettre suivante.",7,"Un simple trait vertical."],
