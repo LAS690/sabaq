@@ -10,6 +10,9 @@ const APP_VER = (document.querySelector("script[src*=\"core.js\"]")?.src.match(/
 const NEWS_VER = () => NEWS[0][0];
 const NEWS = [
   ["4.5", [
+    ["spark", "Nos réseaux : Sabaq est maintenant sur YouTube (@sabaq_fr), en plus de X et Instagram"],
+    ["download", "Dans les listes de sourates (Lire, Mémoriser, Écouter), une petite flèche verte indique celles qui sont disponibles hors-ligne"],
+    ["download", "Nouvel écran Téléchargements (Réglages › Données) : les sourates et le Mushaf gardés pour le hors-ligne, leur taille, et la suppression d'un élément ou de tout"],
     ["quran", "Page du Mushaf : les 604 pages et 15 lignes du Mushaf de Médine en texte net à toute taille, avec le tajwîd en couleur (Options › Tajwîd en couleur)"],
     ["play", "Pendant l'écoute, le verset et le mot récités s'allument sur la page ; touche un verset pour l'entendre, cache-les pour réviser"],
     ["download", "Tout le Mushaf reste disponible hors connexion dès la première ouverture"],

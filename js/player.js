@@ -176,7 +176,8 @@ function readPickDraw(){
 function readSurList(){
   const q = normalize(readQ.trim()), el = $("#rslist"); if(!el) return;
   const list = SURAHS.filter(s=>!q || String(s.n)===q || normalize(s.name).includes(q) || normalize(s.fr).includes(q));
-  el.innerHTML = surSort(list).map(s=>`<button class="srow" onclick="readPickGo(${pageOf([s.n,1])})"><span class="sn">${s.n}</span><span class="grow"><b>${s.name}</b><small>${s.fr} · page ${pageOf([s.n,1])}</small></span><span class="ar sar">${s.ar.replace("سُورَةُ ","")}</span></button>`).join("") || `<p class="mut center">Aucune sourate trouvée.</p>`;
+  el.innerHTML = surSort(list).map(s=>`<button class="srow" data-s="${s.n}" onclick="readPickGo(${pageOf([s.n,1])})"><span class="sn">${s.n}</span><span class="grow"><b>${s.name}</b><small>${s.fr} · page ${pageOf([s.n,1])}</small></span><span class="ar sar">${s.ar.replace("سُورَةُ ","")}</span></button>`).join("") || `<p class="mut center">Aucune sourate trouvée.</p>`;
+  dlPaint(el);
 }
 const readBack = () => PASSAGES[RD.from] ? passageView(RD.from) : go(["today","learn","douas","me"].includes(RD.from) ? RD.from : "quran");   // retour là d'où l'on vient (jamais l'écran « Lire le Coran »)
 

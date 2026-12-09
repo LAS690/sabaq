@@ -33,6 +33,7 @@ function searchResults(q){
   TJ_RULES.forEach(L=>{ if(has(L.t, L.sub, "tajwid") || (ar && arNorm(L.ar).includes(an))) R.push(["Tajwîd", L.t, L.sub, `tjLesson('${L.id}')`, "palette"]); });
   [["tasbih tasbeeh chapelet dhikr compteur","Tasbîḥ","Compter sur les doigts ou au micro","tasbih()","spark"],
    ["mushaf police ecriture style","Choisir le mushaf","Style d'écriture du Coran","mushafPick()","quran"],
+   ["telechargement telecharge hors ligne offline espace stockage supprimer","Téléchargements","Ce qui est gardé hors-ligne, taille, suppression","dlView()","download"],
    ["recitant reciteur imam voix","Choisir le récitant","Réglages › Récitation","settingsView()","speaker"],
    ["theme sombre clair couleur accent","Apparence","Thème, couleur d'accent","settingsView()","palette"],
    ["badge medaille recompense","Mes badges","Moi","badgesView()","medal"],

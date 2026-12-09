@@ -91,7 +91,8 @@ function drawSurahList(){
   let lastJuz = 0;   // les séparateurs « Juz » suivent l'ordre choisi
   el.innerHTML = list.map(s=>{ const r = memRatio(surahRefs(s.n)), j = juzOf([s.n,1]);
     const sep = !q && j!==lastJuz ? `<div class="hizb">Juz ${lastJuz=j}</div>` : "";
-    return `${sep}<button class="srow ${r===1?"done":r>0?"prog":""}" onclick="surahPage(${s.n})"><span class="sn">${s.n}</span><span class="grow"><b>${s.name}</b><small>${s.fr} · ${s.v} versets</small></span><span class="ar sar">${s.ar.replace("سُورَةُ ","")}</span>${statusBadge(r)}</button>`; }).join("") || `<p class="mut center">Aucune sourate trouvée.</p>`;
+    return `${sep}<button class="srow ${r===1?"done":r>0?"prog":""}" data-s="${s.n}" onclick="surahPage(${s.n})"><span class="sn">${s.n}</span><span class="grow"><b>${s.name}</b><small>${s.fr} · ${s.v} versets</small></span><span class="ar sar">${s.ar.replace("سُورَةُ ","")}</span>${statusBadge(r)}</button>`; }).join("") || `<p class="mut center">Aucune sourate trouvée.</p>`;
+  dlPaint(el);
 }
 function juzRatio(j){ const a = META.juz[j-1], b = META.juz[j]||null; return memRatio(refsBetween(a,b)); }
 
@@ -266,7 +267,7 @@ async function downloadPassage(key){
   b.disabled = true;
   const fail = await cacheUrls(u, (d,t)=>{ if($("#dlb")) cbSet($("#dlb"), "download", `${d}/${t}`); });
   if($("#dlb")) $("#dlb").disabled = false;
-  toast(fail ? `${fail} verset(s) non téléchargé(s) : vérifie ta connexion` : "Audio disponible hors-ligne ✔");
+  DLS.t = 0; toast(fail ? `${fail} verset(s) non téléchargé(s) : vérifie ta connexion` : "Audio disponible hors-ligne ✔");
   refreshDl(key);
 }
 

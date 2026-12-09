@@ -76,7 +76,8 @@ function lnSurList(id){
   const q = normalize(lnQ.trim()), el = $("#lnsl"); if(!el) return;
   const cur = NOW?.kind === "listen" && NOW.rec === id ? NOW.s : 0;
   el.innerHTML = surSort(SURAHS).filter(s => !q || String(s.n) === q || normalize(s.name).includes(q) || normalize(s.fr).includes(q)).map(s =>
-    `<button class="srow ${cur===s.n?"lncur":""}" onclick="listenPlay(${s.n},0,'${id}').then(listenNow)"><span class="sn">${s.n}</span><span class="grow"><b>${s.name}</b><small>${s.fr} · ${s.v} versets</small></span><span class="ar sar">${s.ar.replace("سُورَةُ ","")}</span></button>`).join("") || `<p class="mut center">Aucune sourate trouvée.</p>`;
+    `<button class="srow ${cur===s.n?"lncur":""}" data-s="${s.n}" onclick="listenPlay(${s.n},0,'${id}').then(listenNow)"><span class="sn">${s.n}</span><span class="grow"><b>${s.name}</b><small>${s.fr} · ${s.v} versets</small></span><span class="ar sar">${s.ar.replace("سُورَةُ ","")}</span></button>`).join("") || `<p class="mut center">Aucune sourate trouvée.</p>`;
+  dlPaint(el, id);
 }
 
 /* Lecture : la basmala (verset 1:1) est lue avant chaque sourate, sauf Al-Fâtiḥa et At-Tawba */
@@ -206,7 +207,7 @@ async function lnDownload(){
   if(NOW?.kind !== "listen" || !("caches" in window)) return; if(navigator.onLine === false) return toast("Connecte-toi à internet pour télécharger.");
   const b = $("#lndl"); haptic(); if(b){ b.disabled = true; b.innerHTML = `${ic("download")} Téléchargement…`; }
   const u = await lnDlUrls(), fail = await cacheUrls(u, (d, t) => { const x = $("#lndl"); if(x && t > 1) x.innerHTML = `${ic("download")} ${d}/${t}`; });
-  toast(fail ? "Téléchargement incomplet : vérifie ta connexion." : "Sourate disponible hors-ligne ✔");
+  DLS.t = 0; toast(fail ? "Téléchargement incomplet : vérifie ta connexion." : "Sourate disponible hors-ligne ✔");
   const x = $("#lndl"); if(x){ x.disabled = false; delete x.dataset.k; x.innerHTML = `${ic("download")} Télécharger`; lnDlState(); }
 }
 let LNUS = 0, LNTICK = 0;

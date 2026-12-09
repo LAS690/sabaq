@@ -63,9 +63,9 @@ function startLesson(id){
 }
 /* Nos réseaux : une adresse vide = « bientôt » (ne mettre que des adresses confirmées par le CM) */
 function reseauxOpen(){
-  const MAIL = "contact@sabaq.fr", X = "https://x.com/Sabaq_fr", INSTAGRAM = "https://www.instagram.com/sabaq.fr/", YOUTUBE = "", TIKTOK = "";
+  const MAIL = "contact@sabaq.fr", X = "https://x.com/Sabaq_fr", INSTAGRAM = "https://www.instagram.com/sabaq.fr/", YOUTUBE = "https://www.youtube.com/@sabaq_fr";
   const R = [["mail","Mail", MAIL && "mailto:"+MAIL, MAIL], ["xlogo","X", X, "@Sabaq_fr"], ["insta","Instagram", INSTAGRAM, "@sabaq.fr"],
-             ["youtube","YouTube", YOUTUBE, ""], ["tiktok","TikTok", TIKTOK, ""]];
+             ["youtube","YouTube", YOUTUBE, "@sabaq_fr"]];
   sheet(`<h3>Nos réseaux</h3><div class="group">${R.map(([i,n,url,sub])=> url
     ? `<a class="set link" href="${url}"${url.startsWith("http")?' target="_blank" rel="noopener"':""}><span class="setic">${ic(i)}<span><b>${n}</b>${sub?`<small class="mut">${sub}</small>`:""}</span></span></a>`
     : `<div class="set" aria-disabled="true" style="opacity:.55"><span class="setic">${ic(i)}<span><b>${n}</b><small class="mut">Bientôt</small></span></span></div>`).join("")}</div>
@@ -342,6 +342,7 @@ function settingsView(){
   <div class="group">
     ${location.search.includes("debug") ? `<button class="set link" onclick="alert(JSON.stringify(window.__screen,null,1))"><span>Infos écran (diagnostic)</span></button>` : ""}
     <div class="set"><span>Audio hors-ligne</span><span class="mut small" id="offinfo">…</span></div>
+    <button class="set link" onclick="dlView()"><span>Téléchargements (hors-ligne)</span></button>
     <button class="set link" onclick="clearAudio()"><span>Supprimer l'audio téléchargé</span></button>
     <button class="set link" onclick="exportData()"><span>Exporter ma progression</span><small class="mut">${S.lastExport ? daysAgo(S.lastExport) : "jamais"}</small></button>
     <button class="set link" onclick="$('#imp').click()"><span>Importer une progression</span></button>
@@ -352,7 +353,7 @@ function settingsView(){
   <details class="small how setcred"><summary>Confidentialité et crédits</summary><p class="foot" style="text-align:left">Statistiques envoyées : tranches de progression, fonctions utilisées, erreurs techniques, pour améliorer l'app. Vérification au micro : QuranLab (quranlab.ai) analyse ta voix sur ton téléphone ; son outil compte son utilisation de façon anonyme, et un enregistrement n'est partagé que si tu l'acceptes quand il te le propose (pour améliorer son modèle). À défaut, Tilawa (tilawa.dev, mots seulement). Texte coranique : <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil</a> (uthmani, CC BY 3.0, sans modification). Traduction : Muhammad Hamidullah, revue par le Complexe du Roi Fahd, et Tafsîr al-Mukhtaṣar, via QuranEnc.com (récupérés le 2 décembre 2026). Invocations : La Citadelle du Musulman, recueil audio hisnmuslim.com. Récitations : EveryAyah.com et Quran.com. Nom des lettres : Wikipédia arabe, licence GFDL (audio/CREDITS.md). Photos des récitants : Wikimedia Commons, domaine public ou licences libres, dont Saʿd al-Ghâmidî par الشيخ هيثم الدخين (CC BY-SA 4.0) et ʿAbd ar-Raḥmân as-Sudays par le Prime Minister's Office (Inde, GODL) (<a href="img/reciters/CREDITS.md" target="_blank" rel="noopener">détails</a>). Chaque texte écrit par l'app a été vérifié dans des sources reconnues : <a href="relecture/sources.html" target="_blank" rel="noopener">sources et vérifications</a>. En mode enfant, seul Tilawa est utilisé : aucun partage d'enregistrement n'est proposé.</p><p class="foot" style="text-align:left"><a href="mentions-legales.html" target="_blank" rel="noopener">Mentions légales</a> · <a href="confidentialite.html" target="_blank" rel="noopener">Politique de confidentialité</a> · <a href="https://github.com/LAS690/sabaq/blob/main/CREDITS.md" target="_blank" rel="noopener">Sources et crédits complets</a></p></details>`;
   offlineInfo(); toTop();
 }
-function clearAudio(){ ask("Supprimer l'audio téléchargé ?", "L'audio des récitants enregistré pour le hors-ligne sera effacé. Ta progression n'est pas touchée.", "Supprimer", ()=>caches.delete(AUDIO_CACHE).then(()=>{ toast("Audio supprimé"); settingsView(); }), true); }
+function clearAudio(){ ask("Supprimer l'audio téléchargé ?", "L'audio des récitants enregistré pour le hors-ligne sera effacé. Ta progression n'est pas touchée.", "Supprimer", ()=>caches.delete(AUDIO_CACHE).then(()=>{ DLS.t = 0; toast("Audio supprimé"); settingsView(); }), true); }
 /* Les 28 lettres, une seule voix : pour écouter et vérifier */
 function voicesView(){
   setTab("me");
