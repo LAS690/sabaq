@@ -99,14 +99,19 @@ function installSteps(){
   if(isIOS()){
     const other = /CriOS|FxiOS|EdgiOS/.test(navigator.userAgent);
     return `<ol class="steps">
-      <li>Touche le bouton Partager ${share} ${other ? "(en haut à droite, à côté de l'adresse)" : "en bas de Safari (ou en haut sur iPad)"}.</li>
+      ${other ? `<li>Touche le bouton Partager ${share} (en haut à droite, à côté de l'adresse).</li>
       <li>Fais défiler et choisis <b>« Sur l'écran d'accueil »</b>.</li>
-      <li>Touche <b>Ajouter</b>, puis ouvre Sabaq depuis son icône.</li></ol>
+      <li>Laisse <b>« Ouvrir comme app web »</b> activé, puis touche <b>Ajouter</b>.</li>`
+      : `<li>Touche les trois points <b>•••</b> en bas à droite de Safari, puis <b>Partager</b> ${share}.</li>
+      <li>Choisis <b>« Sur l'écran d'accueil »</b>.</li>
+      <li>Laisse <b>« Ouvrir comme app web »</b> activé, puis touche <b>Ajouter</b>.</li>`}
+      <li>Ouvre Sabaq depuis son icône.</li></ol>
+      <p class="small mut">Sur une version plus ancienne d'iOS : le bouton Partager ${share} est directement en bas de Safari (en haut sur iPad), sans les trois points, et il n'y a pas l'option « Ouvrir comme app web ».</p>
       ${S.xp || memCount() ? `<div class="tip"><b>Ta progression actuelle</b> : sur iPhone, l'app installée ne voit pas les données de Safari. Avant d'installer, touche « Exporter ma progression » ci-dessous, puis dans l'app : Moi › Réglages › Importer une progression.</div>
       <button class="btn ghost wide" onclick="exportData()">${ic("download")} Exporter ma progression</button>` : ""}`;
   }
   if(INSTALL_EVT) return `<p>Ton navigateur peut installer Sabaq directement :</p><button class="btn wide" onclick="installNow()">${ic("download")} Installer Sabaq</button>`;
-  if(isAndroid()) return `<ol class="steps"><li>Ouvre le menu ⋮ du navigateur (en haut à droite).</li><li>Choisis <b>« Installer l'application »</b> ou <b>« Ajouter à l'écran d'accueil »</b>.</li><li>Ouvre Sabaq depuis son icône.</li></ol>`;
+  if(isAndroid()) return `<ol class="steps"><li>Ouvre le menu ⋮ de Chrome (en haut à droite).</li><li>Choisis <b>« Installer et créer un raccourci »</b> (parfois « Ajouter à l'écran d'accueil »).</li><li>Touche <b>Installer</b>, puis ouvre Sabaq depuis son icône.</li></ol>`;
   return `<ol class="steps"><li>Chrome ou Edge : touche l'icône d'installation à droite de la barre d'adresse.</li><li>Safari sur Mac : menu Fichier › <b>Ajouter au Dock</b>.</li></ol>`;
 }
 const installWhy = `<p class="small mut">Pourquoi ? L'app s'ouvre en plein écran comme une vraie application, fonctionne hors-ligne, et ta progression est mieux protégée : Safari peut effacer les données d'un site qu'on n'a pas ouvert depuis 7 jours, pas celles d'une app installée.</p>`;

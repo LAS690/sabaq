@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="color-scheme" content="light dark">
+<link rel="preload" href="/fonts/amiri-quran.woff2" as="font" type="font/woff2" crossorigin>
+<title>Enregistrements</title>
+<style>
+@font-face{font-family:"Sabaq Amiri";src:url(/fonts/amiri-quran.woff2) format("woff2");font-display:block}
+@font-face{font-family:"Sabaq Naskh";src:url(/fonts/noto-naskh.woff2) format("woff2");font-display:block}
+:root{--bg:#f6f3ec;--card:#fff;--ink:#1d2a24;--mut:#5a6660;--line:#ddd6c6;--ac:#0f6b4f;--ac-i:#fff;--ac-s:#e3f0ea;--bad:#b3261e;--warn:#9a5b00;--ok:#0f6b4f}
+@media(prefers-color-scheme:dark){:root{--bg:#121816;--card:#1b2420;--ink:#eef2ef;--mut:#a3afa8;--line:#2e3a34;--ac:#5fd0a5;--ac-i:#06231a;--ac-s:#203a2f;--bad:#ff8a80;--warn:#ffc266;--ok:#5fd0a5}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:26px;margin:8px 0 12px;line-height:1.25}h2{font-size:20px;margin:22px 0 8px}
+p{margin:0 0 12px}.mut{color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0}
+button,.btn{font:inherit;font-weight:700;border:0;border-radius:14px;padding:12px 20px;min-height:56px;cursor:pointer;background:var(--ac);color:var(--ac-i);display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+button.sec,.btn.sec{background:var(--ac-s);color:var(--ac)}button.no{background:transparent;color:var(--bad);border:1px solid var(--line)}
+button[disabled]{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--ac);outline-offset:3px}
+label{display:block;font-weight:600;margin:12px 0 4px}input[type=text]{font:inherit;width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:50px}
+.chk{display:flex;gap:12px;align-items:flex-start;font-weight:600;margin:16px 0}.chk input{width:28px;height:28px;flex:none;margin-top:2px;accent-color:var(--ac)}
+ul.droits{margin:8px 0;padding-left:22px}ul.droits li{margin:6px 0}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.tabs button{flex:1 1 auto;min-height:44px;padding:6px 10px;background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:600}
+.tabs button[aria-pressed=true]{background:var(--ac);color:var(--ac-i);border-color:var(--ac)}
+.bar{height:10px;border-radius:6px;background:var(--ac-s);overflow:hidden}.bar i{display:block;height:100%;background:var(--ac);width:0}
+.ar{font-family:"Sabaq Amiri","Sabaq Naskh","Amiri Quran","Scheherazade New",serif;font-size:min(24vw,110px);line-height:2.1;text-align:center;direction:rtl;unicode-bidi:isolate;font-feature-settings:"calt","liga","mark","mkmk";font-kerning:normal;text-rendering:optimizeLegibility;margin:6px 0;padding:.1em 0;max-width:100%}
+.ar.long{font-size:min(14vw,72px);line-height:2.1}
+.consigne{font-size:20px;font-weight:700;text-align:center;margin:0 0 4px}.regle{text-align:center;margin:0 0 6px;font-weight:600}.aide{text-align:center;color:var(--mut);margin:0 0 8px}.aide:empty,.regle:empty{display:none}.lotintro{background:var(--ac-s);border-radius:14px;padding:8px 12px;margin:4px 0 10px;font-size:16px;line-height:1.4}
+.meter{height:14px;border-radius:9px;background:var(--ac-s);overflow:hidden;margin:6px 0 2px}.meter i{display:block;height:100%;width:0;background:var(--ok);transition:width .06s}.meter i.hot{background:var(--bad)}
+.rec{position:sticky;bottom:10px;z-index:2;box-shadow:0 4px 14px rgba(0,0,0,.25);width:100%;font-size:22px;min-height:68px;margin:4px 0}.rec.on{background:var(--bad);color:#fff}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.row .full{grid-column:1/-1}
+.warns{margin:10px 0}.w{padding:10px 14px;border-radius:12px;border:1px solid var(--line);border-left:6px solid var(--warn);margin:8px 0}.w.ko{border-left-color:var(--bad)}.w.ok{border-left-color:var(--ok)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;direction:ltr}.chips button{min-height:48px;min-width:48px;padding:2px 10px;font-weight:600;background:var(--card);color:var(--ink);border:1px solid var(--line);font:600 24px/1.9 "Sabaq Amiri","Sabaq Naskh",serif}
+.chips button.done{background:var(--ac-s);color:var(--ac)}.chips button.skip{border-style:dashed}.chips button[aria-current=true]{outline:3px solid var(--ac)}
+details>summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.hide{display:none!important}.sr{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<main>
+<section id="accueil" class="hide" aria-labelledby="h-acc">
+  <h1 id="h-acc">Enregistrements pour Sabaq</h1>
+  <p>Sabaq est une application gratuite, sans compte, pour apprendre à lire l'arabe et le Coran pas à pas (sabaq.fr). Nous cherchons une voix humaine qualifiée pour tous les sons de base : le nom des lettres, les lettres avec leurs voyelles, et un exemple pour chaque règle de lecture.</p>
+  <div class="card">
+    <h2 style="margin-top:0">Comment ça marche</h2>
+    <ol>
+      <li>Un passage à la fois s'affiche en grand, avec sa consigne.</li>
+      <li>Appuyez sur « Enregistrer », dites le passage lentement, puis « Arrêter ».</li>
+      <li>Réécoutez. Si c'est bon : « Valider et suivant ». Sinon : « Refaire ».</li>
+      <li>Vous pouvez fermer la page à tout moment : rien n'est perdu, vous reprenez où vous étiez.</li>
+      <li>À la fin d'un lot, « Exporter » crée un fichier ZIP à nous envoyer par e-mail ou par transfert (contact@sabaq.fr).</li>
+    </ol>
+    <p class="mut">Si votre lien d'invitation l'active, chaque enregistrement validé est envoyé tout de suite dans un stockage privé de Sabaq (jamais public). Sinon, il reste sur votre appareil jusqu'à l'envoi du ZIP. Aucun traceur.</p>
+    <p class="mut">Conseils : pièce calme, micro ou téléphone à environ 20 cm, une seule voix, voix posée. Lettres lourdes (خ ص ض غ ط ق ظ) : voix grave.</p>
+  </div>
+  <div class="card">
+    <h2 style="margin-top:0">Droits d'utilisation</h2>
+    <ul class="droits">
+      <li><strong>Utilisation</strong> : dans l'application Sabaq, ses vidéos et ses publications sur les réseaux sociaux, sur tous les supports, dans le monde entier, sans limite de durée. Nous pouvons monter, découper et mixer les enregistrements.</li>
+      <li><strong>Mention</strong> : avec votre nom (et un lien) ou sans, selon votre choix ci-dessous.</li>
+      <li><strong>Voix de synthèse</strong> : aucune création de voix synthétique ni clonage de votre voix sans un accord écrit, séparé et explicite.</li>
+      <li><strong>Correction</strong> : vous restez libre de relire les textes de règles que nous publions et de nous demander de les corriger.</li>
+      <li><strong>Rémunération</strong> : gratuite si vous le souhaitez, sinon à convenir avec nous avant de commencer.</li>
+    </ul>
+    <label class="chk" for="consent"><input type="checkbox" id="consent"><span>J'ai lu et j'accepte ces conditions d'utilisation de mes enregistrements.</span></label>
+    <label for="nom">Votre nom (facultatif)</label><input type="text" id="nom" autocomplete="name" placeholder="Pour la mention, si vous le souhaitez">
+    <label for="mention">Mention souhaitée (facultatif)</label><input type="text" id="mention" placeholder="Par exemple : nom et lien, ou « sans mention »">
+    <p style="margin-top:18px"><button id="commencer" disabled>Commencer</button></p>
+  </div>
+</section>
+
+<section id="app" class="hide" aria-label="Enregistrement">
+  <div class="top"><h1 style="margin:0;font-size:22px">Enregistrements</h1><button class="sec" id="infos" style="min-height:44px">Mes infos</button></div>
+  <div class="tabs" id="tabs" role="group" aria-label="Lots"></div>
+  <p class="lotintro" id="lotintro"></p>
+  <div class="bar" aria-hidden="true"><i id="barre"></i></div>
+  <p class="mut" id="prog" aria-live="polite" style="margin-top:6px"></p>
+
+  <div class="card" id="cur">
+    <p class="consigne" id="consigne"></p>
+    <div class="ar" id="ar" lang="ar" dir="rtl"></div>
+    <p class="regle" id="regle"></p>
+    <p class="aide" id="aide"></p>
+    <div class="meter" aria-hidden="true"><i id="niv"></i></div>
+    <p class="mut" id="etat" aria-live="polite" style="text-align:center;margin:0 0 6px"></p>
+    <button class="rec" id="rec">Enregistrer</button>
+    <div class="warns" id="warns" aria-live="polite"></div>
+    <audio id="player" controls class="hide" style="width:100%"></audio>
+    <div class="row">
+      <button class="sec" id="refaire" disabled>Refaire</button>
+      <button class="sec" id="passer">Passer</button>
+      <button class="full" id="valider" disabled>Valider et suivant</button>
+    </div>
+  </div>
+
+  <details class="card" id="liste"><summary>Liste des passages</summary>
+    <label class="chk" for="restants" style="margin:8px 0"><input type="checkbox" id="restants"><span>Seulement les restants</span></label>
+    <div class="chips" id="chips"></div>
+  </details>
+
+  <div class="card">
+    <h2 style="margin-top:0">Envoi et export</h2>
+    <p class="mut">Les enregistrements validés sont envoyés tout de suite à Sabaq (stockage privé) si votre lien d'invitation l'a activé. Sinon, ou en secours : un fichier ZIP par lot : les fichiers WAV portent les noms exacts demandés, avec un fichier <code>manifest.json</code>.</p>
+    <p id="envoi" aria-live="polite" style="font-weight:600"></p><p><button class="sec hide" id="renvoyer">Renvoyer maintenant</button></p>
+    <div class="row"><button class="sec" id="exp-lot">Exporter ce lot</button><button class="sec" id="exp-tout">Tout exporter</button></div>
+    <p class="mut" id="exp-msg" aria-live="polite"></p>
+    <p style="margin-top:14px"><button class="no" id="effacer" style="min-height:44px">Effacer tous mes enregistrements</button></p>
+  </div>
+</section>
+<noscript><p>Cette page a besoin de JavaScript.</p></noscript>
+</main>
+<script src="config.js"></script>
+<script src="items.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
