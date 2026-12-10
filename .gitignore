@@ -5,3 +5,11 @@ __pycache__/
 *.pyc
 .claude/
 promo/
+
+# enregistrements du lecteur : jamais dans le dépôt public
+promo/voix-ar/
+voix-ar/
+enregistrements-recus/
+reception/
+sabaq-enregistrements-*.zip
+*.m4a

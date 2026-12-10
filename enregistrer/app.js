@@ -227,8 +227,6 @@ function formAccueil() {
 }
 async function init() {
   db = await idb();
-  const k = new URLSearchParams(location.search).get("k");
-  if (k) { await kvSet("cle", k); history.replaceState(null, "", location.pathname); }
   CLE = (await kvGet("cle")) || null;
   (await recAll()).forEach(r => REC.set(r.f, r)); SKIP = new Set((await kvGet("skip")) || []); INFO = await kvGet("info");
   const tabs = $("tabs");

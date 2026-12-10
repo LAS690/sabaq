@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="color-scheme" content="light dark">
 <link rel="preload" href="/fonts/amiri-quran.woff2" as="font" type="font/woff2" crossorigin>
-<title>Enregistrements</title>
+<title>Sabaq</title>
 <style>
 @font-face{font-family:"Sabaq Amiri";src:url(/fonts/amiri-quran.woff2) format("woff2");font-display:block}
 @font-face{font-family:"Sabaq Naskh";src:url(/fonts/noto-naskh.woff2) format("woff2");font-display:block}
@@ -44,80 +44,8 @@ details>summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 </style>
 </head>
 <body>
-<main>
-<section id="accueil" class="hide" aria-labelledby="h-acc">
-  <h1 id="h-acc">Enregistrements pour Sabaq</h1>
-  <p>Sabaq est une application gratuite, sans compte, pour apprendre à lire l'arabe et le Coran pas à pas (sabaq.fr). Nous cherchons une voix humaine qualifiée pour tous les sons de base : le nom des lettres, les lettres avec leurs voyelles, et un exemple pour chaque règle de lecture.</p>
-  <div class="card">
-    <h2 style="margin-top:0">Comment ça marche</h2>
-    <ol>
-      <li>Un passage à la fois s'affiche en grand, avec sa consigne.</li>
-      <li>Appuyez sur « Enregistrer », dites le passage lentement, puis « Arrêter ».</li>
-      <li>Réécoutez. Si c'est bon : « Valider et suivant ». Sinon : « Refaire ».</li>
-      <li>Vous pouvez fermer la page à tout moment : rien n'est perdu, vous reprenez où vous étiez.</li>
-      <li>À la fin d'un lot, « Exporter » crée un fichier ZIP à nous envoyer par e-mail ou par transfert (contact@sabaq.fr).</li>
-    </ol>
-    <p class="mut">Si votre lien d'invitation l'active, chaque enregistrement validé est envoyé tout de suite dans un stockage privé de Sabaq (jamais public). Sinon, il reste sur votre appareil jusqu'à l'envoi du ZIP. Aucun traceur.</p>
-    <p class="mut">Conseils : pièce calme, micro ou téléphone à environ 20 cm, une seule voix, voix posée. Lettres lourdes (خ ص ض غ ط ق ظ) : voix grave.</p>
-  </div>
-  <div class="card">
-    <h2 style="margin-top:0">Droits d'utilisation</h2>
-    <ul class="droits">
-      <li><strong>Utilisation</strong> : dans l'application Sabaq, ses vidéos et ses publications sur les réseaux sociaux, sur tous les supports, dans le monde entier, sans limite de durée. Nous pouvons monter, découper et mixer les enregistrements.</li>
-      <li><strong>Mention</strong> : avec votre nom (et un lien) ou sans, selon votre choix ci-dessous.</li>
-      <li><strong>Voix de synthèse</strong> : aucune création de voix synthétique ni clonage de votre voix sans un accord écrit, séparé et explicite.</li>
-      <li><strong>Correction</strong> : vous restez libre de relire les textes de règles que nous publions et de nous demander de les corriger.</li>
-      <li><strong>Rémunération</strong> : gratuite si vous le souhaitez, sinon à convenir avec nous avant de commencer.</li>
-    </ul>
-    <label class="chk" for="consent"><input type="checkbox" id="consent"><span>J'ai lu et j'accepte ces conditions d'utilisation de mes enregistrements.</span></label>
-    <label for="nom">Votre nom (facultatif)</label><input type="text" id="nom" autocomplete="name" placeholder="Pour la mention, si vous le souhaitez">
-    <label for="mention">Mention souhaitée (facultatif)</label><input type="text" id="mention" placeholder="Par exemple : nom et lien, ou « sans mention »">
-    <p style="margin-top:18px"><button id="commencer" disabled>Commencer</button></p>
-  </div>
-</section>
-
-<section id="app" class="hide" aria-label="Enregistrement">
-  <div class="top"><h1 style="margin:0;font-size:22px">Enregistrements</h1><button class="sec" id="infos" style="min-height:44px">Mes infos</button></div>
-  <div class="tabs" id="tabs" role="group" aria-label="Lots"></div>
-  <p class="lotintro" id="lotintro"></p>
-  <div class="bar" aria-hidden="true"><i id="barre"></i></div>
-  <p class="mut" id="prog" aria-live="polite" style="margin-top:6px"></p>
-
-  <div class="card" id="cur">
-    <p class="consigne" id="consigne"></p>
-    <div class="ar" id="ar" lang="ar" dir="rtl"></div>
-    <p class="regle" id="regle"></p>
-    <p class="aide" id="aide"></p>
-    <div class="meter" aria-hidden="true"><i id="niv"></i></div>
-    <p class="mut" id="etat" aria-live="polite" style="text-align:center;margin:0 0 6px"></p>
-    <button class="rec" id="rec">Enregistrer</button>
-    <div class="warns" id="warns" aria-live="polite"></div>
-    <audio id="player" controls class="hide" style="width:100%"></audio>
-    <div class="row">
-      <button class="sec" id="refaire" disabled>Refaire</button>
-      <button class="sec" id="passer">Passer</button>
-      <button class="full" id="valider" disabled>Valider et suivant</button>
-    </div>
-  </div>
-
-  <details class="card" id="liste"><summary>Liste des passages</summary>
-    <label class="chk" for="restants" style="margin:8px 0"><input type="checkbox" id="restants"><span>Seulement les restants</span></label>
-    <div class="chips" id="chips"></div>
-  </details>
-
-  <div class="card">
-    <h2 style="margin-top:0">Envoi et export</h2>
-    <p class="mut">Les enregistrements validés sont envoyés tout de suite à Sabaq (stockage privé) si votre lien d'invitation l'a activé. Sinon, ou en secours : un fichier ZIP par lot : les fichiers WAV portent les noms exacts demandés, avec un fichier <code>manifest.json</code>.</p>
-    <p id="envoi" aria-live="polite" style="font-weight:600"></p><p><button class="sec hide" id="renvoyer">Renvoyer maintenant</button></p>
-    <div class="row"><button class="sec" id="exp-lot">Exporter ce lot</button><button class="sec" id="exp-tout">Tout exporter</button></div>
-    <p class="mut" id="exp-msg" aria-live="polite"></p>
-    <p style="margin-top:14px"><button class="no" id="effacer" style="min-height:44px">Effacer tous mes enregistrements</button></p>
-  </div>
-</section>
-<noscript><p>Cette page a besoin de JavaScript.</p></noscript>
-</main>
+<main id="racine"><p id="gate" style="text-align:center;margin-top:30vh">&nbsp;</p></main>
 <script src="config.js"></script>
-<script src="items.js"></script>
-<script src="app.js"></script>
+<script src="gate.js"></script>
 </body>
 </html>
