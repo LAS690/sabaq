@@ -1,0 +1,15 @@
+# Sabaq
+
+> Sabaq est une application web gratuite, en français, pour apprendre l'alphabet arabe, lire le Coran et le mémoriser pas à pas. Sans compte, sans publicité, sans cookie. Adresse : https://sabaq.fr
+
+## Pages principales
+- [Application](https://sabaq.fr/) : alphabet, lecture avec phonétique et traduction, tajwîd en couleur, mémorisation avec révisions espacées, écoute de récitants.
+- [C'est quoi Sabaq ?](https://sabaq.fr/guides/c-est-quoi-sabaq.html) : présentation, vie privée, sources, questions fréquentes.
+- [Tous les guides](https://sabaq.fr/guides/) : alphabet arabe, voyelles, lire le Coran, tajwîd (nûn sâkina, mîm sâkina, madd), lettres solaires et lunaires, sourates courtes, mémorisation.
+
+## Sources et limites
+- Texte arabe du Coran : Tanzil (copie fidèle). Traduction française : Muhammad Hamidullah, via QuranEnc.com. Détail : https://github.com/LAS690/sabaq/blob/main/CREDITS.md
+- La vérification de récitation au micro est automatique et peut se tromper.
+
+## Contact
+contact@sabaq.fr
