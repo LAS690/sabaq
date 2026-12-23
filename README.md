@@ -1,7 +1,6 @@
-# Sabaq DEV
+# Sabaq
 
-Build de développement privé de Sabaq, publié sur https://dev.sabaq.fr par Cloudflare Pages (gratuit), protégé par mot de passe (`functions/_middleware.js`, variables Cloudflare SITE_USER / SITE_PASSWORD).
-Chaque push sur `main` redéploie automatiquement. La prod (sabaq.fr, dépôt LAS690/sabaq) n'est jamais touchée.
+Sabaq (https://sabaq.fr) : application web gratuite, en français, sans compte ni publicité, pour apprendre à lire l'arabe du Coran et le mémoriser. Rien ne quitte l'appareil de l'utilisateur, sauf l'envoi du son à QuranLab si l'élève l'accepte. Voir [Mentions légales](mentions-legales.html) et [Confidentialité](confidentialite.html).
 
 ## Sources et crédits
 
