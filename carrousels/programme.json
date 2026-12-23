@@ -1,41 +1,507 @@
 {
  "posts": [
   {
-   "id": "carrousel-al-hamd-instagram",
+   "id": "carrousel-al-aziz-instagram",
    "reseau": "instagram",
-   "quand": "2026-12-23T18:00:00.000Z",
-   "titre": "al-ḥamd, « la louange » (mots du Coran #5)",
-   "texte": "ٱلْحَمْدُ : al-ḥamd, la louange\nLes mots du Coran #5\n\nAvec son article, ce mot revient 26 fois dans le Coran, dès le deuxième verset. On le lit lettre par lettre, avec un son que le français n’a pas : le ḥâ’.\n\nLe ḥâ’, tu y arrives ou il te résiste encore ?\n\nTexte : Tanzil. Traduction et commentaire : QuranEnc, 1:2.\n\nApprends à lire le Coran mot à mot, gratuitement et sans compte : lien en bio.\n\n#coran #apprendrelarabe #arabe #tajwid #sabaq",
+   "quand": "2026-12-24T11:30:00.000Z",
+   "titre": "al-ʿAzîz, le Tout Puissant (noms d’Allah #8)",
+   "texte": "ٱلْعَزِيزُ : al-ʿAzîz, le Tout Puissant\nLes noms d’Allah #8\n\n« Le Puissant à qui personne ne tient tête », dit le commentaire. On lit ce nom lettre par lettre : le ʿayn, que le français n’a pas, puis le zây, qu’un seul point sépare du râ’.\n\nLe ʿayn, tu y arrives déjà ?\n\nTexte : Tanzil. Traduction et commentaire : QuranEnc, 59:23.\n\nApprends à lire le Coran mot à mot, gratuitement et sans compte : lien en bio.\n\n#coran #nomsdallah #apprendrelarabe #tajwid #sabaq",
    "images": [
-    "carrousel-al-hamd-01.jpg",
-    "carrousel-al-hamd-02.jpg",
-    "carrousel-al-hamd-03.jpg",
-    "carrousel-al-hamd-04.jpg",
-    "carrousel-al-hamd-05.jpg",
-    "carrousel-al-hamd-06.jpg",
-    "carrousel-al-hamd-07.jpg",
-    "carrousel-al-hamd-08.jpg",
-    "carrousel-al-hamd-09.jpg",
-    "carrousel-al-hamd-10.jpg"
+    "carrousel-al-aziz-01.jpg",
+    "carrousel-al-aziz-02.jpg",
+    "carrousel-al-aziz-03.jpg",
+    "carrousel-al-aziz-04.jpg",
+    "carrousel-al-aziz-05.jpg",
+    "carrousel-al-aziz-06.jpg",
+    "carrousel-al-aziz-07.jpg",
+    "carrousel-al-aziz-08.jpg",
+    "carrousel-al-aziz-09.jpg"
    ]
   },
   {
-   "id": "carrousel-al-hamd-facebook",
+   "id": "carrousel-al-aziz-facebook",
    "reseau": "facebook",
-   "quand": "2026-12-23T18:15:00.000Z",
-   "titre": "al-ḥamd, « la louange » (mots du Coran #5)",
-   "texte": "ٱلْحَمْدُ : al-ḥamd, la louange\nLes mots du Coran #5\n\nAvec son article, ce mot revient 26 fois dans le Coran, dès le deuxième verset. On le lit lettre par lettre, avec un son que le français n’a pas : le ḥâ’.\n\nLe ḥâ’, tu y arrives ou il te résiste encore ?\n\nTexte : Tanzil. Traduction et commentaire : QuranEnc, 1:2.\n\nApprends à lire le Coran mot à mot, gratuitement et sans compte : https://sabaq.fr.\n\n#coran #apprendrelarabe #arabe #tajwid #sabaq",
+   "quand": "2026-12-24T11:45:00.000Z",
+   "titre": "al-ʿAzîz, le Tout Puissant (noms d’Allah #8)",
+   "texte": "ٱلْعَزِيزُ : al-ʿAzîz, le Tout Puissant\nLes noms d’Allah #8\n\n« Le Puissant à qui personne ne tient tête », dit le commentaire. On lit ce nom lettre par lettre : le ʿayn, que le français n’a pas, puis le zây, qu’un seul point sépare du râ’.\n\nLe ʿayn, tu y arrives déjà ?\n\nTexte : Tanzil. Traduction et commentaire : QuranEnc, 59:23.\n\nApprends à lire le Coran mot à mot, gratuitement et sans compte : https://sabaq.fr.\n\n#coran #nomsdallah #apprendrelarabe #tajwid #sabaq",
    "images": [
-    "carrousel-al-hamd-01.jpg",
-    "carrousel-al-hamd-02.jpg",
-    "carrousel-al-hamd-03.jpg",
-    "carrousel-al-hamd-04.jpg",
-    "carrousel-al-hamd-05.jpg",
-    "carrousel-al-hamd-06.jpg",
-    "carrousel-al-hamd-07.jpg",
-    "carrousel-al-hamd-08.jpg",
-    "carrousel-al-hamd-09.jpg",
-    "carrousel-al-hamd-10.jpg"
+    "carrousel-al-aziz-01.jpg",
+    "carrousel-al-aziz-02.jpg",
+    "carrousel-al-aziz-03.jpg",
+    "carrousel-al-aziz-04.jpg",
+    "carrousel-al-aziz-05.jpg",
+    "carrousel-al-aziz-06.jpg",
+    "carrousel-al-aziz-07.jpg",
+    "carrousel-al-aziz-08.jpg",
+    "carrousel-al-aziz-09.jpg"
+   ]
+  },
+  {
+   "id": "carrousel-ya-ayyuha-instagram",
+   "reseau": "instagram",
+   "quand": "2026-12-24T18:00:00.000Z",
+   "titre": "yâ ayyuhâ, « ô » (mots du Coran #6)",
+   "texte": "يَٰٓأَيُّهَا : yâ ayyuhâ, « ô »\nLes mots du Coran #6\n\nUn appel qui revient 142 fois sous cette forme dans le Coran. On le lit lettre par lettre, et on voit pourquoi son dernier « a » devient court devant l’article.\n\nTu l’avais déjà repéré dans une sourate ?\n\nTexte : Tanzil. Traduction et commentaire : QuranEnc, 2:21.\n\nApprends à lire le Coran mot à mot, gratuitement et sans compte : lien en bio.\n\n#coran #apprendrelarabe #arabe #tajwid #sabaq",
+   "images": [
+    "carrousel-ya-ayyuha-01.jpg",
+    "carrousel-ya-ayyuha-02.jpg",
+    "carrousel-ya-ayyuha-03.jpg",
+    "carrousel-ya-ayyuha-04.jpg",
+    "carrousel-ya-ayyuha-05.jpg",
+    "carrousel-ya-ayyuha-06.jpg",
+    "carrousel-ya-ayyuha-07.jpg",
+    "carrousel-ya-ayyuha-08.jpg",
+    "carrousel-ya-ayyuha-09.jpg"
+   ]
+  },
+  {
+   "id": "carrousel-ya-ayyuha-facebook",
+   "reseau": "facebook",
+   "quand": "2026-12-24T18:15:00.000Z",
+   "titre": "yâ ayyuhâ, « ô » (mots du Coran #6)",
+   "texte": "يَٰٓأَيُّهَا : yâ ayyuhâ, « ô »\nLes mots du Coran #6\n\nUn appel qui revient 142 fois sous cette forme dans le Coran. On le lit lettre par lettre, et on voit pourquoi son dernier « a » devient court devant l’article.\n\nTu l’avais déjà repéré dans une sourate ?\n\nTexte : Tanzil. Traduction et commentaire : QuranEnc, 2:21.\n\nApprends à lire le Coran mot à mot, gratuitement et sans compte : https://sabaq.fr.\n\n#coran #apprendrelarabe #arabe #tajwid #sabaq",
+   "images": [
+    "carrousel-ya-ayyuha-01.jpg",
+    "carrousel-ya-ayyuha-02.jpg",
+    "carrousel-ya-ayyuha-03.jpg",
+    "carrousel-ya-ayyuha-04.jpg",
+    "carrousel-ya-ayyuha-05.jpg",
+    "carrousel-ya-ayyuha-06.jpg",
+    "carrousel-ya-ayyuha-07.jpg",
+    "carrousel-ya-ayyuha-08.jpg",
+    "carrousel-ya-ayyuha-09.jpg"
+   ]
+  },
+  {
+   "id": "carrousel-al-khaliq-instagram",
+   "reseau": "instagram",
+   "quand": "2026-12-25T11:30:00.000Z",
+   "titre": "al-Khâliq, le Créateur (noms d’Allah #9)",
+   "texte": "ٱلْخَٰلِقُ : al-Khâliq, le Créateur\nLes noms d’Allah #9\n\n« Le Créateur et l’Auteur de toute chose », dit le commentaire. On le lit lettre par lettre : le khâ’ qui racle, l’alif suscrit qui allonge, et le qâf tout au fond.\n\nKhâ’ ou qâf : lequel te résiste le plus ?\n\nTexte : Tanzil. Traduction et commentaire : QuranEnc, 59:24.\n\nApprends à lire le Coran mot à mot, gratuitement et sans compte : lien en bio.\n\n#coran #nomsdallah #apprendrelarabe #tajwid #sabaq",
+   "images": [
+    "carrousel-al-khaliq-01.jpg",
+    "carrousel-al-khaliq-02.jpg",
+    "carrousel-al-khaliq-03.jpg",
+    "carrousel-al-khaliq-04.jpg",
+    "carrousel-al-khaliq-05.jpg",
+    "carrousel-al-khaliq-06.jpg",
+    "carrousel-al-khaliq-07.jpg",
+    "carrousel-al-khaliq-08.jpg",
+    "carrousel-al-khaliq-09.jpg"
+   ]
+  },
+  {
+   "id": "carrousel-al-khaliq-facebook",
+   "reseau": "facebook",
+   "quand": "2026-12-25T11:45:00.000Z",
+   "titre": "al-Khâliq, le Créateur (noms d’Allah #9)",
+   "texte": "ٱلْخَٰلِقُ : al-Khâliq, le Créateur\nLes noms d’Allah #9\n\n« Le Créateur et l’Auteur de toute chose », dit le commentaire. On le lit lettre par lettre : le khâ’ qui racle, l’alif suscrit qui allonge, et le qâf tout au fond.\n\nKhâ’ ou qâf : lequel te résiste le plus ?\n\nTexte : Tanzil. Traduction et commentaire : QuranEnc, 59:24.\n\nApprends à lire le Coran mot à mot, gratuitement et sans compte : https://sabaq.fr.\n\n#coran #nomsdallah #apprendrelarabe #tajwid #sabaq",
+   "images": [
+    "carrousel-al-khaliq-01.jpg",
+    "carrousel-al-khaliq-02.jpg",
+    "carrousel-al-khaliq-03.jpg",
+    "carrousel-al-khaliq-04.jpg",
+    "carrousel-al-khaliq-05.jpg",
+    "carrousel-al-khaliq-06.jpg",
+    "carrousel-al-khaliq-07.jpg",
+    "carrousel-al-khaliq-08.jpg",
+    "carrousel-al-khaliq-09.jpg"
+   ]
+  },
+  {
+   "id": "carrousel-al-asr-instagram",
+   "reseau": "instagram",
+   "quand": "2026-12-25T18:00:00.000Z",
+   "titre": "Al-ʿAṣr, ligne par ligne (sourates #2)",
+   "texte": "Al-ʿAṣr, ligne par ligne\nLes sourates #2\n\nTrois versets, quatorze mots. Le sens de chaque ligne, et un point de lecture : l’alif qui s’écrit mais ne se prononce pas.\n\nTu la connais par cœur ? Tu savais ce que dit chaque ligne ?\n\nTexte : Tanzil. Traduction et commentaire : QuranEnc, 103:1 à 103:3.\n\nApprends à lire le Coran mot à mot, gratuitement et sans compte : lien en bio.\n\n#coran #apprendrelarabe #arabe #tajwid #sabaq",
+   "images": [
+    "carrousel-al-asr-01.jpg",
+    "carrousel-al-asr-02.jpg",
+    "carrousel-al-asr-03.jpg",
+    "carrousel-al-asr-04.jpg",
+    "carrousel-al-asr-05.jpg",
+    "carrousel-al-asr-06.jpg",
+    "carrousel-al-asr-07.jpg",
+    "carrousel-al-asr-08.jpg",
+    "carrousel-al-asr-09.jpg"
+   ]
+  },
+  {
+   "id": "carrousel-al-asr-facebook",
+   "reseau": "facebook",
+   "quand": "2026-12-25T18:15:00.000Z",
+   "titre": "Al-ʿAṣr, ligne par ligne (sourates #2)",
+   "texte": "Al-ʿAṣr, ligne par ligne\nLes sourates #2\n\nTrois versets, quatorze mots. Le sens de chaque ligne, et un point de lecture : l’alif qui s’écrit mais ne se prononce pas.\n\nTu la connais par cœur ? Tu savais ce que dit chaque ligne ?\n\nTexte : Tanzil. Traduction et commentaire : QuranEnc, 103:1 à 103:3.\n\nApprends à lire le Coran mot à mot, gratuitement et sans compte : https://sabaq.fr.\n\n#coran #apprendrelarabe #arabe #tajwid #sabaq",
+   "images": [
+    "carrousel-al-asr-01.jpg",
+    "carrousel-al-asr-02.jpg",
+    "carrousel-al-asr-03.jpg",
+    "carrousel-al-asr-04.jpg",
+    "carrousel-al-asr-05.jpg",
+    "carrousel-al-asr-06.jpg",
+    "carrousel-al-asr-07.jpg",
+    "carrousel-al-asr-08.jpg",
+    "carrousel-al-asr-09.jpg"
+   ]
+  },
+  {
+   "id": "carrousel-al-hakim-instagram",
+   "reseau": "instagram",
+   "quand": "2026-12-26T11:30:00.000Z",
+   "titre": "al-Ḥakîm, le Sage (noms d’Allah #10)",
+   "texte": "ٱلْحَكِيمُ : al-Ḥakîm, le Sage\nLes noms d’Allah #10\n\n« Le Sage dans ce qu’Il crée, prescrit et détermine », dit le commentaire. On le lit lettre par lettre, et on voit pourquoi son k n’est pas un qâf.\n\nTu entends la différence entre le kâf et le qâf ?\n\nTexte : Tanzil. Traduction et commentaire : QuranEnc, 59:24.\n\nApprends à lire le Coran mot à mot, gratuitement et sans compte : lien en bio.\n\n#coran #nomsdallah #apprendrelarabe #tajwid #sabaq",
+   "images": [
+    "carrousel-al-hakim-01.jpg",
+    "carrousel-al-hakim-02.jpg",
+    "carrousel-al-hakim-03.jpg",
+    "carrousel-al-hakim-04.jpg",
+    "carrousel-al-hakim-05.jpg",
+    "carrousel-al-hakim-06.jpg",
+    "carrousel-al-hakim-07.jpg",
+    "carrousel-al-hakim-08.jpg",
+    "carrousel-al-hakim-09.jpg"
+   ]
+  },
+  {
+   "id": "carrousel-al-hakim-facebook",
+   "reseau": "facebook",
+   "quand": "2026-12-26T11:45:00.000Z",
+   "titre": "al-Ḥakîm, le Sage (noms d’Allah #10)",
+   "texte": "ٱلْحَكِيمُ : al-Ḥakîm, le Sage\nLes noms d’Allah #10\n\n« Le Sage dans ce qu’Il crée, prescrit et détermine », dit le commentaire. On le lit lettre par lettre, et on voit pourquoi son k n’est pas un qâf.\n\nTu entends la différence entre le kâf et le qâf ?\n\nTexte : Tanzil. Traduction et commentaire : QuranEnc, 59:24.\n\nApprends à lire le Coran mot à mot, gratuitement et sans compte : https://sabaq.fr.\n\n#coran #nomsdallah #apprendrelarabe #tajwid #sabaq",
+   "images": [
+    "carrousel-al-hakim-01.jpg",
+    "carrousel-al-hakim-02.jpg",
+    "carrousel-al-hakim-03.jpg",
+    "carrousel-al-hakim-04.jpg",
+    "carrousel-al-hakim-05.jpg",
+    "carrousel-al-hakim-06.jpg",
+    "carrousel-al-hakim-07.jpg",
+    "carrousel-al-hakim-08.jpg",
+    "carrousel-al-hakim-09.jpg"
+   ]
+  },
+  {
+   "id": "carrousel-verset-94-5-instagram",
+   "reseau": "instagram",
+   "quand": "2026-12-26T18:00:00.000Z",
+   "titre": "« A côté de la difficulté est, certes, une facilité ! » (verset décortiqué #2)",
+   "texte": "فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا\nUn verset décortiqué #2\n\n« A côté de la difficulté est, certes, une facilité ! » Quatre mots, lus un par un. Entre « ʿusr », la difficulté, et « yusr », la facilité, une seule lettre change.\n\nÀ qui ce verset ferait du bien aujourd’hui ?\n\nTexte : Tanzil. Traduction et commentaire : QuranEnc, 94:5 et 94:6.\n\nApprends à lire le Coran mot à mot, gratuitement et sans compte : lien en bio.\n\n#coran #apprendrelarabe #arabe #tajwid #sabaq",
+   "images": [
+    "carrousel-verset-94-5-01.jpg",
+    "carrousel-verset-94-5-02.jpg",
+    "carrousel-verset-94-5-03.jpg",
+    "carrousel-verset-94-5-04.jpg",
+    "carrousel-verset-94-5-05.jpg",
+    "carrousel-verset-94-5-06.jpg",
+    "carrousel-verset-94-5-07.jpg",
+    "carrousel-verset-94-5-08.jpg",
+    "carrousel-verset-94-5-09.jpg",
+    "carrousel-verset-94-5-10.jpg"
+   ]
+  },
+  {
+   "id": "carrousel-verset-94-5-facebook",
+   "reseau": "facebook",
+   "quand": "2026-12-26T18:15:00.000Z",
+   "titre": "« A côté de la difficulté est, certes, une facilité ! » (verset décortiqué #2)",
+   "texte": "فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا\nUn verset décortiqué #2\n\n« A côté de la difficulté est, certes, une facilité ! » Quatre mots, lus un par un. Entre « ʿusr », la difficulté, et « yusr », la facilité, une seule lettre change.\n\nÀ qui ce verset ferait du bien aujourd’hui ?\n\nTexte : Tanzil. Traduction et commentaire : QuranEnc, 94:5 et 94:6.\n\nApprends à lire le Coran mot à mot, gratuitement et sans compte : https://sabaq.fr.\n\n#coran #apprendrelarabe #arabe #tajwid #sabaq",
+   "images": [
+    "carrousel-verset-94-5-01.jpg",
+    "carrousel-verset-94-5-02.jpg",
+    "carrousel-verset-94-5-03.jpg",
+    "carrousel-verset-94-5-04.jpg",
+    "carrousel-verset-94-5-05.jpg",
+    "carrousel-verset-94-5-06.jpg",
+    "carrousel-verset-94-5-07.jpg",
+    "carrousel-verset-94-5-08.jpg",
+    "carrousel-verset-94-5-09.jpg",
+    "carrousel-verset-94-5-10.jpg"
+   ]
+  },
+  {
+   "id": "carrousel-al-alim-instagram",
+   "reseau": "instagram",
+   "quand": "2026-12-27T11:30:00.000Z",
+   "titre": "al-ʿAlîm, l’Omniscient (noms d’Allah #11)",
+   "texte": "ٱلْعَلِيمُ : al-ʿAlîm, l’Omniscient\nLes noms d’Allah #11\n\nCelui « à qui rien n’échappe », dit le commentaire. On le lit lettre par lettre, et on apprend à ne pas remplacer le ʿayn par un simple « a ».\n\nʿAyn ou hamza : tu les distingues à l’oreille ?\n\nTexte : Tanzil. Traduction et commentaire : QuranEnc, 2:32.\n\nApprends à lire le Coran mot à mot, gratuitement et sans compte : lien en bio.\n\n#coran #nomsdallah #apprendrelarabe #tajwid #sabaq",
+   "images": [
+    "carrousel-al-alim-01.jpg",
+    "carrousel-al-alim-02.jpg",
+    "carrousel-al-alim-03.jpg",
+    "carrousel-al-alim-04.jpg",
+    "carrousel-al-alim-05.jpg",
+    "carrousel-al-alim-06.jpg",
+    "carrousel-al-alim-07.jpg",
+    "carrousel-al-alim-08.jpg",
+    "carrousel-al-alim-09.jpg"
+   ]
+  },
+  {
+   "id": "carrousel-al-alim-facebook",
+   "reseau": "facebook",
+   "quand": "2026-12-27T11:45:00.000Z",
+   "titre": "al-ʿAlîm, l’Omniscient (noms d’Allah #11)",
+   "texte": "ٱلْعَلِيمُ : al-ʿAlîm, l’Omniscient\nLes noms d’Allah #11\n\nCelui « à qui rien n’échappe », dit le commentaire. On le lit lettre par lettre, et on apprend à ne pas remplacer le ʿayn par un simple « a ».\n\nʿAyn ou hamza : tu les distingues à l’oreille ?\n\nTexte : Tanzil. Traduction et commentaire : QuranEnc, 2:32.\n\nApprends à lire le Coran mot à mot, gratuitement et sans compte : https://sabaq.fr.\n\n#coran #nomsdallah #apprendrelarabe #tajwid #sabaq",
+   "images": [
+    "carrousel-al-alim-01.jpg",
+    "carrousel-al-alim-02.jpg",
+    "carrousel-al-alim-03.jpg",
+    "carrousel-al-alim-04.jpg",
+    "carrousel-al-alim-05.jpg",
+    "carrousel-al-alim-06.jpg",
+    "carrousel-al-alim-07.jpg",
+    "carrousel-al-alim-08.jpg",
+    "carrousel-al-alim-09.jpg"
+   ]
+  },
+  {
+   "id": "carrousel-al-kitab-instagram",
+   "reseau": "instagram",
+   "quand": "2026-12-27T18:00:00.000Z",
+   "titre": "al-kitâb, le Livre (mots du Coran #7)",
+   "texte": "ٱلْكِتَٰبُ : al-kitâb, le Livre\nLes mots du Coran #7\n\nDès le début d’Al-Baqara, c’est par ce mot que le Coran est désigné. On le lit lettre par lettre, et on apprend à compter les points : tâ’ ou bâ’ ?\n\nTu confonds encore certaines lettres à points ?\n\nTexte : Tanzil. Traduction et commentaire : QuranEnc, 2:2.\n\nApprends à lire le Coran mot à mot, gratuitement et sans compte : lien en bio.\n\n#coran #apprendrelarabe #arabe #tajwid #sabaq",
+   "images": [
+    "carrousel-al-kitab-01.jpg",
+    "carrousel-al-kitab-02.jpg",
+    "carrousel-al-kitab-03.jpg",
+    "carrousel-al-kitab-04.jpg",
+    "carrousel-al-kitab-05.jpg",
+    "carrousel-al-kitab-06.jpg",
+    "carrousel-al-kitab-07.jpg",
+    "carrousel-al-kitab-08.jpg",
+    "carrousel-al-kitab-09.jpg"
+   ]
+  },
+  {
+   "id": "carrousel-al-kitab-facebook",
+   "reseau": "facebook",
+   "quand": "2026-12-27T18:15:00.000Z",
+   "titre": "al-kitâb, le Livre (mots du Coran #7)",
+   "texte": "ٱلْكِتَٰبُ : al-kitâb, le Livre\nLes mots du Coran #7\n\nDès le début d’Al-Baqara, c’est par ce mot que le Coran est désigné. On le lit lettre par lettre, et on apprend à compter les points : tâ’ ou bâ’ ?\n\nTu confonds encore certaines lettres à points ?\n\nTexte : Tanzil. Traduction et commentaire : QuranEnc, 2:2.\n\nApprends à lire le Coran mot à mot, gratuitement et sans compte : https://sabaq.fr.\n\n#coran #apprendrelarabe #arabe #tajwid #sabaq",
+   "images": [
+    "carrousel-al-kitab-01.jpg",
+    "carrousel-al-kitab-02.jpg",
+    "carrousel-al-kitab-03.jpg",
+    "carrousel-al-kitab-04.jpg",
+    "carrousel-al-kitab-05.jpg",
+    "carrousel-al-kitab-06.jpg",
+    "carrousel-al-kitab-07.jpg",
+    "carrousel-al-kitab-08.jpg",
+    "carrousel-al-kitab-09.jpg"
+   ]
+  },
+  {
+   "id": "carrousel-al-ghafur-instagram",
+   "reseau": "instagram",
+   "quand": "2026-12-28T11:30:00.000Z",
+   "titre": "al-Ghafûr, le Pardonneur (noms d’Allah #12)",
+   "texte": "ٱلْغَفُورُ : al-Ghafûr, le Pardonneur\nLes noms d’Allah #12\n\nAvec son article, ce nom revient 11 fois dans le Coran. On le lit lettre par lettre : le ghayn dans la gorge, le râ’ du bout de la langue.\n\nRouler le râ’, facile ou pas pour toi ?\n\nTexte : Tanzil. Traduction et commentaire : QuranEnc, 85:14.\n\nApprends à lire le Coran mot à mot, gratuitement et sans compte : lien en bio.\n\n#coran #nomsdallah #apprendrelarabe #tajwid #sabaq",
+   "images": [
+    "carrousel-al-ghafur-01.jpg",
+    "carrousel-al-ghafur-02.jpg",
+    "carrousel-al-ghafur-03.jpg",
+    "carrousel-al-ghafur-04.jpg",
+    "carrousel-al-ghafur-05.jpg",
+    "carrousel-al-ghafur-06.jpg",
+    "carrousel-al-ghafur-07.jpg",
+    "carrousel-al-ghafur-08.jpg",
+    "carrousel-al-ghafur-09.jpg"
+   ]
+  },
+  {
+   "id": "carrousel-al-ghafur-facebook",
+   "reseau": "facebook",
+   "quand": "2026-12-28T11:45:00.000Z",
+   "titre": "al-Ghafûr, le Pardonneur (noms d’Allah #12)",
+   "texte": "ٱلْغَفُورُ : al-Ghafûr, le Pardonneur\nLes noms d’Allah #12\n\nAvec son article, ce nom revient 11 fois dans le Coran. On le lit lettre par lettre : le ghayn dans la gorge, le râ’ du bout de la langue.\n\nRouler le râ’, facile ou pas pour toi ?\n\nTexte : Tanzil. Traduction et commentaire : QuranEnc, 85:14.\n\nApprends à lire le Coran mot à mot, gratuitement et sans compte : https://sabaq.fr.\n\n#coran #nomsdallah #apprendrelarabe #tajwid #sabaq",
+   "images": [
+    "carrousel-al-ghafur-01.jpg",
+    "carrousel-al-ghafur-02.jpg",
+    "carrousel-al-ghafur-03.jpg",
+    "carrousel-al-ghafur-04.jpg",
+    "carrousel-al-ghafur-05.jpg",
+    "carrousel-al-ghafur-06.jpg",
+    "carrousel-al-ghafur-07.jpg",
+    "carrousel-al-ghafur-08.jpg",
+    "carrousel-al-ghafur-09.jpg"
+   ]
+  },
+  {
+   "id": "carrousel-al-kawthar-instagram",
+   "reseau": "instagram",
+   "quand": "2026-12-28T18:00:00.000Z",
+   "titre": "Al-Kawthar, ligne par ligne (sourates #3)",
+   "texte": "Al-Kawthar, ligne par ligne\nLes sourates #3\n\nLa plus courte sourate du Coran : trois versets, dix mots. Le sens de chaque ligne, et un point de lecture : le thâ’, trois points et la langue entre les dents.\n\nC’est l’une des premières que tu as apprises ?\n\nTexte : Tanzil. Traduction et commentaire : QuranEnc, 108:1 à 108:3.\n\nApprends à lire le Coran mot à mot, gratuitement et sans compte : lien en bio.\n\n#coran #apprendrelarabe #arabe #tajwid #sabaq",
+   "images": [
+    "carrousel-al-kawthar-01.jpg",
+    "carrousel-al-kawthar-02.jpg",
+    "carrousel-al-kawthar-03.jpg",
+    "carrousel-al-kawthar-04.jpg",
+    "carrousel-al-kawthar-05.jpg",
+    "carrousel-al-kawthar-06.jpg",
+    "carrousel-al-kawthar-07.jpg",
+    "carrousel-al-kawthar-08.jpg",
+    "carrousel-al-kawthar-09.jpg"
+   ]
+  },
+  {
+   "id": "carrousel-al-kawthar-facebook",
+   "reseau": "facebook",
+   "quand": "2026-12-28T18:15:00.000Z",
+   "titre": "Al-Kawthar, ligne par ligne (sourates #3)",
+   "texte": "Al-Kawthar, ligne par ligne\nLes sourates #3\n\nLa plus courte sourate du Coran : trois versets, dix mots. Le sens de chaque ligne, et un point de lecture : le thâ’, trois points et la langue entre les dents.\n\nC’est l’une des premières que tu as apprises ?\n\nTexte : Tanzil. Traduction et commentaire : QuranEnc, 108:1 à 108:3.\n\nApprends à lire le Coran mot à mot, gratuitement et sans compte : https://sabaq.fr.\n\n#coran #apprendrelarabe #arabe #tajwid #sabaq",
+   "images": [
+    "carrousel-al-kawthar-01.jpg",
+    "carrousel-al-kawthar-02.jpg",
+    "carrousel-al-kawthar-03.jpg",
+    "carrousel-al-kawthar-04.jpg",
+    "carrousel-al-kawthar-05.jpg",
+    "carrousel-al-kawthar-06.jpg",
+    "carrousel-al-kawthar-07.jpg",
+    "carrousel-al-kawthar-08.jpg",
+    "carrousel-al-kawthar-09.jpg"
+   ]
+  },
+  {
+   "id": "carrousel-al-wadud-instagram",
+   "reseau": "instagram",
+   "quand": "2026-12-29T11:30:00.000Z",
+   "titre": "al-Wadûd, le Tout Affectueux (noms d’Allah #13)",
+   "texte": "ٱلْوَدُودُ : al-Wadûd, le Tout Affectueux\nLes noms d’Allah #13\n\nSous cette forme, ce nom n’apparaît qu’une seule fois dans le Coran. On le lit lettre par lettre, et on découvre les deux rôles du wâw dans un même mot.\n\nTu connaissais ce nom ?\n\nTexte : Tanzil. Traduction et commentaire : QuranEnc, 85:14.\n\nApprends à lire le Coran mot à mot, gratuitement et sans compte : lien en bio.\n\n#coran #nomsdallah #apprendrelarabe #tajwid #sabaq",
+   "images": [
+    "carrousel-al-wadud-01.jpg",
+    "carrousel-al-wadud-02.jpg",
+    "carrousel-al-wadud-03.jpg",
+    "carrousel-al-wadud-04.jpg",
+    "carrousel-al-wadud-05.jpg",
+    "carrousel-al-wadud-06.jpg",
+    "carrousel-al-wadud-07.jpg",
+    "carrousel-al-wadud-08.jpg",
+    "carrousel-al-wadud-09.jpg"
+   ]
+  },
+  {
+   "id": "carrousel-al-wadud-facebook",
+   "reseau": "facebook",
+   "quand": "2026-12-29T11:45:00.000Z",
+   "titre": "al-Wadûd, le Tout Affectueux (noms d’Allah #13)",
+   "texte": "ٱلْوَدُودُ : al-Wadûd, le Tout Affectueux\nLes noms d’Allah #13\n\nSous cette forme, ce nom n’apparaît qu’une seule fois dans le Coran. On le lit lettre par lettre, et on découvre les deux rôles du wâw dans un même mot.\n\nTu connaissais ce nom ?\n\nTexte : Tanzil. Traduction et commentaire : QuranEnc, 85:14.\n\nApprends à lire le Coran mot à mot, gratuitement et sans compte : https://sabaq.fr.\n\n#coran #nomsdallah #apprendrelarabe #tajwid #sabaq",
+   "images": [
+    "carrousel-al-wadud-01.jpg",
+    "carrousel-al-wadud-02.jpg",
+    "carrousel-al-wadud-03.jpg",
+    "carrousel-al-wadud-04.jpg",
+    "carrousel-al-wadud-05.jpg",
+    "carrousel-al-wadud-06.jpg",
+    "carrousel-al-wadud-07.jpg",
+    "carrousel-al-wadud-08.jpg",
+    "carrousel-al-wadud-09.jpg"
+   ]
+  },
+  {
+   "id": "carrousel-inna-instagram",
+   "reseau": "instagram",
+   "quand": "2026-12-29T18:00:00.000Z",
+   "titre": "inna, « certes » (mots du Coran #8)",
+   "texte": "إِنَّ : inna, « certes »\nLes mots du Coran #8\n\nUn petit mot pour insister, qui revient plus de 600 fois sous cette forme dans le Coran. On le lit lettre par lettre, avec le son du nez : la ghunna.\n\nTu tiens assez longtemps le nûn ?\n\nTexte : Tanzil. Traduction et commentaire : QuranEnc, 103:2 et 108:1.\n\nApprends à lire le Coran mot à mot, gratuitement et sans compte : lien en bio.\n\n#coran #apprendrelarabe #arabe #tajwid #sabaq",
+   "images": [
+    "carrousel-inna-01.jpg",
+    "carrousel-inna-02.jpg",
+    "carrousel-inna-03.jpg",
+    "carrousel-inna-04.jpg",
+    "carrousel-inna-05.jpg",
+    "carrousel-inna-06.jpg",
+    "carrousel-inna-07.jpg",
+    "carrousel-inna-08.jpg"
+   ]
+  },
+  {
+   "id": "carrousel-inna-facebook",
+   "reseau": "facebook",
+   "quand": "2026-12-29T18:15:00.000Z",
+   "titre": "inna, « certes » (mots du Coran #8)",
+   "texte": "إِنَّ : inna, « certes »\nLes mots du Coran #8\n\nUn petit mot pour insister, qui revient plus de 600 fois sous cette forme dans le Coran. On le lit lettre par lettre, avec le son du nez : la ghunna.\n\nTu tiens assez longtemps le nûn ?\n\nTexte : Tanzil. Traduction et commentaire : QuranEnc, 103:2 et 108:1.\n\nApprends à lire le Coran mot à mot, gratuitement et sans compte : https://sabaq.fr.\n\n#coran #apprendrelarabe #arabe #tajwid #sabaq",
+   "images": [
+    "carrousel-inna-01.jpg",
+    "carrousel-inna-02.jpg",
+    "carrousel-inna-03.jpg",
+    "carrousel-inna-04.jpg",
+    "carrousel-inna-05.jpg",
+    "carrousel-inna-06.jpg",
+    "carrousel-inna-07.jpg",
+    "carrousel-inna-08.jpg"
+   ]
+  },
+  {
+   "id": "carrousel-as-sami-instagram",
+   "reseau": "instagram",
+   "quand": "2026-12-30T11:30:00.000Z",
+   "titre": "as-Samîʿ, l’Audient (noms d’Allah #14)",
+   "texte": "ٱلسَّمِيعُ : as-Samîʿ, l’Audient\nLes noms d’Allah #14\n\n« Il entend les paroles de Ses serviteurs », dit le commentaire. On le lit lettre par lettre : le lâm qui se tait, et le ʿayn final à ne pas avaler.\n\nSîn ou ṣâd : tu entends la différence ?\n\nTexte : Tanzil. Traduction et commentaire : QuranEnc, 42:11.\n\nApprends à lire le Coran mot à mot, gratuitement et sans compte : lien en bio.\n\n#coran #nomsdallah #apprendrelarabe #tajwid #sabaq",
+   "images": [
+    "carrousel-as-sami-01.jpg",
+    "carrousel-as-sami-02.jpg",
+    "carrousel-as-sami-03.jpg",
+    "carrousel-as-sami-04.jpg",
+    "carrousel-as-sami-05.jpg",
+    "carrousel-as-sami-06.jpg",
+    "carrousel-as-sami-07.jpg",
+    "carrousel-as-sami-08.jpg",
+    "carrousel-as-sami-09.jpg"
+   ]
+  },
+  {
+   "id": "carrousel-as-sami-facebook",
+   "reseau": "facebook",
+   "quand": "2026-12-30T11:45:00.000Z",
+   "titre": "as-Samîʿ, l’Audient (noms d’Allah #14)",
+   "texte": "ٱلسَّمِيعُ : as-Samîʿ, l’Audient\nLes noms d’Allah #14\n\n« Il entend les paroles de Ses serviteurs », dit le commentaire. On le lit lettre par lettre : le lâm qui se tait, et le ʿayn final à ne pas avaler.\n\nSîn ou ṣâd : tu entends la différence ?\n\nTexte : Tanzil. Traduction et commentaire : QuranEnc, 42:11.\n\nApprends à lire le Coran mot à mot, gratuitement et sans compte : https://sabaq.fr.\n\n#coran #nomsdallah #apprendrelarabe #tajwid #sabaq",
+   "images": [
+    "carrousel-as-sami-01.jpg",
+    "carrousel-as-sami-02.jpg",
+    "carrousel-as-sami-03.jpg",
+    "carrousel-as-sami-04.jpg",
+    "carrousel-as-sami-05.jpg",
+    "carrousel-as-sami-06.jpg",
+    "carrousel-as-sami-07.jpg",
+    "carrousel-as-sami-08.jpg",
+    "carrousel-as-sami-09.jpg"
+   ]
+  },
+  {
+   "id": "carrousel-verset-2-152-instagram",
+   "reseau": "instagram",
+   "quand": "2026-12-30T18:00:00.000Z",
+   "titre": "« Souvenez-vous de Moi donc, Je Me souviendrai de vous » (verset décortiqué #3)",
+   "texte": "فَٱذْكُرُونِىٓ أَذْكُرْكُمْ\nUn verset décortiqué #3\n\n« Souvenez-vous de Moi donc, Je Me souviendrai de vous. » Deux mots, lus syllabe par syllabe, avec une lettre à soigner : le dhâl.\n\nTu avais remarqué que les deux mots se ressemblent ?\n\nTexte : Tanzil. Traduction et commentaire : QuranEnc, 2:152 (et 85:14 pour un exemple).\n\nApprends à lire le Coran mot à mot, gratuitement et sans compte : lien en bio.\n\n#coran #apprendrelarabe #arabe #tajwid #sabaq",
+   "images": [
+    "carrousel-verset-2-152-01.jpg",
+    "carrousel-verset-2-152-02.jpg",
+    "carrousel-verset-2-152-03.jpg",
+    "carrousel-verset-2-152-04.jpg",
+    "carrousel-verset-2-152-05.jpg",
+    "carrousel-verset-2-152-06.jpg",
+    "carrousel-verset-2-152-07.jpg",
+    "carrousel-verset-2-152-08.jpg",
+    "carrousel-verset-2-152-09.jpg"
+   ]
+  },
+  {
+   "id": "carrousel-verset-2-152-facebook",
+   "reseau": "facebook",
+   "quand": "2026-12-30T18:15:00.000Z",
+   "titre": "« Souvenez-vous de Moi donc, Je Me souviendrai de vous » (verset décortiqué #3)",
+   "texte": "فَٱذْكُرُونِىٓ أَذْكُرْكُمْ\nUn verset décortiqué #3\n\n« Souvenez-vous de Moi donc, Je Me souviendrai de vous. » Deux mots, lus syllabe par syllabe, avec une lettre à soigner : le dhâl.\n\nTu avais remarqué que les deux mots se ressemblent ?\n\nTexte : Tanzil. Traduction et commentaire : QuranEnc, 2:152 (et 85:14 pour un exemple).\n\nApprends à lire le Coran mot à mot, gratuitement et sans compte : https://sabaq.fr.\n\n#coran #apprendrelarabe #arabe #tajwid #sabaq",
+   "images": [
+    "carrousel-verset-2-152-01.jpg",
+    "carrousel-verset-2-152-02.jpg",
+    "carrousel-verset-2-152-03.jpg",
+    "carrousel-verset-2-152-04.jpg",
+    "carrousel-verset-2-152-05.jpg",
+    "carrousel-verset-2-152-06.jpg",
+    "carrousel-verset-2-152-07.jpg",
+    "carrousel-verset-2-152-08.jpg",
+    "carrousel-verset-2-152-09.jpg"
    ]
   }
  ]
